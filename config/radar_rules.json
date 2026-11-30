@@ -1,5 +1,5 @@
 {
-  "version": "3.1-autoflow",
+  "version": "3.2-autoflow",
   "framework": "v2.8 Apple-to-Apple 12-Gate",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
@@ -173,7 +173,8 @@
       "urls": "/v2/fund/factsheet/urls",
       "risk_spectrum": "/v2/fund/factsheet/risk-spectrum",
       "dividend_policy": "/v2/fund/factsheet/dividend-policy",
-      "performance": "/v2/fund/factsheet/performance"
+      "performance": "/v2/fund/factsheet/performance",
+      "benchmarks": "/v2/fund/factsheet/benchmarks"
     },
     "page_size": 100,
     "request_delay_sec": 0.35,
@@ -189,6 +190,208 @@
       "min_keep_ratio_vs_previous": 0.6,
       "max_project_error_ratio": 0.2,
       "require_all_portfolio_funds": true
+    }
+  },
+  "overlap_model": {
+    "_note": "Gate 10: ประเมินการซ้อนกันระดับประเทศ/ภูมิภาคจากดัชนีของกอง (อ่านจากชื่อ master fund / ดัชนีชี้วัด / ชื่อกอง) แล้วเทียบกับทุกกองในพอร์ต — overlap = ผลรวม min(น้ำหนัก) ของแต่ละกลุ่ม",
+    "_source": "MSCI World: factsheet 30 ต.ค. 2026 (US 72.77%, JP 5.72%, UK 3.52%, CA 3.44%) — สัดส่วนที่เหลือ (EU/APAC, EM, ไทย) เป็นค่าประมาณ แก้ได้ตามต้องการ",
+    "caution_min_pct": 80,
+    "detect": [
+      [
+        "NASDAQ100",
+        [
+          "NASDAQ",
+          "NDX",
+          "NDQ"
+        ]
+      ],
+      [
+        "SP500",
+        [
+          "S&P 500",
+          "S&P500",
+          "SP500",
+          "US500",
+          "S&P 500"
+        ]
+      ],
+      [
+        "US_TOTAL",
+        [
+          "TOTAL STOCK MARKET",
+          "TOTAL MARKET",
+          "MSCI USA",
+          "RUSSELL 1000",
+          "RUSSELL 3000",
+          "CRSP US"
+        ]
+      ],
+      [
+        "MSCI_ACWI",
+        [
+          "ACWI",
+          "ALL COUNTRY",
+          "ALL-COUNTRY",
+          "ALL-WORLD",
+          "ALL WORLD"
+        ]
+      ],
+      [
+        "MSCI_WORLD",
+        [
+          "MSCI WORLD",
+          "WORLD INDEX",
+          "DEVELOPED",
+          "หุ้นโลก",
+          "WORLD"
+        ]
+      ],
+      [
+        "MSCI_EM",
+        [
+          "EMERGING",
+          "MSCI EM",
+          "ตลาดเกิดใหม่"
+        ]
+      ],
+      [
+        "CHINA",
+        [
+          "CHINA",
+          "CSI 300",
+          "CSI300",
+          "HANG SENG",
+          "HSCEI",
+          "จีน"
+        ]
+      ],
+      [
+        "INDIA",
+        [
+          "INDIA",
+          "NIFTY",
+          "อินเดีย"
+        ]
+      ],
+      [
+        "JAPAN",
+        [
+          "JAPAN",
+          "TOPIX",
+          "NIKKEI",
+          "ญี่ปุ่น"
+        ]
+      ],
+      [
+        "EUROPE",
+        [
+          "EUROPE",
+          "STOXX",
+          "ยุโรป"
+        ]
+      ],
+      [
+        "VIETNAM",
+        [
+          "VIETNAM",
+          "VN30",
+          "เวียดนาม"
+        ]
+      ],
+      [
+        "THAI_EQUITY",
+        [
+          "SET50",
+          "SET100",
+          "SET INDEX",
+          "SETHD",
+          "SET ESG"
+        ]
+      ]
+    ],
+    "profiles": {
+      "SP500": {
+        "US": 1.0
+      },
+      "NASDAQ100": {
+        "US": 1.0
+      },
+      "US_TOTAL": {
+        "US": 1.0
+      },
+      "MSCI_WORLD": {
+        "US": 0.728,
+        "JP": 0.057,
+        "UK": 0.035,
+        "CA": 0.034,
+        "EU": 0.12,
+        "APAC_DM": 0.026
+      },
+      "MSCI_ACWI": {
+        "US": 0.655,
+        "JP": 0.051,
+        "UK": 0.032,
+        "CA": 0.031,
+        "EU": 0.108,
+        "APAC_DM": 0.023,
+        "CN": 0.028,
+        "TW": 0.019,
+        "IN": 0.017,
+        "KR": 0.011,
+        "EM_OTHER": 0.025
+      },
+      "MSCI_EM": {
+        "CN": 0.28,
+        "TW": 0.19,
+        "IN": 0.17,
+        "KR": 0.11,
+        "EM_OTHER": 0.25
+      },
+      "CHINA": {
+        "CN": 1.0
+      },
+      "INDIA": {
+        "IN": 1.0
+      },
+      "JAPAN": {
+        "JP": 1.0
+      },
+      "EUROPE": {
+        "EU": 0.77,
+        "UK": 0.23
+      },
+      "VIETNAM": {
+        "VN": 1.0
+      },
+      "THAI_EQUITY": {
+        "TH_EQ": 1.0
+      },
+      "TH_GOV_BOND": {
+        "TH_GOV": 1.0
+      },
+      "TH_BOND": {
+        "TH_GOV": 0.5,
+        "TH_CORP": 0.5
+      },
+      "TH_BOND_PLUS_GLOBAL": {
+        "TH_GOV": 0.35,
+        "TH_CORP": 0.35,
+        "GLOBAL_BOND": 0.3
+      },
+      "GLOBAL_BOND": {
+        "GLOBAL_BOND": 1.0
+      },
+      "MONEY_MARKET": {
+        "TH_MM": 1.0
+      },
+      "TH_BALANCED": {
+        "TH_EQ": 0.3,
+        "TH_GOV": 0.35,
+        "TH_CORP": 0.35
+      },
+      "GOLD": {
+        "GOLD": 1.0
+      }
     }
   }
 }

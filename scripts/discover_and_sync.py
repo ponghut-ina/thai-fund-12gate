@@ -39,7 +39,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "3.1-autoflow"
+SCHEMA_VERSION = "3.2-autoflow"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -48,6 +48,13 @@ API_PREFERRED = {
 }
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
+UPGRADE_NOTES = {
+    "3.1-autoflow": ("อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
+                     "Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
+                     "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
+                     "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -379,6 +386,90 @@ class Pins:
 
 
 # ---------------------------------------------------------------------------
+# Gate 10 — index/region-level overlap estimate (SEC has no look-through holdings)
+# ---------------------------------------------------------------------------
+BOND_HINT = ("BOND", "FIXED", "INCOME", "ตราสารหนี้", "พันธบัตร")
+GOV_HINT = ("GOVERNMENT", "GOV ", "GOVT", "TREASURY", "พันธบัตรรัฐบาล", "รัฐบาล")
+MM_HINT = ("MONEY MARKET", "ตลาดเงิน", "CASH")
+
+
+def overlap_profile(fund, model):
+    """Return (profile_key, weight_vector) or (None, None) when the exposure can't be identified."""
+    profiles = model.get("profiles", {})
+    manual = fund.get("overlap_index")  # manual_overrides.json may pin the index, e.g. "MSCI_WORLD"
+    if manual in profiles:
+        return manual, profiles[manual]
+    hay = " " + " ".join(str(fund.get(k) or "") for k in (
+        "master_fund_sec", "master_fund", "benchmark_text", "name_en", "code", "proj_abbr_name", "name_th")).upper() + " "
+    flag = str(fund.get("invest_country_flag") or "")
+    asset = fund.get("asset_type")
+    cat = fund.get("category")
+
+    def pick(key):
+        return (key, profiles[key]) if key in profiles else (None, None)
+
+    if cat == "GOLD_SATELLITE" or "GOLD" in hay or "ทองคำ" in hay:
+        return pick("GOLD")
+    is_bond = asset == "BOND" or (asset is None and cat in ("THAI_GLOBAL_BOND",)) or \
+        (asset is None and any(k in hay for k in BOND_HINT) and cat != "GLOBAL_US_INDEX")
+    if is_bond:
+        if any(k in hay for k in MM_HINT):
+            return pick("MONEY_MARKET")
+        if flag == "3":
+            gov = any(k in hay for k in GOV_HINT) or re.search(r"(?<![A-Z])GB(?![A-Z])", hay)
+            return pick("TH_GOV_BOND" if gov else "TH_BOND")
+        if flag == "2":
+            return pick("TH_BOND_PLUS_GLOBAL")
+        if flag in ("1", "4"):
+            return pick("GLOBAL_BOND")
+        return None, None
+    if asset == "MIXED" or cat == "BALANCED":
+        return pick("TH_BALANCED") if flag == "3" else (None, None)
+    for key, kws in model.get("detect", []):
+        if any(str(k).upper() in hay for k in kws):
+            return pick(key)
+    if flag == "3" and asset in (None, "EQUITY"):
+        return pick("THAI_EQUITY")
+    return None, None
+
+
+def vec_overlap(a, b):
+    return sum(min(a.get(k, 0.0), b.get(k, 0.0)) for k in set(a) | set(b))
+
+
+def compute_overlaps(funds, rules):
+    model = rules.get("overlap_model") or {}
+    vecs = {}
+    for f in funds:
+        key, vec = overlap_profile(f, model)
+        f["overlap_profile"] = key
+        vecs[id(f)] = vec
+    port = [f for f in funds if f.get("in_portfolio")]
+    for f in funds:
+        vec = vecs[id(f)]
+        mf = norm_code(f.get("master_fund_sec") or f.get("master_fund"))
+        best, best_with, twins, compared = 0.0, None, [], 0
+        for p in port:
+            if p is f or (p.get("uid") and p.get("uid") == f.get("uid")):
+                continue
+            pmf = norm_code(p.get("master_fund_sec") or p.get("master_fund"))
+            if len(mf) >= 5 and mf == pmf:
+                twins.append(p["code"])
+                ov = 1.0
+            elif vec is not None and vecs[id(p)] is not None:
+                ov = vec_overlap(vec, vecs[id(p)])
+            else:
+                continue
+            compared += 1
+            if ov > best:
+                best, best_with = ov, p["code"]
+        f["overlap_twins"] = twins or None
+        f["overlap_max_pct"] = round(best * 100, 1) if compared else None
+        f["overlap_with"] = best_with
+        f["overlap_compared"] = compared
+
+
+# ---------------------------------------------------------------------------
 # 12-Gate scoring (v2.8 Apple-to-Apple) — no free PASS: missing data = NO_DATA
 # ---------------------------------------------------------------------------
 UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "ไอร์แลนด์", "ลักเซมเบิร์ก")
@@ -567,15 +658,30 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
         add(9, N9, "HARD_FAIL", f"{dd:.2f}% ลึกเกินเพดานหมวด ({dd_limit:.0f}%)", T9)
 
     # Gate 10: Look-through overlap
-    T10, N10 = "[Thai Market Heuristic]", "Look-Through Overlap"
+    T10, N10 = "[Index-level estimate]", "Look-Through Overlap"
     ov = _ov_status(fund, "overlap_status")
     twins = fund.get("overlap_twins") or []
+    mx = fund.get("overlap_max_pct")
+    with_ = fund.get("overlap_with")
+    prof = fund.get("overlap_profile") or "?"
+    thr = float((rules.get("overlap_model") or {}).get("caution_min_pct", 80))
+    in_port = bool(fund.get("in_portfolio"))
     if ov:
-        add(10, N10, ov, fund.get("overlap_note") or "ผลตรวจกรอกเอง", T10)
+        add(10, N10, ov, fund.get("overlap_note") or "ผลตรวจกรอกเอง", "[Thai Market Heuristic]")
     elif twins:
-        add(10, N10, "CAUTION", f"Master fund เดียวกับ {', '.join(twins)} ในพอร์ต (ซ้ำซ้อน — ใช้แทนกันได้ แต่ไม่ควรถือคู่)", T10)
+        msg = ("ถือคู่กันในพอร์ต = ซ้ำซ้อน" if in_port else "ใช้แทนกันได้ แต่ไม่ควรถือเพิ่ม")
+        add(10, N10, "CAUTION", f"Master fund เดียวกับ {', '.join(twins)} ในพอร์ต (ซ้อน 100% — {msg})", T10)
+    elif mx is None:
+        why = ("ระบุดัชนี/ภูมิภาคของกองนี้ไม่ได้" if fund.get("overlap_profile") is None
+               else "ไม่มีกองในพอร์ตที่เทียบได้")
+        add(10, N10, "NO_DATA", f"{why} — กรอก overlap_status หรือ overlap_index เองใน manual_overrides.json", T10)
+    elif mx >= thr:
+        msg = ("ถือคู่กันเพิ่มความกระจุกตัว" if in_port else "ใช้แทนกันได้ แต่ไม่ควรถือเพิ่ม")
+        add(10, N10, "CAUTION", f"ซ้อนกับ {with_} ~{mx:.0f}% (เกณฑ์ ≥ {thr:.0f}%, ดัชนี {prof}) — {msg}", T10)
+    elif mx > 0:
+        add(10, N10, "PASS", f"ซ้อนสูงสุด ~{mx:.0f}% กับ {with_} (ต่ำกว่าเกณฑ์ {thr:.0f}%, ดัชนี {prof})", T10)
     else:
-        add(10, N10, "NO_DATA", "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)", T10)
+        add(10, N10, "PASS", f"ไม่ซ้อนกับกองในพอร์ต (ต่างสินทรัพย์/ภูมิภาค, ดัชนี {prof})", T10)
 
     # Gate 11: Operational integrity
     T11, N11 = "[Empirical/Law: SEC Rules]", "Operational Integrity"
@@ -775,7 +881,8 @@ def latest_only(rows):
 # ---------------------------------------------------------------------------
 # Live discovery
 # ---------------------------------------------------------------------------
-ENRICH_KEYS = ("nav", "factsheet_fees", "statistics", "urls", "risk_spectrum", "dividend_policy", "performance")
+ENRICH_KEYS = ("nav", "factsheet_fees", "statistics", "urls", "risk_spectrum", "dividend_policy", "performance",
+               "benchmarks")
 CIRCUIT_BREAKER_CONSECUTIVE = 8  # stop early if the API is clearly down (saves ~20 min of retries)
 
 
@@ -800,6 +907,8 @@ def fetch_project(api, eps, proj_id, today, lookbacks, nav_only=False):
     res["failed_keys"] = []
 
     def call(key, params):
+        if key not in eps:      # older radar_rules.json without this endpoint
+            return []
         try:
             return api.paginate(eps[key], params, max_pages=30)
         except SecAuthError:
@@ -825,6 +934,7 @@ def fetch_project(api, eps, proj_id, today, lookbacks, nav_only=False):
     res["risk_spectrum"] = latest_only(call("risk_spectrum", {"proj_id": proj_id, "latest": "true"}))
     res["dividend_policy"] = latest_only(call("dividend_policy", {"proj_id": proj_id, "latest": "true"}))
     res["performance"] = latest_only(call("performance", {"proj_id": proj_id, "latest": "true"}))
+    res["benchmarks"] = latest_only(call("benchmarks", {"proj_id": proj_id, "latest": "true"}))
     return res
 
 
@@ -910,6 +1020,10 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
 
     perf = parse_performance(rows_for_class(proj_data.get("performance", []), cls, n_classes))
     fund.update(perf_metrics(perf))
+
+    bms = sorted(proj_data.get("benchmarks") or [], key=lambda r: (r.get("group_seq") or 0))
+    texts = [strip_html(r.get("benchmark"), 140) for r in bms]
+    fund["benchmark_text"] = " | ".join(t for t in texts if t)[:300] or None
     return fund
 
 
@@ -1142,17 +1256,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
             f["data_status"] = "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API"
         out.append(f)
 
-    # Overlap twins: same master fund as another portfolio fund
-    port_masters = {}
-    for f in out:
-        if f["in_portfolio"]:
-            mf = norm_code(f.get("master_fund_sec") or f.get("master_fund"))
-            if len(mf) >= 5:
-                port_masters.setdefault(mf, []).append(f)
-    for f in out:
-        mf = norm_code(f.get("master_fund_sec") or f.get("master_fund"))
-        twins = [p["code"] for p in port_masters.get(mf, []) if p.get("uid") != f.get("uid")] if len(mf) >= 5 else []
-        f["overlap_twins"] = twins or None
+    compute_overlaps(out, rules)  # Gate 10
 
     for f in out:
         score_12_gates(f, rules)
@@ -1212,10 +1316,10 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
     bootstrap = not prev_funds or switching_to_live
 
     if schema_changed and prev_funds and not switching_to_live:
+        title, detail = UPGRADE_NOTES.get(SCHEMA_VERSION, (f"อัปเกรดระบบเป็น {SCHEMA_VERSION}", "คะแนนอาจเปลี่ยนจากการอัปเกรดเกณฑ์"))
         n_nd = sum(1 for f in new_funds if f.get("score_nodata"))
-        ev("SYSTEM_SYNC", None, "อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
-           f"Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — {n_nd}/{len(new_funds)} กองมี Gate รอข้อมูล "
-           "คะแนนจึงลดลงจากเดิม (ไม่ใช่กองแย่ลง)", key="schema-v31")
+        ev("SYSTEM_SYNC", None, title, f"{detail} | กองที่ยังมี Gate รอข้อมูล {n_nd}/{len(new_funds)}",
+           key=f"schema-{norm_code(SCHEMA_VERSION)}")
     elif bootstrap:
         radar = sorted([f for f in new_funds if not f.get("in_portfolio")],
                        key=lambda f: (-f["score_passed"], f["code"]))

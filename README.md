@@ -1,4 +1,4 @@
-# Thai Fund 12-Gate Monitor & Auto-Radar (v3.1)
+# Thai Fund 12-Gate Monitor & Auto-Radar (v3.2)
 
 เว็บแอปติดตามพอร์ตและสแกนกองทุนรวมไทยอัตโนมัติด้วยเกณฑ์ **v2.8 Apple-to-Apple 12-Gate**
 ทำงานแบบ Self-Updating ผ่าน GitHub Actions + **SEC Open Data API v2** + GitHub Pages (ฟรี ไม่มีค่าเซิร์ฟเวอร์)
@@ -83,7 +83,7 @@ SEC_API_KEY="<primary key>" python3 scripts/probe_sec_api.py
 ### manual_overrides.json ใช้อย่างไร
 - ฟิลด์ตัวเลขจาก SEC (NAV, AUM, TER, ค่าธรรมเนียม, Drawdown, ระดับความเสี่ยง) **SEC ชนะ** ค่าในไฟล์เป็นแค่ค่าสำรอง
 - ฟิลด์ดุลยพินิจ (`fx_status`, `domicile_status`, `td_status`, `aimc_status`, `overlap_status`, `ops_status`, `*_note`, `category`, `share_class`) **ไฟล์นี้ชนะ** — ลบฟิลด์ออกถ้าอยากให้ระบบคำนวณจาก SEC เอง
-- Gate 10 (Look-Through Overlap) SEC ไม่มีข้อมูลโดยตรง ระบบเตือนเองเฉพาะกรณี master fund ซ้ำกับกองในพอร์ต ที่เหลือกรอก `overlap_status` เอง
+- Gate 10 (Look-Through Overlap): SEC ไม่มีข้อมูลหุ้นข้างใน ระบบจึง**ประเมินระดับประเทศ/ภูมิภาค**จากดัชนีของกอง (master fund / ดัชนีชี้วัด / ชื่อกอง) เทียบกับทุกกองในพอร์ต — ซ้อน ≥ 80% = CAUTION (ปรับได้ที่ `overlap_model` ใน `radar_rules.json`) ถ้าระบบระบุดัชนีไม่ได้ ใส่ `"overlap_index": "MSCI_WORLD"` (หรือ profile อื่น) หรือ `overlap_status` เองได้
 
 ## ทดสอบในเครื่อง
 ```bash

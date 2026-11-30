@@ -6,7 +6,8 @@
     "ลำดับความสำคัญ: ฟิลด์ตัวเลขจาก SEC (nav, aum, ter, fee, drawdown, risk) ชนะค่าในไฟล์นี้ ถ้า SEC มีค่า",
     "ฟิลด์ดุลยพินิจ (*_status, *_note, fx_policy, category, share_class, amc) ในไฟล์นี้ชนะเสมอ",
     "status ที่ใช้ได้: PASS | CAUTION | HARD_FAIL | NO_DATA   (ลบฟิลด์ออก = ให้ระบบคำนวณจากข้อมูล SEC)",
-    "_as_of / _source = บันทึกว่าตรวจจากเอกสารไหนเมื่อไร (ไม่ถูกใช้คำนวณ)"
+    "_as_of / _source = บันทึกว่าตรวจจากเอกสารไหนเมื่อไร (ไม่ถูกใช้คำนวณ)",
+    "Gate 10: ใส่ \"overlap_index\": \"<profile>\" (เช่น MSCI_WORLD, SP500, TH_BOND — ดูรายการใน radar_rules.json > overlap_model.profiles) เมื่อระบบระบุดัชนีไม่ได้ หรือ \"overlap_status\" เพื่อตัดสินเอง"
   ],
   "funds": {
     "SCBWORLD(E)": {
