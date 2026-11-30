@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v3.2</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v3.4</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -190,7 +190,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v3.2 Auto-Flow</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v3.4 Auto-Flow</span>
           </div>
           <p class="text-xs text-slate-400">Apple-to-Apple v2.8 Engine • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -304,7 +304,7 @@
         <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500">กองทุนใหม่ / ตัวเทียบ (Radar)</div>
           <div id="kpiRadarCandidates" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">นอกเหนือจากพอร์ตหลัก 4 กอง (แผน 3+1)</div>
+          <div id="kpiRadarNote" class="text-[11px] text-slate-500 mt-1">นอกเหนือจากกองในพอร์ตหลัก</div>
         </div>
       </div>
 
@@ -405,14 +405,33 @@
         <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-900">พอร์ตหลัก 4 กองทุน (แผน 3+1) &amp; Cash-Flow Rebalancing 2027</h2>
-              <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วน 70/30 และจัดสรรเงิน DCA รายเดือนอัตโนมัติ</p>
+              <h2 id="portfolioTitle" class="text-base font-bold text-slate-900">พอร์ตหลัก &amp; Cash-Flow Rebalancing</h2>
+              <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วน 70/30 และจัดสรรเงิน DCA รายเดือนอัตโนมัติ — เพิ่ม / ลบ / เปลี่ยนกองได้เมื่อ rebalance หรือสลับกอง</p>
               <p class="text-[11px] text-emerald-700 mt-0.5">🔒 ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ถูกส่งหรือบันทึกขึ้น GitHub — เปิดจากเครื่อง/เบราว์เซอร์อื่นต้องกรอกใหม่</p>
             </div>
-            <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">รีเซ็ตค่าตั้งต้น</button>
+            <div class="flex flex-col items-end gap-1">
+              <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">รีเซ็ตค่าตั้งต้น</button>
+              <button id="copyPortfolioJsonBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 underline" title="ใช้เมื่อเปลี่ยนกองถาวร: วางทับ tracked_core_funds ใน config/portfolio.json แล้ว push ให้ bot เฝ้า Hard-Fail ของกองใหม่">คัดลอกรายชื่อให้ bot (portfolio.json)</button>
+            </div>
           </div>
 
           <div id="portfolioInputsList" class="space-y-3"></div>
+
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 space-y-2">
+            <div class="text-xs font-semibold text-slate-700">+ เพิ่มกองเข้าพอร์ต</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="addFundInput" list="fundCodeList" autocomplete="off" placeholder="พิมพ์รหัสหรือชื่อกอง เช่น K-US500X-A(A)" class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="addFundBucket" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="EQUITY">หุ้น (EQUITY)</option>
+                <option value="BOND">ตราสารหนี้ (BOND)</option>
+                <option value="BALANCED">ผสม (BALANCED 30/70)</option>
+              </select>
+              <button id="addFundBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white">เพิ่มกอง</button>
+            </div>
+            <div id="addFundHint" class="text-[11px] text-slate-500">เลือกจากรายชื่อกองในเรดาร์ ระบบเลือกประเภทสินทรัพย์ให้อัตโนมัติ (แก้ได้) — กองนอกเรดาร์ก็พิมพ์รหัสเพิ่มได้</div>
+            <datalist id="fundCodeList"></datalist>
+          </div>
+          <p class="text-[11px] text-slate-500">"DCA %" = สัดส่วนเงิน DCA ภายในกลุ่มเดียวกัน (หุ้นกับหุ้น / ตราสารหนี้กับตราสารหนี้) ใส่ 0 = พักการเติมกองนั้น ถ้าทั้งกลุ่มเป็น 0 จะแบ่งเท่ากัน</p>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
@@ -435,6 +454,41 @@
           </div>
 
           <div id="rebalanceAdviceBox" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Portfolio Builder (rule-based) -->
+      <div id="builderCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">ตัวช่วยจัดพอร์ตตามกฎ (Portfolio Builder)</h2>
+            <p class="text-xs text-slate-500">คัดกองที่ดีที่สุดในแต่ละช่องจากคะแนน 12-Gate ล่าสุด ตามเกณฑ์ที่คุณตั้ง — เครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน การตัดสินใจเป็นของผู้ลงทุน</p>
+          </div>
+          <button id="copyForAiBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">คัดลอกข้อมูลให้ AI วิเคราะห์</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 text-xs">
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">เป้าหุ้น (%)</span>
+            <input id="bEq" type="number" min="0" max="100" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">ในฝั่งหุ้น: หุ้นโลก (%)</span>
+            <input id="bWorld" type="number" min="0" max="100" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">ค่าเงิน (ฝั่งหุ้น)</span>
+            <select id="bFx" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <option value="ANY">ไม่ระบุ</option><option value="UNHEDGED">ไม่ hedge</option><option value="HEDGED">hedge</option></select></label>
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">ตราสารหนี้กันชน</span>
+            <select id="bBondWrap" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <option value="RMF">ผ่าน RMF (ลดหย่อน)</option><option value="NORMAL">กองตราสารหนี้ทั่วไป</option></select></label>
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">ช่อง Thai ESG</span>
+            <select id="bEsg" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <option value="BOND">ตราสารหนี้</option><option value="MIXED">ผสม</option><option value="EQUITY">หุ้น</option><option value="NONE">ไม่ใช้</option></select></label>
+          <label class="flex items-end gap-2 pb-1.5"><input id="bPreferE" type="checkbox" class="builder-input rounded border-slate-300" />
+            <span class="font-semibold text-slate-700">เลือก E-Class ก่อน (ถ้าเพดานไม่เต็ม)</span></label>
+        </div>
+        <div id="builderResult" class="space-y-3"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <button id="builderMergeBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"
+                  title="เพิ่มกองที่ยังไม่มี ให้กองใหม่รับ DCA แทน และพักการเติมกองเดิมในช่องเดียวกัน (ไม่ต้องขาย)">สลับแบบไม่ขาย (เพิ่มกองใหม่ + พัก DCA กองเดิม)</button>
+          <button id="builderReplaceBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800">แทนที่พอร์ตทั้งหมด</button>
+          <span id="builderNote" class="text-[11px] text-slate-500"></span>
         </div>
       </div>
     </section>
@@ -953,10 +1007,10 @@
 
     const DEFAULT_HOLDINGS = [
       // ยอดเงินจริงไม่อยู่ในไฟล์นี้ (repo สาธารณะ) — ผู้ใช้กรอกในหน้าเว็บ แล้วเก็บใน localStorage ของเบราว์เซอร์เท่านั้น
-      { code: "SCBWORLD(E)", role: "Core Global Equity Index", bucket: "EQUITY", amount: 0 },
-      { code: "KKP US500-UH-E", role: "Core US Equity Index (Unhedged)", bucket: "EQUITY", amount: 0 },
-      { code: "KKP INRMF", role: "Bond Buffer (RMF)", bucket: "BOND", amount: 0 },
-      { code: "KKP GB THAI ESG", role: "2026 Tax-Saving Bond Base (+1 Thai ESG)", bucket: "BOND", amount: 0 }
+      { code: "SCBWORLD(E)", role: "Core Global Equity Index", bucket: "EQUITY", amount: 0, dca: 60 },
+      { code: "KKP US500-UH-E", role: "Core US Equity Index (Unhedged)", bucket: "EQUITY", amount: 0, dca: 40 },
+      { code: "KKP INRMF", role: "Bond Buffer (RMF)", bucket: "BOND", amount: 0, dca: 100 },
+      { code: "KKP GB THAI ESG", role: "2026 Tax-Saving Bond Base (+1 Thai ESG)", bucket: "BOND", amount: 0, dca: 0 }
     ];
 
     const EMBEDDED_STRUCTURAL_NEWS = [
@@ -1039,6 +1093,14 @@
       universe: null,
       changelog: [],
       holdings: [],
+      editingIdx: null,
+      builder: null,
+      builderPicks: {},
+      builderResult: null,
+      builderConfirm: false,
+      overlapModel: null,
+      passMinGates: 9,
+      passMaxCautionOrNodata: 2,
       dcaBudget: 0,
       checklistDone: {},
       setupDone: {},
@@ -1052,10 +1114,27 @@
       newsCategory: "ALL"
     };
 
-    const E_CLASS_CAPS = {
-      "SCBWORLD(E)": { cap: 1000000, amc: "SCBAM", overflowCode: "K-WORLDX-A(A) / SCBWORLD(A)" },
-      "KKP US500-UH-E": { cap: 2000000, amc: "KKPAM", overflowCode: "K-US500X-A(A)" }
-    };
+    // เพดานวงเงิน E-Class รวมต่อ บลจ. (บาท) — ตรงกับ radar_rules.json > gates_v2_8.e_class_caps_thb
+    const E_CLASS_CAPS_BY_AMC = { SCBAM: 1000000, KKPAM: 2000000 };
+    const HOLDINGS_KEY = "tf12g_holdings_v31";
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
+    function fundByCode(code) {
+      const n = normCode(code);
+      return (state.universe?.funds || []).find(f => normCode(f.code) === n) || null;
+    }
+    function suggestBucket(f) {
+      if (!f) return "EQUITY";
+      if (f.asset_type === "BOND") return "BOND";
+      if (f.asset_type === "MIXED" || f.category === "BALANCED") return "BALANCED";
+      if (f.asset_type === "EQUITY" || f.category === "GLOBAL_US_INDEX") return "EQUITY";
+      if (f.category === "THAI_GLOBAL_BOND") return "BOND";
+      return /BOND|MONEY/.test(f.overlap_profile || "") ? "BOND" : "EQUITY";
+    }
+    function saveHoldings() { safeSetStorage(HOLDINGS_KEY, state.holdings); }
 
     function safeGetStorage(key, fallback) {
       try {
@@ -1319,23 +1398,74 @@
 
     function renderPortfolio() {
       const list = document.getElementById("portfolioInputsList");
-      list.innerHTML = state.holdings.map((h, idx) => `
+      const n = state.holdings.length;
+      const title = document.getElementById("portfolioTitle");
+      if (title) title.textContent = `พอร์ตหลัก ${n} กองทุน & Cash-Flow Rebalancing`;
+      if (!n) {
+        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">ยังไม่มีกองในพอร์ต — เพิ่มกองด้านล่าง หรือกด "รีเซ็ตค่าตั้งต้น"</div>`;
+        updatePortfolioCalculations();
+        return;
+      }
+      const bucketOpt = (b, cur) => `<option value="${b}" ${b === cur ? "selected" : ""}>${b}</option>`;
+      list.innerHTML = state.holdings.map((h, idx) => {
+        const f = fundByCode(h.code);
+        const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total}</span>`
+                           : `<span class="text-[10px] px-1.5 py-0.5 rounded-full badge-nodata">นอกเรดาร์</span>`;
+        const codeCell = state.editingIdx === idx
+          ? `<div class="flex flex-wrap items-center gap-1.5">
+               <input class="holding-replace-input text-sm border border-emerald-400 rounded-lg px-2 py-1 bg-white w-52" list="fundCodeList" data-holding-idx="${idx}" value="${escapeHtml(h.code)}" autocomplete="off" />
+               <button type="button" class="holding-replace-save text-[11px] font-semibold px-2 py-1 rounded bg-emerald-600 text-white" data-holding-idx="${idx}">บันทึก</button>
+               <button type="button" class="holding-replace-cancel text-[11px] px-2 py-1 rounded bg-slate-200 text-slate-700">ยกเลิก</button>
+             </div>
+             <div class="text-[11px] text-slate-500 mt-0.5">เลือกกองใหม่ — ยอดเงินและสัดส่วน DCA เดิมจะย้ายไปกองใหม่</div>`
+          : `<div class="flex items-center gap-2 flex-wrap">
+               <span class="text-sm font-bold text-slate-900">${escapeHtml(h.code)}</span>
+               ${scoreTag}
+               <select class="holding-bucket text-[10px] font-semibold border border-slate-300 rounded px-1 py-0.5 bg-white" data-holding-idx="${idx}">
+                 ${bucketOpt("EQUITY", h.bucket)}${bucketOpt("BOND", h.bucket)}${bucketOpt("BALANCED", h.bucket)}
+               </select>
+             </div>
+             <div class="text-xs text-slate-500 truncate">${escapeHtml(h.role || (f ? f.name_th : ""))}</div>`;
+        return `
         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-slate-900">${h.code}</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${h.bucket === "EQUITY" ? "bg-emerald-100 text-emerald-800" : (h.bucket === "BOND" ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800")}">${h.bucket}</span>
-            </div>
-            <div class="text-xs text-slate-500">${h.role}</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="number" min="0" step="10000" data-holding-idx="${idx}" value="${h.amount}" class="holding-input w-36 text-right text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="min-w-0 flex-1">${codeCell}</div>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <input type="number" min="0" step="10000" data-holding-idx="${idx}" value="${Number(h.amount) || 0}" class="holding-input w-32 text-right text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <span class="text-xs text-slate-500">บาท</span>
+            <input type="number" min="0" max="100" step="5" data-holding-idx="${idx}" value="${h.dca ?? ""}" placeholder="="
+                   title="สัดส่วน DCA ภายในกลุ่ม (%)" class="holding-dca w-16 text-right text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
+            <span class="text-[11px] text-slate-500">DCA %</span>
+            <button type="button" class="holding-edit text-xs px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700" data-holding-idx="${idx}" title="เปลี่ยนเป็นกองอื่น">✎ เปลี่ยน</button>
+            <button type="button" class="holding-remove text-xs px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700" data-holding-idx="${idx}" title="ลบออกจากพอร์ต">✕</button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
 
       updatePortfolioCalculations();
+    }
+
+    // DCA weights inside one bucket (normalised; equal split when all are blank/0)
+    function bucketWeights(bucket) {
+      const hs = state.holdings.filter(h => h.bucket === bucket);
+      if (!hs.length) return [];
+      const raw = hs.map(h => Math.max(0, Number(h.dca) || 0));
+      const sum = raw.reduce((a, b) => a + b, 0);
+      return hs.map((h, i) => ({ h, w: sum > 0 ? raw[i] / sum : 1 / hs.length }));
+    }
+
+    // Monthly DCA plan per fund, consistent with the rebalance advice
+    function monthlyDcaPlan(m) {
+      const dca = Math.max(0, Number(state.dcaBudget) || 0);
+      const eqW = bucketWeights("EQUITY"), bdW = bucketWeights("BOND");
+      let eqShare = 0.7, bdShare = 0.3, mode = "normal";
+      if (m.bondPct > 30) { eqShare = 1; bdShare = 0; mode = "bond_over"; }
+      else if (m.eqPct > 75) { eqShare = 0; bdShare = 1; mode = "eq_over"; }
+      if (!eqW.length) { bdShare = bdW.length ? 1 : 0; eqShare = 0; }
+      if (!bdW.length) { eqShare = eqW.length ? 1 : 0; bdShare = 0; }
+      const per = {};
+      eqW.forEach(({ h, w }) => { per[h.code] = Math.round(dca * eqShare * w); });
+      bdW.forEach(({ h, w }) => { per[h.code] = Math.round(dca * bdShare * w); });
+      return { dca, mode, per, eqW, bdW };
     }
 
     function updatePortfolioCalculations() {
@@ -1344,41 +1474,37 @@
       document.getElementById("portfolioTotalValue").textContent = `${m.total.toLocaleString("th-TH")} บาท`;
 
       const advice = document.getElementById("rebalanceAdviceBox");
-      if (m.bondPct > 30) {
-        const scbAmt = Math.round(dca * 0.60);
-        const kkpAmt = Math.round(dca * 0.40);
+      const plan = monthlyDcaPlan(m);
+      const names = arr => arr.map(x => `<strong>${escapeHtml(x.h.code)}</strong>`).join(", ") || "-";
+      const cards = arr => arr.filter(x => (plan.per[x.h.code] || 0) > 0 || plan.dca === 0).map(x => `
+            <div class="bg-white rounded-lg p-2.5 border border-slate-200">
+              <div class="text-[11px] text-slate-500">${escapeHtml(x.h.code)} (${(x.w * 100).toFixed(0)}% ของกลุ่ม)</div>
+              <div class="text-sm font-bold text-emerald-700">${(plan.per[x.h.code] || 0).toLocaleString("th-TH")} บาท/ด.</div>
+            </div>`).join("");
+      if (!state.holdings.length) {
+        advice.className = "bg-slate-50 border border-slate-200 rounded-xl p-4";
+        advice.innerHTML = `<div class="text-xs text-slate-600">ยังไม่มีกองในพอร์ต — เพิ่มกองเพื่อคำนวณสัดส่วนและแผน DCA</div>`;
+      } else if (plan.mode === "bond_over" && plan.eqW.length) {
         const equityNeeded = Math.max(0, Math.round((m.bond / 0.30) * 0.70 - m.eq));
-        const monthsEst = dca > 0 ? Math.ceil(equityNeeded / dca) : 0;
+        const monthsEst = plan.dca > 0 ? Math.ceil(equityNeeded / plan.dca) : 0;
         advice.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
           <div class="text-xs font-bold text-emerald-900">คำแนะนำ Cash-Flow Rebalancing (ไม่ต้องขายกองเดิม)</div>
-          <p class="text-xs text-emerald-800 leading-relaxed">
-            ปัจจุบันสัดส่วนตราสารหนี้อยู่ที่ <strong>${m.bondPct.toFixed(1)}%</strong> (สูงกว่าเป้า 30%) แนะนำพักการเติม <strong>KKP INRMF</strong> ชั่วคราว แล้วเทงบ DCA <strong>${dca.toLocaleString("th-TH")} บาท/เดือน</strong> เข้าหุ้น 100%:
-          </p>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <div class="bg-white rounded-lg p-2.5 border border-emerald-200">
-              <div class="text-[11px] text-slate-500">SCBWORLD(E) (60%)</div>
-              <div class="text-sm font-bold text-emerald-700">${scbAmt.toLocaleString("th-TH")} บาท/ด.</div>
-            </div>
-            <div class="bg-white rounded-lg p-2.5 border border-emerald-200">
-              <div class="text-[11px] text-slate-500">KKP US500-UH-E (40%)</div>
-              <div class="text-sm font-bold text-emerald-700">${kkpAmt.toLocaleString("th-TH")} บาท/ด.</div>
-            </div>
-          </div>
-          <div class="text-[11px] text-emerald-700">ต้องเติมหุ้นอีกประมาณ ${equityNeeded.toLocaleString("th-TH")} บาท (~${monthsEst} เดือน) เพื่อกลับสู่สมดุล 70/30</div>
-        `;
-      } else if (m.eqPct > 75) {
-        advice.className = "bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1.5";
+          <p class="text-xs text-emerald-800 leading-relaxed">ตราสารหนี้อยู่ที่ <strong>${m.bondPct.toFixed(1)}%</strong> (สูงกว่าเป้า 30%) พักการเติม ${names(plan.bdW)} ชั่วคราว แล้วเทงบ DCA <strong>${plan.dca.toLocaleString("th-TH")} บาท/เดือน</strong> เข้าหุ้น 100%:</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">${cards(plan.eqW)}</div>
+          <div class="text-[11px] text-emerald-700">ต้องเติมหุ้นอีกประมาณ ${equityNeeded.toLocaleString("th-TH")} บาท (~${monthsEst} เดือน) เพื่อกลับสู่สมดุล 70/30</div>`;
+      } else if (plan.mode === "eq_over" && plan.bdW.length) {
+        advice.className = "bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
           <div class="text-xs font-bold text-amber-900">แจ้งเตือน Rebalance Band (+5%)</div>
-          <p class="text-xs text-amber-800">สัดส่วนหุ้นอยู่ที่ <strong>${m.eqPct.toFixed(1)}%</strong> เกินกรอบ 75% แนะนำเปลี่ยนงบ DCA <strong>${dca.toLocaleString("th-TH")} บาท/เดือน</strong> มาเติมฝั่งตราสารหนี้ (KKP INRMF หรือ KKP GB THAI ESG)</p>
-        `;
+          <p class="text-xs text-amber-800">หุ้นอยู่ที่ <strong>${m.eqPct.toFixed(1)}%</strong> เกินกรอบ 75% แนะนำย้ายงบ DCA <strong>${plan.dca.toLocaleString("th-TH")} บาท/เดือน</strong> มาเติมตราสารหนี้ (${names(plan.bdW)}):</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">${cards(plan.bdW)}</div>`;
       } else {
-        advice.className = "bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-1.5";
+        advice.className = "bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
           <div class="text-xs font-bold text-indigo-900">พอร์ตอยู่ในกรอบเป้าหมาย 70/30 (±5%)</div>
-          <p class="text-xs text-indigo-800">จัดสรร DCA ${dca.toLocaleString("th-TH")} บาท/เดือน ตามสัดส่วนปกติ: หุ้น 70% (${Math.round(dca * 0.7).toLocaleString("th-TH")} บ.) / ตราสารหนี้ 30% (${Math.round(dca * 0.3).toLocaleString("th-TH")} บ.) และทบทวนทุก มิ.ย. / ธ.ค.</p>
-        `;
+          <p class="text-xs text-indigo-800">จัดสรร DCA ${plan.dca.toLocaleString("th-TH")} บาท/เดือน ตามสัดส่วนปกติ หุ้น 70% / ตราสารหนี้ 30% และทบทวนทุก มิ.ย. / ธ.ค.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">${cards(plan.eqW)}${cards(plan.bdW)}</div>`;
       }
 
       // Update Chart.js Donut
@@ -1410,6 +1536,7 @@
       renderTodaySpotlight();
       renderKPIs();
       renderEClassMonitor();
+      if (state.builder) renderBuilder();
     }
 
     function renderScreener() {
@@ -1569,17 +1696,16 @@
       document.getElementById("auditModal").classList.remove("hidden");
     }
 
-    function copyTextSafe(text) {
+    function copyTextSafe(text, okMsg) {
+      const msg = okMsg || "คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ";
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast("คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ");
-        }).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
       } else {
-        fallbackCopy(text);
+        fallbackCopy(text, msg);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, okMsg) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
@@ -1588,7 +1714,7 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast("คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ");
+        showToast(okMsg || "คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ");
       } catch (e) {
         showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากลิงก์ข่าวโดยตรง");
       }
@@ -2035,35 +2161,59 @@
       const card = document.getElementById("eClassMonitorCard");
       if (!container) return;
 
-      const dca = Math.max(0, Number(state.dcaBudget) || 0);
+      const plan = monthlyDcaPlan(computePortfolioMetrics());
       let anyFull = false;
       let anyWarn = false;
 
-      const rows = Object.entries(E_CLASS_CAPS).map(([code, cfg]) => {
-        const h = state.holdings.find(x => x.code === code);
-        const amt = h ? Math.max(0, Number(h.amount) || 0) : 0;
-        const pct = Math.min(100, (amt / cfg.cap) * 100);
-        const rawPct = (amt / cfg.cap) * 100;
-        const remain = Math.max(0, cfg.cap - amt);
-        const monthlyShare = code === "SCBWORLD(E)" ? dca * 0.60 : dca * 0.40;
-        const monthsLeft = monthlyShare > 0 && remain > 0 ? Math.ceil(remain / monthlyShare) : null;
+      // group E-Class holdings by AMC that has a cap
+      const groups = {};
+      state.holdings.forEach(h => {
+        const f = fundByCode(h.code);
+        const isE = f ? f.share_class === "E-Class" : /(\(E\)|-E)$/i.test(h.code);
+        const amc = f ? f.amc : null;
+        if (!isE || !amc || !E_CLASS_CAPS_BY_AMC[amc]) return;
+        const g = groups[amc] || (groups[amc] = { cap: E_CLASS_CAPS_BY_AMC[amc], codes: [], funds: [], amt: 0, monthly: 0 });
+        g.codes.push(h.code); if (f) g.funds.push(f);
+        g.amt += Math.max(0, Number(h.amount) || 0);
+        g.monthly += plan.per[h.code] || 0;
+      });
+      // suggested overflow: for each E-Class fund, the best non-E fund tracking the same index (not already held)
+      const overflowFor = g => {
+        const held = new Set(state.holdings.map(h => normCode(h.code)));
+        const rank = v => (v === "PASS" ? 0 : v === "CAUTION" ? 1 : 2);
+        const picks = g.funds.map(src => {
+          const best = (state.universe.funds || [])
+            .filter(f => f.overlap_profile && f.overlap_profile === src.overlap_profile && f.share_class !== "E-Class" && !held.has(normCode(f.code)))
+            .sort((a, b) => rank(a.verdict) - rank(b.verdict) || b.score_passed - a.score_passed || (a.ter_pct ?? 9) - (b.ter_pct ?? 9))[0];
+          return best ? (g.funds.length > 1 ? `${best.code} (แทน ${src.code})` : best.code) : null;
+        }).filter(Boolean);
+        return picks.length ? picks.join(" / ") : "คลาส A ของกองเดิม หรือกองดัชนีเดียวกันของ บลจ.อื่น";
+      };
 
+      const entries = Object.entries(groups);
+      const rows = !entries.length
+        ? `<div class="text-xs text-slate-500">ไม่มีกอง E-Class ที่มีเพดานวงเงินในพอร์ต (ตั้งเพดานต่อ บลจ. ได้ที่ E_CLASS_CAPS_BY_AMC)</div>`
+        : entries.map(([amc, g]) => {
+        const amt = g.amt, cap = g.cap;
+        const pct = Math.min(100, (amt / cap) * 100);
+        const rawPct = (amt / cap) * 100;
+        const remain = Math.max(0, cap - amt);
+        const monthsLeft = g.monthly > 0 && remain > 0 ? Math.ceil(remain / g.monthly) : null;
         let barColor = "bg-emerald-500";
         let statusTag = `<span class="text-[10px] font-semibold text-emerald-700">เหลือ ${remain.toLocaleString("th-TH")} บ.</span>`;
         if (rawPct >= 100) {
           anyFull = true;
           barColor = "bg-indigo-600";
-          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">เต็มเพดานแล้ว! สลับ DCA ไป ${cfg.overflowCode}</span>`;
+          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">เต็มเพดานแล้ว! สลับ DCA ไป ${escapeHtml(overflowFor(g))}</span>`;
         } else if (rawPct >= 85) {
           anyWarn = true;
           barColor = "bg-amber-500";
-          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution">ใกล้เต็ม (${rawPct.toFixed(0)}%) เหลือ ${remain.toLocaleString("th-TH")} บ.</span>`;
+          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution">ใกล้เต็ม (${rawPct.toFixed(0)}%) — เตรียมสลับไป ${escapeHtml(overflowFor(g))}</span>`;
         }
-
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-              <div class="font-bold text-slate-800">${code} <span class="font-normal text-slate-500">(${amt.toLocaleString("th-TH")} / ${(cfg.cap / 1000000).toFixed(0)} ลบ.)</span></div>
+              <div class="font-bold text-slate-800">${escapeHtml(g.codes.join(" + "))} <span class="font-normal text-slate-500">(${amc} รวม ${amt.toLocaleString("th-TH")} / ${(cap / 1000000).toFixed(0)} ลบ.)</span></div>
               ${statusTag}
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -2073,8 +2223,7 @@
               <span>ใช้ไป ${rawPct.toFixed(1)}%</span>
               <span>${remain === 0 ? "พร้อมใช้แผน 1-2-3 รับเงิน DCA ก้อนใหม่" : (monthsLeft ? `คาดว่าจะเต็มใน ~${monthsLeft} เดือน (ตามงบ DCA ปัจจุบัน)` : "ตั้งงบ DCA ในแท็บ 2 เพื่อคำนวณระยะเวลา")}</span>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
 
       container.innerHTML = rows;
@@ -2110,7 +2259,7 @@
         card.className = "bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3";
         body.innerHTML = `
           <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>พอร์ตหลักทั้ง 4 กองทุน (แผน 3+1) ยังไม่พบสัญญาณ Hard-Fail</strong> — ไม่จำเป็นต้องขายหรือสลับกองก่อนรอบทบทวน 6 เดือน (มิ.ย. / ธ.ค.)
+            <strong>พอร์ตหลักทั้ง ${(state.universe.funds || []).filter(f => f.in_portfolio).length} กองทุน ยังไม่พบสัญญาณ Hard-Fail</strong> — ไม่จำเป็นต้องขายหรือสลับกองก่อนรอบทบทวน 6 เดือน (มิ.ย. / ธ.ค.)
           </div>
           <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
             <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">AUM &ge; 50 ลบ.<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
@@ -2208,6 +2357,315 @@
       document.getElementById("playbookModal").classList.remove("hidden");
     }
 
+    // Apply the browser's own holdings to the universe: "พอร์ตหลัก" badges, Gate 10 overlap, verdicts, order.
+    function applyLocalPortfolio() {
+      const funds = state.universe?.funds || [];
+      if (!funds.length) return;
+      const held = new Set(state.holdings.map(h => normCode(h.code)));
+      funds.forEach(f => { f.in_portfolio = held.has(normCode(f.code)); });
+      const model = state.overlapModel;
+      if (model && model.profiles) {
+        const thr = Number(model.caution_min_pct ?? 80);
+        const port = funds.filter(f => f.in_portfolio);
+        const vec = f => model.profiles[f.overlap_profile] || null;
+        const ovl = (a, b) => Object.keys({ ...a, ...b }).reduce((s, k) => s + Math.min(a[k] || 0, b[k] || 0), 0);
+        const ST = new Set(["PASS", "CAUTION", "HARD_FAIL", "NO_DATA"]);
+        funds.forEach(f => {
+          if (!Array.isArray(f.gates) || ST.has(f.overlap_status)) return;  // manual decision wins
+          const v = vec(f), mf = normCode(f.master_fund_sec || f.master_fund);
+          let best = 0, withCode = null, twins = [], compared = 0;
+          port.forEach(p => {
+            if (p === f) return;
+            const pmf = normCode(p.master_fund_sec || p.master_fund);
+            let o;
+            if (mf.length >= 5 && mf === pmf) { o = 1; twins.push(p.code); }
+            else if (v && vec(p)) { o = ovl(v, vec(p)); }
+            else return;
+            compared++;
+            if (o > best) { best = o; withCode = p.code; }
+          });
+          const prof = f.overlap_profile || "?";
+          const mx = best * 100;
+          let status, detail;
+          if (twins.length) {
+            status = "CAUTION"; detail = `Master fund เดียวกับ ${twins.join(", ")} ในพอร์ต (ซ้อน 100% — ${f.in_portfolio ? "ถือคู่กันในพอร์ต = ซ้ำซ้อน" : "ใช้แทนกันได้ แต่ไม่ควรถือเพิ่ม"})`;
+          } else if (!compared) {
+            status = "NO_DATA"; detail = f.overlap_profile ? "ไม่มีกองในพอร์ตที่เทียบได้" : "ระบุดัชนี/ภูมิภาคของกองนี้ไม่ได้ — กรอก overlap_status หรือ overlap_index เองใน manual_overrides.json";
+          } else if (mx >= thr) {
+            status = "CAUTION"; detail = `ซ้อนกับ ${withCode} ~${mx.toFixed(0)}% (เกณฑ์ ≥ ${thr}%, ดัชนี ${prof}) — ${f.in_portfolio ? "ถือคู่กันเพิ่มความกระจุกตัว" : "ใช้แทนกันได้ แต่ไม่ควรถือเพิ่ม"}`;
+          } else if (mx > 0) {
+            status = "PASS"; detail = `ซ้อนสูงสุด ~${mx.toFixed(0)}% กับ ${withCode} (ต่ำกว่าเกณฑ์ ${thr}%, ดัชนี ${prof})`;
+          } else {
+            status = "PASS"; detail = `ไม่ซ้อนกับกองในพอร์ต (ต่างสินทรัพย์/ภูมิภาค, ดัชนี ${prof})`;
+          }
+          f.gates = f.gates.map(g => g.gate === 10 ? { ...g, status, detail, source_tag: "[Index-level estimate · พอร์ตในเบราว์เซอร์นี้]" } : g);
+          const scored = f.gates.filter(g => g.status !== "INFO");
+          f.score_passed = scored.filter(g => g.status === "PASS").length;
+          f.score_caution = scored.filter(g => g.status === "CAUTION").length;
+          f.score_nodata = scored.filter(g => g.status === "NO_DATA").length;
+          f.score_fail = scored.filter(g => g.status === "HARD_FAIL").length;
+          f.score_total = scored.length;
+          f.verdict = f.score_fail > 0 ? "HARD_FAIL"
+            : (f.score_passed >= state.passMinGates && (f.score_caution + f.score_nodata) <= state.passMaxCautionOrNodata ? "PASS" : "CAUTION");
+        });
+      }
+      // portfolio funds first, keep the rest in server order
+      const order = new Map(funds.map((f, i) => [f, i]));
+      funds.sort((a, b) => (b.in_portfolio - a.in_portfolio) || (order.get(a) - order.get(b)));
+      const note = document.getElementById("kpiRadarNote");
+      if (note) note.textContent = `นอกเหนือจากพอร์ตหลัก ${state.holdings.length} กอง`;
+    }
+
+    function buildFundDatalist() {
+      const dl = document.getElementById("fundCodeList");
+      if (!dl) return;
+      dl.innerHTML = (state.universe?.funds || []).map(f =>
+        `<option value="${escapeHtml(f.code)}">${escapeHtml((f.name_th || "").slice(0, 60))} · ${escapeHtml(CAT_LABELS[f.category] || f.category)} · ${f.score_passed}/${f.score_total} ${f.verdict}</option>`
+      ).join("");
+    }
+
+    function holdingsChanged(msg) {
+      saveHoldings();
+      applyLocalPortfolio();
+      renderPortfolio();
+      renderAll();
+      if (msg) showToast(msg);
+    }
+
+    function addHolding(code, bucket) {
+      code = String(code || "").trim();
+      if (!code) { showToast("พิมพ์รหัสกองก่อน"); return false; }
+      if (state.holdings.some(h => normCode(h.code) === normCode(code))) { showToast(`${code} อยู่ในพอร์ตแล้ว`); return false; }
+      const f = fundByCode(code);
+      state.holdings.push({ code: f ? f.code : code, role: f ? (f.name_th || "").slice(0, 80) : "กองที่เพิ่มเอง", bucket: bucket || suggestBucket(f), amount: 0, dca: 0 });
+      holdingsChanged(`เพิ่ม ${f ? f.code : code} เข้าพอร์ตแล้ว${f ? "" : " (นอกเรดาร์ — ไม่มีคะแนน 12-Gate)"} — กรอกยอดเงินและ DCA % ได้เลย`);
+      return true;
+    }
+
+    function replaceHolding(idx) {
+      const inp = document.querySelector(`.holding-replace-input[data-holding-idx="${idx}"]`);
+      const code = String(inp ? inp.value : "").trim();
+      const old = state.holdings[idx];
+      if (!old || !code) { showToast("พิมพ์รหัสกองใหม่ก่อน"); return; }
+      if (normCode(code) === normCode(old.code)) { state.editingIdx = null; renderPortfolio(); return; }
+      if (state.holdings.some((h, i) => i !== idx && normCode(h.code) === normCode(code))) { showToast(`${code} อยู่ในพอร์ตแล้ว`); return; }
+      const f = fundByCode(code);
+      state.holdings[idx] = { ...old, code: f ? f.code : code, role: f ? (f.name_th || "").slice(0, 80) : "กองที่เพิ่มเอง", bucket: f ? suggestBucket(f) : old.bucket };
+      state.editingIdx = null;
+      holdingsChanged(`เปลี่ยน ${old.code} → ${state.holdings[idx].code} แล้ว (ย้ายยอดเงินและ DCA % ไปด้วย)`);
+    }
+
+    // ===================== Portfolio Builder (rule-based) =====================
+    const BUILDER_KEY = "tf12g_builder_v1";
+    const BUILDER_DEFAULTS = { eq: 70, world: 60, fx: "ANY", preferE: true, bondWrap: "RMF", esg: "BOND" };
+
+    function gateStats(f) {
+      const g = (f.gates || []).filter(x => x.gate !== 10 && x.status !== "INFO");  // Gate 10 depends on current holdings -> ignore for fairness
+      const c = st => g.filter(x => x.status === st).length;
+      return { pass: c("PASS"), caution: c("CAUTION"), nodata: c("NO_DATA"), fail: c("HARD_FAIL"), total: g.length };
+    }
+    function fxClass(f) {
+      if (f.fx_hedging_pct != null) return f.fx_hedging_pct >= 50 ? "HEDGED" : (f.fx_hedging_pct <= 10 ? "UNHEDGED" : null);
+      const t = `${f.fx_policy_sec || ""} ${f.fx_policy || ""} ${f.code || ""}`.toUpperCase();
+      if (/ไม่ป้องกัน|UNHEDGED|-UH\b|-UH-/.test(t)) return "UNHEDGED";
+      if (/ป้องกันความเสี่ยง.*(ทั้งหมด|เกือบทั้งหมด|ไม่น้อยกว่า)|FULLY HEDGED|-H\b/.test(t)) return "HEDGED";
+      return null;
+    }
+    const isBondFund = f => f.asset_type === "BOND" || (!f.asset_type && suggestBucket(f) === "BOND");
+
+    function builderSlots(p) {
+      const eq = Math.min(100, Math.max(0, Number(p.eq) || 0)), bond = 100 - eq;
+      const world = Math.min(100, Math.max(0, Number(p.world) || 0));
+      const slots = [];
+      if (eq > 0 && world > 0) slots.push({ key: "GLOBAL", label: "หุ้นโลก (Core Global Index)", bucket: "EQUITY", weight: eq * world / 100, dca: world, equity: true,
+        filter: f => f.category === "GLOBAL_US_INDEX" && ["MSCI_WORLD", "MSCI_ACWI"].includes(f.overlap_profile) });
+      if (eq > 0 && world < 100) slots.push({ key: "US", label: "หุ้นสหรัฐ (Core US Index)", bucket: "EQUITY", weight: eq * (100 - world) / 100, dca: 100 - world, equity: true,
+        filter: f => f.category === "GLOBAL_US_INDEX" && ["SP500", "US_TOTAL"].includes(f.overlap_profile) });
+      if (bond > 0) slots.push({ key: "BUFFER", label: p.bondWrap === "RMF" ? "ตราสารหนี้กันชน (RMF)" : "ตราสารหนี้กันชน", bucket: "BOND", weight: bond, dca: 100,
+        filter: p.bondWrap === "RMF"
+          ? f => f.category === "RMF" && isBondFund(f) && f.overlap_profile !== "MONEY_MARKET"
+          : f => f.category === "THAI_GLOBAL_BOND" && isBondFund(f) && f.overlap_profile !== "MONEY_MARKET" });
+      if (p.esg && p.esg !== "NONE") {
+        const want = p.esg === "BOND" ? "BOND" : (p.esg === "MIXED" ? "MIXED" : "EQUITY");
+        slots.push({ key: "ESG", label: `ลดหย่อนภาษี Thai ESG (${p.esg === "BOND" ? "ตราสารหนี้" : p.esg === "MIXED" ? "ผสม" : "หุ้น"})`,
+          bucket: want === "BOND" ? "BOND" : (want === "MIXED" ? "BALANCED" : "EQUITY"), weight: null, dca: 0, lumpSum: true,
+          filter: f => f.category === "THAI_ESG_ESGX" && ["ThaiESG", "ThaiESGX"].includes(f.share_class)
+            && (f.asset_type ? f.asset_type === want : suggestBucket(f) === (want === "MIXED" ? "BALANCED" : want)) });
+      }
+      return slots;
+    }
+
+    function eClassFullAmcs() {
+      const sums = {};
+      state.holdings.forEach(h => {
+        const f = fundByCode(h.code);
+        if (f && f.share_class === "E-Class" && E_CLASS_CAPS_BY_AMC[f.amc]) sums[f.amc] = (sums[f.amc] || 0) + (Number(h.amount) || 0);
+      });
+      return new Set(Object.keys(sums).filter(a => sums[a] >= 0.85 * E_CLASS_CAPS_BY_AMC[a]));
+    }
+
+    function runBuilder() {
+      const p = state.builder, funds = state.universe?.funds || [];
+      const model = state.overlapModel, thr = Number(model?.caution_min_pct ?? 80) / 100;
+      const vec = f => (model && model.profiles && model.profiles[f.overlap_profile]) || null;
+      const ovl = (a, b) => Object.keys({ ...a, ...b }).reduce((s, k) => s + Math.min(a[k] || 0, b[k] || 0), 0);
+      const full = eClassFullAmcs(), picked = [], out = [];
+      builderSlots(p).forEach(slot => {
+        const pool = funds.filter(f => slot.filter(f) && gateStats(f).fail === 0)
+          .filter(f => !picked.some(q => { const a = vec(f), b = vec(q); return a && b && ovl(a, b) >= thr; }));
+        const key = f => {
+          const st = gateStats(f);
+          const fx = slot.equity && p.fx !== "ANY" ? (fxClass(f) === p.fx ? 0 : (fxClass(f) ? 2 : 1)) : 0;
+          const isE = f.share_class === "E-Class";
+          const eRank = p.preferE ? (isE && !full.has(f.amc) ? 0 : (isE ? 2 : 1)) : (isE && full.has(f.amc) ? 2 : 0);
+          return [fx, -st.pass, st.nodata, eRank, st.caution, f.ter_pct ?? 9, -(f.aum_thb_m ?? 0)];
+        };
+        const cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+        pool.sort(cmp);
+        const chosenCode = state.builderPicks[slot.key];
+        const pick = pool.find(f => f.code === chosenCode) || pool[0] || null;
+        if (pick) picked.push(pick);
+        const current = state.holdings.map(h => fundByCode(h.code)).filter(f => f && slot.filter(f));
+        out.push({ slot, pick, alts: pool.filter(f => f !== pick).slice(0, 3), count: pool.length, current });
+      });
+      return out;
+    }
+
+    function fundMetrics(f, opts = {}) {
+      const st = gateStats(f);
+      const bits = [`${f.score_passed}/${f.score_total} ${f.verdict}`, `ผ่าน ${st.pass}/${st.total} (ไม่นับ G10)`];
+      if (f.ter_pct != null) bits.push(`TER ${f.ter_pct.toFixed(2)}%`);
+      if (f.aum_thb_m != null) bits.push(`AUM ${Math.round(f.aum_thb_m).toLocaleString("th-TH")} ลบ.`);
+      if (f.max_dd_5y_pct != null) bits.push(`MDD5Y ${f.max_dd_5y_pct.toFixed(1)}%`);
+      if (f.td_pct != null) bits.push(`TD ${f.td_pct > 0 ? "+" : ""}${f.td_pct.toFixed(2)}%/ปี`);
+      if (f.fx_hedging_pct != null) bits.push(`FX hedge ${f.fx_hedging_pct.toFixed(0)}%`);
+      bits.push(f.share_class || "-");
+      if (opts.withProfile && f.overlap_profile) bits.push(f.overlap_profile);
+      return bits;
+    }
+
+    function renderBuilder() {
+      const box = document.getElementById("builderResult");
+      if (!box) return;
+      const p = state.builder;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && el !== document.activeElement) el.value = v; };
+      setVal("bEq", p.eq); setVal("bWorld", p.world); setVal("bFx", p.fx); setVal("bBondWrap", p.bondWrap); setVal("bEsg", p.esg);
+      document.getElementById("bPreferE").checked = !!p.preferE;
+      const res = runBuilder();
+      state.builderResult = res;
+      const chip = t => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(t)}</span>`;
+      box.innerHTML = res.map(r => {
+        const s = r.slot;
+        const head = `<div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900">${escapeHtml(s.label)}</div>
+            <div class="text-[11px] text-slate-500">${s.lumpSum ? "ซื้อเป็นก้อนตามวงเงินลดหย่อน (ไม่รวม DCA)" : `เป้า ${s.weight.toFixed(0)}% ของพอร์ต · DCA ในกลุ่ม ${s.dca}%`} · ตัวเลือกที่ผ่านเกณฑ์ ${r.count} กอง</div>
+          </div>`;
+        if (!r.pick) return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">${head}
+            <div class="text-xs text-slate-500">ยังไม่พบกองที่ตรงเงื่อนไขในข้อมูลที่สแกนแล้ว (ระบบทยอยสแกนครบทั้งตลาดภายใน ~3 สัปดาห์) หรือลองปรับเงื่อนไขด้านบน</div></div>`;
+        const f = r.pick;
+        const held = r.current.some(c => c.code === f.code);
+        const others = r.current.filter(c => c.code !== f.code).map(c => c.code);
+        const status = held ? `<span class="text-[11px] font-semibold text-emerald-700">✓ ถืออยู่แล้ว</span>`
+          : (others.length ? `<span class="text-[11px] font-semibold text-amber-700">↔ ต่างจากที่ถือ (${escapeHtml(others.join(", "))})</span>`
+                           : `<span class="text-[11px] font-semibold text-indigo-700">＋ ยังไม่มีในพอร์ต</span>`);
+        const alts = r.alts.map(a => `<button type="button" class="builder-alt text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-slate-400">${a.score_passed}/${a.score_total}</span></button>`).join("");
+        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">${head}
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-emerald-700">${escapeHtml(f.code)}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total} ${f.verdict}</span>
+            ${status}
+            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12-Gate</button>
+          </div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(f.name_th || "")}</div>
+          <div class="flex flex-wrap gap-1.5">${fundMetrics(f).map(chip).join("")}</div>
+          ${alts ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] text-slate-500">ตัวเลือกถัดไป (กดเพื่อเลือกแทน):</span>${alts}</div>` : ""}
+        </div>`;
+      }).join("") || `<div class="text-xs text-slate-500">ตั้งเงื่อนไขด้านบนเพื่อเริ่มคัดกอง</div>`;
+      const note = document.getElementById("builderNote");
+      const scanned = (state.universe?.funds || []).length;
+      note.textContent = `คัดจาก ${scanned} กองที่สแกนแล้ว · เรียงตาม: เงื่อนไขค่าเงิน → ผ่านเกณฑ์มากสุด → รอข้อมูลน้อยสุด → E-Class → TER ต่ำ → AUM ใหญ่ · ไม่เลือกกองที่ซ้อนกันเกินเกณฑ์ Gate 10`;
+      document.getElementById("builderReplaceBtn").textContent = state.builderConfirm ? "กดอีกครั้งเพื่อยืนยันแทนที่ทั้งหมด" : "แทนที่พอร์ตทั้งหมด";
+    }
+
+    function applyBuilder(mode) {
+      const res = (state.builderResult || []).filter(r => r.pick);
+      if (!res.length) { showToast("ยังไม่มีผลลัพธ์ให้ใช้"); return; }
+      const byCode = new Map(state.holdings.map(h => [normCode(h.code), h]));
+      if (mode === "replace") {
+        const empty = (state.builderResult || []).filter(r => !r.pick).map(r => r.slot.label);
+        if (empty.length) {
+          state.builderConfirm = false;
+          renderBuilder();
+          showToast(`ยังแทนที่ไม่ได้: ช่อง ${empty.join(", ")} ยังไม่มีกองที่ตรงเงื่อนไข — ปรับเงื่อนไข หรือใช้ "สลับแบบไม่ขาย" แทน`);
+          return;
+        }
+        state.holdings = res.map(r => {
+          const old = byCode.get(normCode(r.pick.code));
+          return { code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: old ? old.amount : 0, dca: r.slot.dca };
+        });
+        state.builderConfirm = false;
+        holdingsChanged("แทนที่พอร์ตด้วยผลจาก Builder แล้ว — กรอกยอดเงินของกองใหม่ได้เลย");
+        return;
+      }
+      let added = 0, paused = 0;
+      res.forEach(r => {
+        r.current.forEach(c => {
+          if (c.code === r.pick.code) return;
+          const h = byCode.get(normCode(c.code));
+          if (h && Number(h.dca) !== 0) { h.dca = 0; paused++; }
+        });
+        const ex = byCode.get(normCode(r.pick.code));
+        if (ex) { ex.dca = r.slot.dca; ex.bucket = r.slot.bucket; }
+        else { state.holdings.push({ code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: 0, dca: r.slot.dca }); added++; }
+      });
+      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย)`);
+    }
+
+    function buildAiPrompt() {
+      const u = state.universe || {}, p = state.builder;
+      const m = computePortfolioMetrics();
+      const lines = [];
+      lines.push(`ช่วยวิเคราะห์พอร์ตกองทุนรวมไทยของผมจากข้อมูลด้านล่าง (ข้อมูล SEC Open Data ณ ${u.last_sync || "-"}, เกณฑ์ ${u.framework || "12-Gate"})`);
+      lines.push("ขอความเห็นเรื่อง: สัดส่วนสินทรัพย์, การกระจุกตัว/ซ้อนกัน, ค่าใช้จ่าย, ความเสี่ยงค่าเงิน, กองที่ควรพิจารณาแทน และข้อควรระวัง (ขอมุมมองที่ตรงไปตรงมา)");
+      lines.push("");
+      lines.push(`[เป้าหมาย] หุ้น ${p.eq}% / ตราสารหนี้ ${100 - p.eq}% · ฝั่งหุ้น: หุ้นโลก ${p.world}% / สหรัฐ ${100 - p.world}% · ค่าเงิน: ${{ ANY: "ไม่ระบุ", UNHEDGED: "ไม่ hedge", HEDGED: "hedge" }[p.fx] || p.fx} · DCA ระยะยาว 7+ ปี · ทบทวน มิ.ย./ธ.ค.`);
+      lines.push(`[พอร์ตปัจจุบัน] หุ้น ${m.eqPct.toFixed(1)}% / ตราสารหนี้ ${m.bondPct.toFixed(1)}% (สัดส่วนจากยอดที่กรอก ไม่ระบุจำนวนเงิน)`);
+      state.holdings.forEach(h => {
+        const f = fundByCode(h.code);
+        const w = m.total > 0 ? `${((Number(h.amount) || 0) / m.total * 100).toFixed(1)}% ของพอร์ต` : "ยังไม่กรอกยอด";
+        const bad = f ? (f.gates || []).filter(g => !["PASS", "INFO"].includes(g.status)).map(g => `G${g.gate} ${g.status}: ${g.detail}`).join(" ; ") : "นอกเรดาร์";
+        lines.push(`- ${h.code} | ${h.bucket} | ${w} | DCA ในกลุ่ม ${h.dca ?? 0}% | ${f ? fundMetrics(f, { withProfile: true }).join(" · ") : "ไม่มีข้อมูล 12-Gate"}`);
+        if (f && bad) lines.push(`    ข้อสังเกต: ${bad}`);
+      });
+      lines.push("");
+      lines.push("[ผลคัดจาก Portfolio Builder ตามกฎ]");
+      (state.builderResult || runBuilder()).forEach(r => {
+        if (!r.pick) { lines.push(`- ${r.slot.label}: ไม่พบกองที่ตรงเงื่อนไข`); return; }
+        lines.push(`- ${r.slot.label}${r.slot.weight != null ? ` (เป้า ${r.slot.weight.toFixed(0)}%)` : ""}: ${r.pick.code} · ${fundMetrics(r.pick, { withProfile: true }).join(" · ")}`);
+        r.alts.forEach(a => lines.push(`    ตัวเลือก: ${a.code} · ${fundMetrics(a, { withProfile: true }).join(" · ")}`));
+      });
+      lines.push("");
+      lines.push("[หมายเหตุข้อมูล] Gate 10 (overlap) ประเมินระดับประเทศ/ภูมิภาคจากดัชนี ไม่ใช่ holdings จริง · TD = ผลตอบแทนกองทุนลบดัชนีชี้วัด (3 ปีหรือ 1 ปี) · MDD5Y = Maximum drawdown 5 ปีจาก factsheet · NO_DATA = SEC ยังไม่มีข้อมูล");
+      return lines.join("\n");
+    }
+
+    function updateBuilderPrefs() {
+      const clamp = v => Math.min(100, Math.max(0, Number(v) || 0));
+      state.builder = {
+        eq: clamp(document.getElementById("bEq").value),
+        world: clamp(document.getElementById("bWorld").value),
+        fx: document.getElementById("bFx").value,
+        bondWrap: document.getElementById("bBondWrap").value,
+        esg: document.getElementById("bEsg").value,
+        preferE: document.getElementById("bPreferE").checked
+      };
+      state.builderPicks = {};
+      state.builderConfirm = false;
+      safeSetStorage(BUILDER_KEY, state.builder);
+      renderBuilder();
+    }
+
     function renderAll() {
       renderKPIs();
       renderEClassMonitor();
@@ -2266,6 +2724,25 @@
         state.changelog = [...EMBEDDED_CHANGELOG];
       }
 
+      // overlap model (public config) so Gate 10 can follow this browser's portfolio
+      try {
+        const rRes = await fetch("./config/radar_rules.json", { cache: "no-store" });
+        if (rRes.ok) {
+          const rules = await rRes.json();
+          state.overlapModel = rules.overlap_model || null;
+          const g = rules.gates_v2_8 || {};
+          state.passMinGates = g.verdict_pass_min_gates ?? 9;
+          state.passMaxCautionOrNodata = g.verdict_pass_max_caution_or_nodata ?? 2;
+          Object.assign(E_CLASS_CAPS_BY_AMC, g.e_class_caps_thb || {});
+        }
+      } catch (e) {}
+      // older saved holdings had no DCA weights
+      const DEF_DCA = Object.fromEntries(DEFAULT_HOLDINGS.map(h => [h.code, h.dca]));
+      state.holdings = (state.holdings || []).map(h => ({ ...h, dca: h.dca ?? DEF_DCA[h.code] ?? 0 }));
+      applyLocalPortfolio();
+      buildFundDatalist();
+      state.builder = { ...BUILDER_DEFAULTS, ...safeGetStorage(BUILDER_KEY, {}) };
+
       const statusBadge = document.getElementById("syncStatusBadge");
       statusBadge.textContent = loadedLive
         ? `${["discover", "daily"].includes(state.universe.sync_mode) ? "SEC Live" : "Demo JSON"} Synced (${state.universe.last_sync})`
@@ -2282,6 +2759,60 @@
       const tabBtn = e.target.closest(".tab-btn");
       if (tabBtn) {
         switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      if (e.target.id === "copyForAiBtn") {
+        copyTextSafe(buildAiPrompt(), "คัดลอกแล้ว — วางในแชท AI ได้เลย (มีแค่สัดส่วน % ไม่มียอดเงินเป็นบาท)");
+        return;
+      }
+      if (e.target.id === "builderMergeBtn") { state.builderConfirm = false; applyBuilder("merge"); return; }
+      if (e.target.id === "builderReplaceBtn") {
+        if (!state.builderConfirm) { state.builderConfirm = true; renderBuilder(); showToast("กดอีกครั้งเพื่อยืนยัน — ยอดเงินของกองที่ไม่อยู่ในผลลัพธ์จะถูกลบออกจากหน้านี้"); return; }
+        applyBuilder("replace");
+        return;
+      }
+      const altBtn = e.target.closest(".builder-alt");
+      if (altBtn) {
+        state.builderPicks[altBtn.dataset.slot] = altBtn.dataset.code;
+        renderBuilder();
+        return;
+      }
+      if (e.target.id === "addFundBtn") {
+        const input = document.getElementById("addFundInput");
+        if (addHolding(input.value, document.getElementById("addFundBucket").value)) input.value = "";
+        return;
+      }
+      if (e.target.id === "copyPortfolioJsonBtn") {
+        const payload = state.holdings.map(h => ({ code: h.code, role: h.role || "", asset_bucket: h.bucket }));
+        copyTextSafe(JSON.stringify({ tracked_core_funds: payload }, null, 2),
+          "คัดลอกแล้ว — วางทับ tracked_core_funds ใน config/portfolio.json แล้ว git push (ไม่มียอดเงินติดไป)");
+        return;
+      }
+      const rmBtn = e.target.closest(".holding-remove");
+      if (rmBtn) {
+        const idx = Number(rmBtn.dataset.holdingIdx);
+        const removed = state.holdings.splice(idx, 1)[0];
+        state.editingIdx = null;
+        holdingsChanged(`ลบ ${removed ? removed.code : ""} ออกจากพอร์ตแล้ว`);
+        return;
+      }
+      const editBtn = e.target.closest(".holding-edit");
+      if (editBtn) {
+        state.editingIdx = Number(editBtn.dataset.holdingIdx);
+        renderPortfolio();
+        const inp = document.querySelector(".holding-replace-input");
+        if (inp) { inp.focus(); inp.select(); }
+        return;
+      }
+      if (e.target.closest(".holding-replace-cancel")) {
+        state.editingIdx = null;
+        renderPortfolio();
+        return;
+      }
+      const saveBtn = e.target.closest(".holding-replace-save");
+      if (saveBtn) {
+        replaceHolding(Number(saveBtn.dataset.holdingIdx));
         return;
       }
 
@@ -2365,12 +2896,37 @@
       }
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      if (e.target.classList.contains("holding-replace-input")) {
+        replaceHolding(Number(e.target.dataset.holdingIdx));
+      } else if (e.target.id === "addFundInput") {
+        if (addHolding(e.target.value, document.getElementById("addFundBucket").value)) e.target.value = "";
+      }
+    });
+
     document.addEventListener("input", (e) => {
       if (e.target.classList.contains("holding-input")) {
         const idx = Number(e.target.dataset.holdingIdx);
         state.holdings[idx].amount = Math.max(0, Number(e.target.value) || 0);
-        safeSetStorage("tf12g_holdings_v31", state.holdings);
+        saveHoldings();
         updatePortfolioCalculations();
+      } else if (e.target.classList.contains("holding-dca")) {
+        const idx = Number(e.target.dataset.holdingIdx);
+        state.holdings[idx].dca = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+        saveHoldings();
+        updatePortfolioCalculations();
+      } else if (e.target.classList.contains("builder-input") && e.target.type === "number") {
+        updateBuilderPrefs();
+      } else if (e.target.id === "addFundInput") { // add-fund hint
+        const f = fundByCode(e.target.value);
+        const hint = document.getElementById("addFundHint");
+        if (f) {
+          document.getElementById("addFundBucket").value = suggestBucket(f);
+          hint.textContent = `${f.name_th || f.code} · ${CAT_LABELS[f.category] || f.category} · ${f.share_class} · ${f.score_passed}/${f.score_total} ${f.verdict}`;
+        } else {
+          hint.textContent = "เลือกจากรายชื่อกองในเรดาร์ ระบบเลือกประเภทสินทรัพย์ให้อัตโนมัติ (แก้ได้) — กองนอกเรดาร์ก็พิมพ์รหัสเพิ่มได้";
+        }
       } else if (e.target.id === "dcaBudgetInput") {
         state.dcaBudget = Math.max(0, Number(e.target.value) || 0);
         safeSetStorage("tf12g_dca_v3", state.dcaBudget);
@@ -2381,7 +2937,14 @@
     });
 
     document.addEventListener("change", (e) => {
-      if (e.target.id === "flowTypeFilter") {
+      if (e.target.classList.contains("builder-input")) {
+        updateBuilderPrefs();
+      } else if (e.target.classList.contains("holding-bucket")) {
+        const idx = Number(e.target.dataset.holdingIdx);
+        state.holdings[idx].bucket = e.target.value;
+        saveHoldings();
+        updatePortfolioCalculations();
+      } else if (e.target.id === "flowTypeFilter") {
         state.flowFilter = e.target.value;
         renderFlowFeed();
       } else if (e.target.id === "toggleGoldSatellite") {
@@ -2493,12 +3056,11 @@
     });
     document.getElementById("resetPortfolioBtn").addEventListener("click", () => {
       state.holdings = DEFAULT_HOLDINGS.map(x => ({ ...x }));
+      state.editingIdx = null;
       state.dcaBudget = 0;
       document.getElementById("dcaBudgetInput").value = 0;
-      safeSetStorage("tf12g_holdings_v31", state.holdings);
       safeSetStorage("tf12g_dca_v3", state.dcaBudget);
-      renderPortfolio();
-      showToast("รีเซ็ตพอร์ตกลับเป็นค่าตั้งต้นเรียบร้อย");
+      holdingsChanged("รีเซ็ตพอร์ตกลับเป็นค่าตั้งต้นเรียบร้อย");
     });
 
     window.addEventListener("DOMContentLoaded", initApp);

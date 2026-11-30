@@ -1,4 +1,4 @@
-# Thai Fund 12-Gate Monitor & Auto-Radar (v3.2)
+# Thai Fund 12-Gate Monitor & Auto-Radar (v3.4)
 
 เว็บแอปติดตามพอร์ตและสแกนกองทุนรวมไทยอัตโนมัติด้วยเกณฑ์ **v2.8 Apple-to-Apple 12-Gate**
 ทำงานแบบ Self-Updating ผ่าน GitHub Actions + **SEC Open Data API v2** + GitHub Pages (ฟรี ไม่มีค่าเซิร์ฟเวอร์)
@@ -84,6 +84,13 @@ SEC_API_KEY="<primary key>" python3 scripts/probe_sec_api.py
 - ฟิลด์ตัวเลขจาก SEC (NAV, AUM, TER, ค่าธรรมเนียม, Drawdown, ระดับความเสี่ยง) **SEC ชนะ** ค่าในไฟล์เป็นแค่ค่าสำรอง
 - ฟิลด์ดุลยพินิจ (`fx_status`, `domicile_status`, `td_status`, `aimc_status`, `overlap_status`, `ops_status`, `*_note`, `category`, `share_class`) **ไฟล์นี้ชนะ** — ลบฟิลด์ออกถ้าอยากให้ระบบคำนวณจาก SEC เอง
 - Gate 10 (Look-Through Overlap): SEC ไม่มีข้อมูลหุ้นข้างใน ระบบจึง**ประเมินระดับประเทศ/ภูมิภาค**จากดัชนีของกอง (master fund / ดัชนีชี้วัด / ชื่อกอง) เทียบกับทุกกองในพอร์ต — ซ้อน ≥ 80% = CAUTION (ปรับได้ที่ `overlap_model` ใน `radar_rules.json`) ถ้าระบบระบุดัชนีไม่ได้ ใส่ `"overlap_index": "MSCI_WORLD"` (หรือ profile อื่น) หรือ `overlap_status` เองได้
+
+## แท็บ Portfolio (v3.3–3.4)
+- **แก้พอร์ตได้เอง:** เพิ่ม / ✎ เปลี่ยน / ✕ ลบกอง และตั้ง "DCA %" ต่อกอง — เก็บในเบราว์เซอร์ (localStorage) เท่านั้น ป้าย "พอร์ตหลัก", Gate 10, คำแนะนำ Rebalance และเพดาน E-Class คำนวณตามพอร์ตนี้
+- **Portfolio Builder (ตามกฎ):** ตั้งเป้าหุ้น/ตราสารหนี้, สัดส่วนหุ้นโลก:สหรัฐ, hedge ค่าเงิน, RMF/Thai ESG แล้วระบบคัดกองที่ดีที่สุดต่อช่องจากคะแนน 12-Gate (ไม่นับ Gate 10 เพื่อไม่เข้าข้างกองที่ถืออยู่) และไม่เลือกกองที่ซ้อนกันเกินเกณฑ์ — กด "สลับแบบไม่ขาย" เพื่อเพิ่มกองใหม่และพัก DCA กองเดิม หรือ "แทนที่พอร์ตทั้งหมด"
+- **คัดลอกข้อมูลให้ AI วิเคราะห์:** สรุปพอร์ต (เป็น % ไม่มียอดบาท) + ผล Builder + ตัวเลือก ไปวางถาม AI ได้ทันที
+- เปลี่ยนกองถาวร: กด "คัดลอกรายชื่อให้ bot" แล้ววางทับ `tracked_core_funds` ใน `config/portfolio.json` → push เพื่อให้ bot เฝ้า Hard-Fail ของกองใหม่
+- ทั้งหมดเป็นเครื่องมือคัดกรองตามเกณฑ์ที่ตั้งเอง ไม่ใช่คำแนะนำการลงทุน
 
 ## ทดสอบในเครื่อง
 ```bash
