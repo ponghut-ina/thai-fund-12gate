@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-system_sync-schema-32AUTOFLOW-20261130",
+    "timestamp": "2026-11-30 13:45 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
+    "detail": "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน | กองที่ยังมี Gate รอข้อมูล 184/304"
+  },
+  {
     "id": "evt-new_fund-KCBONDA-20261130",
     "timestamp": "2026-11-30 13:25 ICT",
     "type": "NEW_FUND",
