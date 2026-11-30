@@ -1,6 +1,6 @@
 {
-  "version": "3.2-autoflow",
-  "framework": "v2.8 Apple-to-Apple 12-Gate",
+  "version": "4.0-hybrid",
+  "framework": "v4.0 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
@@ -8,15 +8,21 @@
       "THAI_GLOBAL_BOND",
       "BALANCED",
       "RMF",
-      "THAI_ESG_ESGX"
+      "THAI_ESG_ESGX",
+      "GOLD_SATELLITE"
     ],
     "optional_satellites": {
       "GOLD": {
-        "enabled": false,
+        "enabled": true,
         "max_portfolio_weight_pct": 10,
         "keywords": [
           "GOLD",
           "ทองคำ"
+        ],
+        "exclude_keywords": [
+          "MINER",
+          "MINERS",
+          "เหมือง"
         ]
       }
     },
@@ -393,5 +399,55 @@
         "GOLD": 1.0
       }
     }
+  },
+  "quality_score_v4": {
+    "weights": {
+      "cost": 40,
+      "td": 25,
+      "mdd": 15,
+      "peer_ret": 10,
+      "aum": 10
+    },
+    "holding_horizon_years": 5,
+    "wht_drag_pct": {
+      "domestic_or_non_equity": 0.0,
+      "ucits": 0.22,
+      "us": 0.45,
+      "other_foreign": 0.30
+    },
+    "cost_anchors_pct": {
+      "EQUITY": [0.15, 1.50],
+      "BOND": [0.15, 1.20],
+      "BALANCED": [0.30, 1.80],
+      "GOLD": [0.25, 1.50]
+    },
+    "td_anchors_pct": [0.0, -2.5],
+    "mdd_min_peer_n": 5,
+    "mdd_fallback_anchors_pct": {
+      "EQUITY": [-10.0, -40.0],
+      "BOND": [-1.0, -15.0],
+      "BALANCED": [-8.0, -25.0],
+      "GOLD": [-12.0, -35.0]
+    },
+    "peer_diff_span_pct": {
+      "BOND": 2.0,
+      "EQUITY": 4.0,
+      "BALANCED": 4.0,
+      "GOLD": 4.0
+    },
+    "aum_thb_million_scale": {
+      "floor": 50.0,
+      "cap": 1000.0
+    },
+    "young_fund_zero_ter_days": 365,
+    "min_confidence_pct": 60
+  },
+  "quant_pipeline": {
+    "lookback_months": 60,
+    "min_overlap_months_warn": 24,
+    "min_overlap_months_calc": 6,
+    "risk_free_rate_pct": 2.0,
+    "max_backfill_projects_per_run": 30,
+    "backfill_chunk_days": 365
   }
 }

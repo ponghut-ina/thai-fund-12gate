@@ -21,6 +21,7 @@ import argparse
 import datetime
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -39,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "3.2-autoflow"
+SCHEMA_VERSION = "4.0-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -54,6 +55,8 @@ UPGRADE_NOTES = {
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
                      "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
                      "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "4.0-hybrid": ("อัปเกรดเป็น v4.0 Hybrid Quality Score (40/25/15/10/10)",
+                   "แยก Eligibility / Hard-Fail ออกจากคะแนนคุณภาพ 100 คะแนน พร้อมแก้หมวดทองคำ (GOLD_SATELLITE) และ Renormalize เมื่อ NO_DATA"),
 }
 
 
@@ -122,6 +125,30 @@ def strip_html(s, limit=240):
     if not txt:
         return None
     return txt if len(txt) <= limit else txt[: limit - 1] + "…"
+
+
+def sanitize_url(url):
+    """Ensure non-empty URLs include an explicit http(s) scheme."""
+    if url is None:
+        return None
+    s = str(url).strip()
+    if not s or s.lower() in ("null", "none", "undefined", "-"):
+        return None
+    if not re.match(r"^https?://", s, re.IGNORECASE):
+        s = "https://" + s.lstrip("/")
+    return s
+
+
+def is_gold_commodity_text(hay_upper: str, rules: dict) -> bool:
+    """Detect physical/feeder gold commodity funds while excluding gold mining equities."""
+    gold_cfg = (rules.get("scope") or {}).get("optional_satellites", {}).get("GOLD", {})
+    kws = [str(k).upper() for k in gold_cfg.get("keywords", ["GOLD", "ทองคำ"]) if k]
+    excl = [str(k).upper() for k in gold_cfg.get("exclude_keywords", ["MINER", "MINERS", "เหมือง"]) if k]
+    if not any(k in hay_upper for k in kws):
+        return False
+    if any(k in hay_upper for k in excl):
+        return False
+    return True
 
 
 def class_key(name) -> str:
@@ -274,6 +301,13 @@ def classify(info, rules):
     asset = info.get("asset_type")
     flag = info.get("invest_country_flag")
     style = info.get("management_style")
+
+    # Classify gold commodity feeders BEFORE bond/other keyword matching (e.g. PRINCIPAL iGOLD has "INCOME" in Thai name).
+    # Keep gold mining equity funds (asset_type == "EQUITY" or MINERS) in equity scope.
+    gold_cfg = scope.get("optional_satellites", {}).get("GOLD", {})
+    if gold_cfg.get("enabled", True) and asset != "EQUITY" and is_gold_commodity_text(hay, rules):
+        return "GOLD_SATELLITE", "gold"
+
     for cat in ["THAI_ESG_ESGX", "RMF", "BALANCED", "GLOBAL_US_INDEX", "THAI_GLOBAL_BOND"]:
         if cat not in included:
             continue
@@ -297,9 +331,6 @@ def classify(info, rules):
             continue
         return cat, "keyword"
 
-    gold_cfg = scope.get("optional_satellites", {}).get("GOLD", {})
-    if gold_cfg.get("enabled") and any(k.upper() in hay for k in gold_cfg.get("keywords", [])):
-        return "GOLD_SATELLITE", "gold"
     return None, "no-category"
 
 
@@ -728,6 +759,271 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# v4.0 Quality Score (40/25/15/10/10) + Structural Eligibility Separation
+# ---------------------------------------------------------------------------
+DEFAULT_QUALITY_V4 = {
+    "weights": {"cost": 40, "td": 25, "mdd": 15, "peer_ret": 10, "aum": 10},
+    "holding_horizon_years": 5,
+    "wht_drag_pct": {"domestic_or_non_equity": 0.0, "ucits": 0.22, "us": 0.45, "other_foreign": 0.30},
+    "cost_anchors_pct": {
+        "EQUITY": [0.15, 1.50],
+        "BOND": [0.15, 1.20],
+        "BALANCED": [0.30, 1.80],
+        "GOLD": [0.25, 1.50],
+    },
+    "td_anchors_pct": [0.0, -2.5],
+    "mdd_min_peer_n": 5,
+    "mdd_fallback_anchors_pct": {
+        "EQUITY": [-10.0, -40.0],
+        "BOND": [-1.0, -15.0],
+        "BALANCED": [-8.0, -25.0],
+        "GOLD": [-12.0, -35.0],
+    },
+    "peer_diff_span_pct": {"BOND": 2.0, "EQUITY": 4.0, "BALANCED": 4.0, "GOLD": 4.0},
+    "aum_thb_million_scale": {"floor": 50.0, "cap": 1000.0},
+    "young_fund_zero_ter_days": 365,
+    "min_confidence_pct": 60,
+}
+
+
+def _fund_haystack(fund: dict) -> str:
+    return " ".join(
+        str(fund.get(k) or "")
+        for k in ("code", "proj_abbr_name", "name_en", "name_th", "master_fund", "master_fund_sec")
+    ).upper()
+
+
+def compute_peer_bucket(fund: dict, rules: dict) -> str:
+    """Map category/asset_type to underlying asset peer bucket (EQUITY/BOND/BALANCED/GOLD)."""
+    cat = fund.get("category")
+    asset = fund.get("asset_type")
+    if cat == "GOLD_SATELLITE":
+        return "GOLD"
+    if asset != "EQUITY" and is_gold_commodity_text(_fund_haystack(fund), rules):
+        return "GOLD"
+    if asset == "MIXED" or cat == "BALANCED":
+        return "BALANCED"
+    if asset == "BOND" or cat == "THAI_GLOBAL_BOND":
+        return "BOND"
+    return "EQUITY"
+
+
+def evaluate_eligibility(fund: dict, rules: dict) -> dict:
+    """Separate structural HARD_FAIL filters from the 0-100 Quality Score."""
+    gcfg = rules.get("gates_v2_8", {})
+    aum_floor = float(gcfg.get("aum_thb_million", {}).get("sec_hard_fail_floor", 50))
+    min_hedge = float(gcfg.get("fx_bond_min_hedge_pct", 90))
+
+    reasons = []
+    aum = fund.get("aum_thb_m")
+    if aum is not None and aum < aum_floor:
+        reasons.append(f"AUM {aum:,.1f} ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. ({aum_floor:.0f} ลบ.)")
+
+    div = (fund.get("dividend_policy") or "").upper()
+    sc = fund.get("share_class")
+    if div == "Y" or sc == "D-Class":
+        reasons.append("นโยบายจ่ายเงินปันผล (หักภาษี ณ ที่จ่าย 10%)")
+
+    fstat = fund.get("fund_status")
+    term = (fund.get("proj_term_flag") or "").upper()
+    retail = fund.get("proj_retail_type")
+    if fstat in ("Canceled", "Liquidated"):
+        reasons.append(f"สถานะโครงการ {fstat}")
+    if term == "Y":
+        reasons.append("กองทุนกำหนดอายุโครงการ (Term Fund)")
+    if retail not in (None, "", "R"):
+        reasons.append(f"ไม่ใช่กองทุนผู้ลงทุนทั่วไป (retail_type={retail})")
+
+    pb = fund.get("peer_bucket")
+    flag = str(fund.get("invest_country_flag") or "")
+    hedge = fund.get("fx_hedging_pct")
+    if pb == "BOND" and flag in ("1", "4") and hedge is not None and hedge < min_hedge:
+        reasons.append(f"ตราสารหนี้ต่างประเทศ hedge {hedge:.1f}% < {min_hedge:.0f}%")
+
+    fund["eligibility"] = "HARD_FAIL" if reasons else "ELIGIBLE"
+    fund["hard_fail_reasons"] = reasons
+    return fund
+
+
+def _lin_score(val, best: float, worst: float):
+    if val is None:
+        return None
+    if best == worst:
+        return 100.0
+    s = (val - worst) / (best - worst)
+    return round(max(0.0, min(1.0, s)) * 100.0, 2)
+
+
+def _is_young_fund(regis_date_str, today: datetime.date, max_days: int) -> bool:
+    if not regis_date_str:
+        return False
+    try:
+        reg = datetime.date.fromisoformat(str(regis_date_str)[:10])
+    except ValueError:
+        return False
+    return (today - reg).days < max_days
+
+
+def estimate_wht_drag(fund: dict, peer_bucket: str, wht_cfg: dict) -> float:
+    """Estimate annual dividend WHT drag (%) by asset bucket and master fund domicile."""
+    dom_0 = float(wht_cfg.get("domestic_or_non_equity", 0.0))
+    if (
+        peer_bucket in ("BOND", "GOLD")
+        or str(fund.get("invest_country_flag") or "") == "3"
+        or fund.get("category") == "THAI_ESG_ESGX"
+    ):
+        return dom_0
+    country = (fund.get("master_fund_country") or "").strip()
+    cu = country.upper()
+    if any(k in cu or k in country for k in UCITS_COUNTRIES):
+        return float(wht_cfg.get("ucits", 0.22))
+    if any(k in cu or k in country for k in US_COUNTRIES):
+        return float(wht_cfg.get("us", 0.45))
+    if country:
+        return float(wht_cfg.get("other_foreign", 0.30))
+    return dom_0
+
+
+def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None):
+    """Compute 0-100 Quality Score (40/25/15/10/10) with NO_DATA renormalization."""
+    today = today or today_ict()
+    qcfg = rules.get("quality_score_v4") or {}
+    weights = qcfg.get("weights") or DEFAULT_QUALITY_V4["weights"]
+    horizon = float(qcfg.get("holding_horizon_years", DEFAULT_QUALITY_V4["holding_horizon_years"]))
+    wht_cfg = qcfg.get("wht_drag_pct") or DEFAULT_QUALITY_V4["wht_drag_pct"]
+    cost_anchors = qcfg.get("cost_anchors_pct") or DEFAULT_QUALITY_V4["cost_anchors_pct"]
+    td_best, td_worst = qcfg.get("td_anchors_pct") or DEFAULT_QUALITY_V4["td_anchors_pct"]
+    min_peer_n = int(qcfg.get("mdd_min_peer_n", DEFAULT_QUALITY_V4["mdd_min_peer_n"]))
+    mdd_fb = qcfg.get("mdd_fallback_anchors_pct") or DEFAULT_QUALITY_V4["mdd_fallback_anchors_pct"]
+    peer_spans = qcfg.get("peer_diff_span_pct") or DEFAULT_QUALITY_V4["peer_diff_span_pct"]
+    aum_cfg = qcfg.get("aum_thb_million_scale") or DEFAULT_QUALITY_V4["aum_thb_million_scale"]
+    aum_floor = float(aum_cfg.get("floor", 50.0))
+    aum_cap = float(aum_cfg.get("cap", 1000.0))
+    young_days = int(qcfg.get("young_fund_zero_ter_days", 365))
+    e_caps = (rules.get("gates_v2_8") or {}).get("e_class_caps_thb", {})
+
+    peer_mdds = {}
+    for b in ("EQUITY", "BOND", "BALANCED", "GOLD"):
+        peer_mdds[b] = sorted(
+            f["max_dd_5y_pct"]
+            for f in funds
+            if f.get("peer_bucket") == b and f.get("max_dd_5y_pct") is not None
+        )
+
+    for f in funds:
+        pb = f.get("peer_bucket") or compute_peer_bucket(f, rules)
+        f["peer_bucket"] = pb
+
+        # 1. All-in Annualized Cost (weight 40)
+        ter = f.get("ter_pct")
+        fe = f.get("frontend_fee_pct")
+        if ter is None:
+            cost_score, cost_status, all_in, cost_comp = None, "NO_DATA", None, None
+        elif ter == 0.0 and _is_young_fund(f.get("regis_date"), today, young_days):
+            cost_score, cost_status, all_in, cost_comp = None, "NO_DATA_YOUNG_ZERO_TER", None, None
+        else:
+            fe_ann = round(fe / horizon, 4) if fe is not None else 0.0
+            wht = estimate_wht_drag(f, pb, wht_cfg)
+            all_in = round(ter + fe_ann + wht, 4)
+            c_best, c_worst = cost_anchors.get(pb, [0.15, 1.50])
+            cost_score = _lin_score(all_in, float(c_best), float(c_worst))
+            cost_status = "OK"
+            cost_comp = {
+                "ter_pct": ter,
+                "frontend_ann_pct": fe_ann,
+                "wht_drag_pct": wht,
+                "horizon_years": int(horizon) if horizon.is_integer() else horizon,
+            }
+
+        # 2. Tracking Difference (weight 25)
+        td = f.get("td_pct")
+        td_score = _lin_score(td, float(td_best), float(td_worst)) if td is not None else None
+        td_entry = {"raw": td, "score": td_score, "weight": weights["td"], "status": "OK" if td_score is not None else "NO_DATA"}
+        if f.get("td_period"):
+            td_entry["period"] = f["td_period"]
+
+        # 3. Peer-Relative MDD (weight 15)
+        dd = f.get("max_dd_5y_pct")
+        arr = peer_mdds.get(pb, [])
+        if dd is None:
+            mdd_score, mdd_method = None, "no_data"
+        elif len(arr) >= min_peer_n:
+            lt = sum(1 for x in arr if x < dd)
+            eq = sum(1 for x in arr if x == dd)
+            mdd_score = round(((lt + 0.5 * eq) / len(arr)) * 100.0, 2)
+            mdd_method = "percentile"
+        else:
+            fb_best, fb_worst = mdd_fb.get(pb, [-10.0, -35.0])
+            mdd_score = _lin_score(dd, float(fb_best), float(fb_worst))
+            mdd_method = "anchor_fallback"
+        mdd_entry = {
+            "raw": dd,
+            "score": mdd_score,
+            "weight": weights["mdd"],
+            "status": "OK" if mdd_score is not None else "NO_DATA",
+            "method": mdd_method,
+            "peer_n": len(arr),
+        }
+
+        # 4. Return vs AIMC Peers (weight 10)
+        pctl = f.get("peer_percentile")
+        pdiff = f.get("peer_diff_pct")
+        if pctl is not None:
+            peer_score = round(max(0.0, min(100.0, 100.0 - float(pctl))), 2)
+            peer_raw, peer_period = pctl, f.get("peer_percentile_period")
+        elif pdiff is not None:
+            span = float(peer_spans.get(pb, 4.0))
+            peer_score = _lin_score(pdiff, span, -span)
+            peer_raw, peer_period = pdiff, f.get("peer_period")
+        else:
+            peer_score, peer_raw, peer_period = None, None, None
+        peer_entry = {"raw": peer_raw, "score": peer_score, "weight": weights["peer_ret"], "status": "OK" if peer_score is not None else "NO_DATA"}
+        if peer_period:
+            peer_entry["period"] = peer_period
+
+        # 5. AUM / Liquidity log-scale capped at 1000M (weight 10)
+        aum = f.get("aum_thb_m")
+        if aum is None:
+            aum_score = None
+        elif aum <= aum_floor:
+            aum_score = 0.0
+        elif aum >= aum_cap:
+            aum_score = 100.0
+        else:
+            aum_score = round(
+                ((math.log10(aum) - math.log10(aum_floor)) / (math.log10(aum_cap) - math.log10(aum_floor))) * 100.0,
+                2,
+            )
+        aum_entry = {"raw": aum, "score": aum_score, "weight": weights["aum"], "status": "OK" if aum_score is not None else "NO_DATA"}
+
+        cost_entry = {"raw": all_in, "score": cost_score, "weight": weights["cost"], "status": cost_status}
+        breakdown = {
+            "cost": cost_entry,
+            "td": td_entry,
+            "mdd": mdd_entry,
+            "peer_ret": peer_entry,
+            "aum": aum_entry,
+        }
+
+        avail_w = sum(int(entry["weight"]) for entry in breakdown.values() if entry["score"] is not None)
+        q_score = (
+            round(sum(float(entry["score"]) * int(entry["weight"]) for entry in breakdown.values() if entry["score"] is not None) / avail_w, 1)
+            if avail_w > 0
+            else None
+        )
+
+        f["all_in_cost_pct"] = all_in
+        f["cost_components"] = cost_comp
+        f["quality_score"] = q_score
+        f["data_confidence_pct"] = avail_w
+        f["quality_breakdown"] = breakdown
+        if f.get("share_class") == "E-Class" and f.get("amc") in e_caps:
+            f["e_class_cap_thb"] = e_caps[f["amc"]]
+        else:
+            f["e_class_cap_thb"] = None
+
+
+# ---------------------------------------------------------------------------
 # SEC response parsing
 # ---------------------------------------------------------------------------
 def rows_for_class(rows, fund_class_name, n_classes):
@@ -1005,9 +1301,11 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
 
     url = latest_row(rows_for_class(proj_data.get("urls", []), cls, n_classes), "as_of_date")
     if url:
-        fund["factsheet_url"] = url.get("amc_url_factsheet") or url.get("pdf_factsheet")
-        fund["factsheet_pdf_url"] = url.get("pdf_factsheet")
-        fund["official_url"] = url.get("amc_url_factsheet")
+        amc_u = sanitize_url(url.get("amc_url_factsheet"))
+        pdf_u = sanitize_url(url.get("pdf_factsheet"))
+        fund["factsheet_url"] = amc_u or pdf_u
+        fund["factsheet_pdf_url"] = pdf_u
+        fund["official_url"] = amc_u
 
     rs = latest_row(proj_data.get("risk_spectrum", []))
     if rs:
@@ -1027,7 +1325,7 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
     return fund
 
 
-def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None):
+def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None, nav_updates=None):
     cfg = rules["sec_api"]
     eps = cfg["endpoints"]
     stats = {"profiles_seen": 0, "unique_classes": 0, "in_scope": 0, "selected": 0,
@@ -1126,6 +1424,8 @@ def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None):
             print(f"[..] ดึงรายละเอียด {i}/{len(by_proj)} โครงการ (api calls={api.calls})", flush=True)
         data = fetch_project(api, eps, proj_id, today, lookbacks)
         breaker.record(data)
+        if nav_updates is not None and data.get("nav"):
+            nav_updates[proj_id] = data["nav"]
         for k in ENRICH_KEYS:
             if data.get(k):
                 hits[k] += 1
@@ -1154,7 +1454,7 @@ def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None):
     return funds, stats
 
 
-def refresh_daily(api, rules, prev_funds, today):
+def refresh_daily(api, rules, prev_funds, today, nav_updates=None):
     cfg = rules["sec_api"]
     eps = cfg["endpoints"]
     stats = {"projects": 0, "projects_with_errors": 0, "nav_updated": 0, "errors_sample": []}
@@ -1171,6 +1471,8 @@ def refresh_daily(api, rules, prev_funds, today):
         stats["projects"] += 1
         data = fetch_project(api, eps, proj_id, today, lookbacks, nav_only=True)
         breaker.record(data)
+        if nav_updates is not None and data.get("nav"):
+            nav_updates[proj_id] = data["nav"]
         if data["errors"]:
             stats["projects_with_errors"] += 1
             if len(stats["errors_sample"]) < 5:
@@ -1209,11 +1511,17 @@ def build_demo(overrides: Overrides, today_iso):
 # ---------------------------------------------------------------------------
 # Finalize: carry-over, overrides, portfolio flags, overlap, scoring
 # ---------------------------------------------------------------------------
-def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, today_iso):
+def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, today_iso, today=None):
     out = []
+    gold_enabled = ((rules.get("scope") or {}).get("optional_satellites") or {}).get("GOLD", {}).get("enabled", True)
+    clear_keys = (
+        "gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict",
+        "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
+        "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
+    )
     for f in funds:
         f = undo_override(dict(f))
-        for k in ("gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict"):
+        for k in clear_keys:
             f.pop(k, None)
         prev = prev_by_uid.get(f.get("uid")) or prev_by_norm.get(norm_code(f.get("code")))
         if prev:
@@ -1231,6 +1539,12 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         if ov_code:
             apply_override(f, ov_code, overrides)
 
+        # Reclassify physical gold commodity feeders out of THAI_GLOBAL_BOND unless manually overridden
+        has_manual_cat = bool(ov_code and overrides.funds.get(ov_code, {}).get("category"))
+        if gold_enabled and not has_manual_cat and f.get("asset_type") != "EQUITY":
+            if is_gold_commodity_text(_fund_haystack(f), rules):
+                f["category"] = "GOLD_SATELLITE"
+
         pin = f.get("pinned_as") or pins.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
         if not pin and f.get("override_key") in pins.codes:
             pin = f["override_key"]
@@ -1240,10 +1554,14 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         f.setdefault("amc", "")
         f.setdefault("category", "UNCLASSIFIED")
         f.setdefault("share_class", "OTHER")
+        f["official_url"] = sanitize_url(f.get("official_url"))
+        f["factsheet_url"] = sanitize_url(f.get("factsheet_url"))
+        f["factsheet_pdf_url"] = sanitize_url(f.get("factsheet_pdf_url"))
         if not f.get("official_url"):
             f["official_url"] = f.get("factsheet_url") or "https://secopendata.sec.or.th/"
         if not f.get("factsheet_url"):
             f["factsheet_url"] = f["official_url"]
+        f["peer_bucket"] = compute_peer_bucket(f, rules)
         f["sync_mode_src"] = mode
         f["last_updated"] = today_iso
 
@@ -1260,10 +1578,18 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
 
     for f in out:
         score_12_gates(f, rules)
+        evaluate_eligibility(f, rules)
+
+    compute_quality_scores(out, rules, today or today_ict())
 
     cat_order = {c: i for i, c in enumerate(rules["scope"]["included_categories"])}
-    out.sort(key=lambda f: (not f["in_portfolio"], cat_order.get(f["category"], 99),
-                            -f["score_passed"], f["code"]))
+    out.sort(key=lambda f: (
+        not f["in_portfolio"],
+        cat_order.get(f["category"], 99),
+        f["eligibility"] != "ELIGIBLE",
+        -(f["quality_score"] if f["quality_score"] is not None else -1),
+        f["code"],
+    ))
     return out
 
 
@@ -1416,7 +1742,7 @@ def main():
             pass
     load_dotenv()
     parser = argparse.ArgumentParser(description="Thai Fund 12-Gate Auto-Discovery & Sync (SEC API v2)")
-    parser.add_argument("--mode", choices=["discover", "daily", "demo"], default="demo")
+    parser.add_argument("--mode", choices=["discover", "daily", "demo", "rescore"], default="demo")
     parser.add_argument("--force", action="store_true", help="ข้าม sanity guard / ยอมเขียนทับข้อมูลจริงด้วย demo")
     parser.add_argument("--dry-run", action="store_true", help="คำนวณแต่ไม่เขียนไฟล์")
     parser.add_argument("--limit", type=int, default=None, help="จำกัดจำนวนกองนอกพอร์ต (ทดสอบ)")
@@ -1444,7 +1770,14 @@ def main():
     base_url = os.environ.get("SEC_API_BASE", "").strip() or rules["sec_api"].get("base_url", "https://api.sec.or.th")
     stats = {}
 
-    if args.mode == "demo" or not api_key:
+    if args.mode == "rescore":
+        if not prev_funds:
+            print("[ERROR] --mode rescore ต้องมีข้อมูลเดิมใน data/universe.json", file=sys.stderr)
+            sys.exit(3)
+        funds = [dict(f) for f in prev_funds]
+        effective = prev_mode if prev_mode in LIVE_MODES else "rescore"
+        stats = prev_doc.get("stats") or {}
+    elif args.mode == "demo" or not api_key:
         if args.mode != "demo":
             if prev_mode in LIVE_MODES and not args.force:
                 print(f"[ERROR] ไม่พบ SEC_API_KEY แต่ data/universe.json เป็นข้อมูลจริง (sync_mode={prev_mode}) — "
@@ -1459,17 +1792,18 @@ def main():
                      max_retries=rules["sec_api"].get("max_retries", 4),
                      page_size=rules["sec_api"].get("page_size", 100))
         effective = args.mode
+        nav_updates = {}
         try:
             live_prev = [f for f in prev_funds if prev_mode in LIVE_MODES]
             prev_pins = {f.get("pinned_as") for f in live_prev if f.get("in_portfolio")}
             if args.mode == "daily" and live_prev and all(p in prev_pins for p in pins.codes):
-                funds, stats = refresh_daily(api, rules, live_prev, today)
+                funds, stats = refresh_daily(api, rules, live_prev, today, nav_updates=nav_updates)
             else:
                 if args.mode == "daily":
                     print("[INFO] ยังไม่มีข้อมูลจริงครบทุกกองในพอร์ต — สลับเป็น discover")
                     effective = "discover"
                 funds, stats = discover(api, rules, pins, overrides, prev_by_uid if prev_mode in LIVE_MODES else {},
-                                        today, limit=args.limit)
+                                        today, limit=args.limit, nav_updates=nav_updates)
         except SecAuthError as e:
             print(f"[ERROR] {e}", file=sys.stderr)
             print("        -> ตรวจ key ที่ https://secopendata.sec.or.th (Profile > Subscriptions) แล้วอัปเดต GitHub Secret SEC_API_KEY",
@@ -1481,9 +1815,9 @@ def main():
         stats["api_calls"] = api.calls
         stats["api_errors"] = api.errors
 
-    funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso)
+    funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso, today=today)
 
-    if effective in LIVE_MODES:
+    if args.mode != "rescore" and effective in LIVE_MODES:
         problems = check_sanity(funds, stats, prev_funds, prev_mode, pins, rules)
         if problems:
             for p in problems:
@@ -1495,12 +1829,17 @@ def main():
 
     changelog = generate_changelog(prev_funds, funds, prev_changelog, effective, prev_mode, stats,
                                    schema_changed=bool(prev_doc) and prev_doc.get("schema_version") != SCHEMA_VERSION)
+    data_source = (
+        prev_doc.get("data_source") or "SEC Open Data API v2"
+        if args.mode == "rescore"
+        else ("SEC Open Data API v2" if effective in LIVE_MODES else "manual_overrides.json (demo)")
+    )
     payload = {
         "schema_version": SCHEMA_VERSION,
         "framework": rules["framework"],
-        "last_sync": now_ict_str(),
+        "last_sync": prev_doc.get("last_sync") if args.mode == "rescore" and prev_doc.get("last_sync") else now_ict_str(),
         "sync_mode": effective,
-        "data_source": "SEC Open Data API v2" if effective in LIVE_MODES else "manual_overrides.json (demo)",
+        "data_source": data_source,
         "scope_categories": rules["scope"]["included_categories"],
         "total_funds": len(funds),
         "stats": stats or None,
@@ -1518,6 +1857,16 @@ def main():
         return
     save_json(data_dir / "universe.json", payload)
     save_json(data_dir / "changelog.json", changelog)
+    if args.mode != "rescore" and effective in LIVE_MODES and locals().get("nav_updates"):
+        try:
+            import build_quant_matrix as bqm  # noqa: E402
+            cache_path = data_dir / "nav_monthly_cache.json"
+            cache_doc = load_json(cache_path, default={"schema_version": bqm.CACHE_SCHEMA_VERSION, "projects": {}}) or {"projects": {}}
+            for pid, rows in nav_updates.items():
+                bqm.ingest_nav_rows_to_cache(cache_doc, pid, rows)
+            save_json(cache_path, bqm._strip_cache_internal(cache_doc))
+        except Exception as e:
+            print(f"[WARN] nav_monthly_cache update skipped: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
