@@ -392,7 +392,8 @@
             <h2 class="text-sm font-bold text-slate-900">กองทุนในขอบเขตที่ติดตาม (คลิกเพื่อเปิด 12-Gate Audit)</h2>
             <span id="radarShowingCount" class="text-xs text-slate-500"></span>
           </div>
-          <div id="radarCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          <div id="radarCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 scroll-mt-24"></div>
+          <div id="radarPager" class="flex flex-wrap items-center justify-center gap-1.5 pt-1"></div>
         </div>
       </div>
     </section>
@@ -1031,6 +1032,7 @@
     const state = {
       activeTab: "radar",
       radarScope: "ALL",
+      radarPage: 1,
       flowFilter: "ALL",
       goldEnabled: false,
       compareGroup: "sp500",
@@ -1233,19 +1235,55 @@
       }).join("");
     }
 
+    const RADAR_PAGE_SIZE = 10;
+
+    function renderPager(page, pages) {
+      if (pages <= 1) return "";
+      const btn = (label, target, opts = {}) => {
+        const active = opts.active, disabled = opts.disabled;
+        const cls = active
+          ? "bg-slate-900 text-white font-semibold"
+          : disabled ? "bg-slate-100 text-slate-300 cursor-not-allowed" : "bg-slate-100 text-slate-700 hover:bg-slate-200";
+        return `<button type="button" class="radar-page-btn min-w-[2rem] px-2.5 py-1.5 rounded-lg text-xs ${cls}" data-page="${target}" ${disabled ? "disabled" : ""}>${label}</button>`;
+      };
+      // window: 1 … p-1 p p+1 … N
+      const nums = new Set([1, pages, page - 1, page, page + 1].filter(n => n >= 1 && n <= pages));
+      const sorted = [...nums].sort((a, b) => a - b);
+      let html = btn("‹ ก่อนหน้า", page - 1, { disabled: page === 1 });
+      let prev = 0;
+      sorted.forEach(n => {
+        if (n - prev > 1) html += `<span class="px-1 text-xs text-slate-400">…</span>`;
+        html += btn(String(n), n, { active: n === page });
+        prev = n;
+      });
+      html += btn("ถัดไป ›", page + 1, { disabled: page === pages });
+      return html;
+    }
+
     function renderRadarCards() {
       const grid = document.getElementById("radarCardsGrid");
       let funds = state.universe.funds || [];
       if (!state.goldEnabled) funds = funds.filter(f => f.category !== "GOLD_SATELLITE");
       if (state.radarScope !== "ALL") funds = funds.filter(f => f.category === state.radarScope);
 
-      document.getElementById("radarShowingCount").textContent = `แสดง ${funds.length} กองทุน`;
-      if (!funds.length) {
+      const pager = document.getElementById("radarPager");
+      const total = funds.length;
+      const pages = Math.max(1, Math.ceil(total / RADAR_PAGE_SIZE));
+      state.radarPage = Math.min(Math.max(1, state.radarPage || 1), pages);
+      const start = (state.radarPage - 1) * RADAR_PAGE_SIZE;
+      const pageFunds = funds.slice(start, start + RADAR_PAGE_SIZE);
+
+      document.getElementById("radarShowingCount").textContent = total
+        ? `แสดง ${start + 1}–${start + pageFunds.length} จาก ${total} กองทุน`
+        : "แสดง 0 กองทุน";
+      if (!total) {
         grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">ไม่พบกองทุนในหมวดนี้</div>`;
+        pager.innerHTML = "";
         return;
       }
+      pager.innerHTML = renderPager(state.radarPage, pages);
 
-      grid.innerHTML = funds.map(f => `
+      grid.innerHTML = pageFunds.map(f => `
         <div class="hud-card bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -1261,7 +1299,7 @@
               </span>
             </div>
 
-            <div class="text-xs text-slate-700 line-clamp-2">${f.master_fund}</div>
+            <div class="text-xs text-slate-700 line-clamp-2">${f.master_fund || f.name_th || ""}</div>
 
             <div class="flex flex-wrap gap-1.5">
               <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${f.share_class}</span>
@@ -2247,9 +2285,19 @@
         return;
       }
 
+      const pageBtn = e.target.closest(".radar-page-btn");
+      if (pageBtn) {
+        if (pageBtn.disabled) return;
+        state.radarPage = Number(pageBtn.dataset.page) || 1;
+        renderRadarCards();
+        document.getElementById("radarCardsGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
       const scopeBtn = e.target.closest(".scope-pill");
       if (scopeBtn) {
         state.radarScope = scopeBtn.dataset.scope;
+        state.radarPage = 1;
         document.querySelectorAll(".scope-pill").forEach(b => {
           const active = b.dataset.scope === state.radarScope;
           b.className = active
@@ -2338,6 +2386,7 @@
         renderFlowFeed();
       } else if (e.target.id === "toggleGoldSatellite") {
         state.goldEnabled = e.target.checked;
+        state.radarPage = 1;
         renderAll();
         showToast(state.goldEnabled ? "เปิดเรดาร์ Gold Satellite (ไม่เกิน 5–10%) แล้ว" : "ซ่อนเรดาร์ Gold Satellite แล้ว");
       } else if (["screenerCategory", "screenerClass", "screenerVerdict"].includes(e.target.id)) {
