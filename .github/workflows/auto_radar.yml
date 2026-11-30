@@ -1,0 +1,104 @@
+name: Auto-Radar & Daily 12-Gate Sync
+
+on:
+  schedule:
+    # Mon-Fri 20:30 ICT (13:30 UTC): daily NAV/AUM refresh + re-score
+    - cron: '30 13 * * 1-5'
+    # Sunday 09:00 ICT (02:00 UTC): full-market discovery sweep
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode'
+        required: true
+        default: 'discover'
+        type: choice
+        options:
+          - discover
+          - daily
+          - demo
+      force:
+        description: 'ข้าม sanity guard (ใช้เมื่อตรวจแล้วว่าข้อมูลถูกจริง)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+# กันรันซ้อน: ถ้ากด Run workflow ขณะ cron กำลังรัน จะรอคิว ไม่ push ชนกัน
+concurrency:
+  group: auto-radar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Determine sync mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            MODE="$INPUT_MODE"
+          elif [ "$SCHEDULE" = "0 2 * * 0" ]; then
+            MODE="discover"
+          else
+            MODE="daily"
+          fi
+          echo "run_mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Mode: $MODE"
+
+      # ถ้า key ผิด / API ล่ม / ข้อมูลผิดปกติ สคริปต์จะ exit != 0 -> job fail -> ไม่ commit/push
+      # (GitHub จะส่งอีเมลแจ้ง workflow failed ให้เจ้าของ repo)
+      - name: Run SEC Open Data v2 discovery & 12-Gate engine
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+          SEC_API_KEY_SECONDARY: ${{ secrets.SEC_API_KEY_SECONDARY }}
+          MODE: ${{ steps.mode.outputs.run_mode }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+          ARGS=(--mode "$MODE")
+          if [ "${FORCE:-false}" = "true" ]; then ARGS+=(--force); fi
+          if [ -z "${SEC_API_KEY:-}" ]; then
+            echo "::notice::SEC_API_KEY secret not set — script will use demo baseline (and refuse to overwrite live data)."
+          fi
+          python scripts/discover_and_sync.py "${ARGS[@]}"
+
+      - name: Refresh structural news (best-effort)
+        continue-on-error: true
+        run: python scripts/fetch_structural_news.py --mode live
+
+      - name: Commit & push data
+        env:
+          MODE: ${{ steps.mode.outputs.run_mode }}
+        run: |
+          set -euo pipefail
+          git config user.name "thai-fund-12gate-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/universe.json data/changelog.json data/structural_news.json
+          if git diff --staged --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(auto-radar): ${MODE} sync $(date -u +'%Y-%m-%d')"
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "Push rejected (attempt $i) — rebasing on latest main"
+            git pull --rebase
+          done
+          echo "::error::Push failed after 3 attempts"
+          exit 1

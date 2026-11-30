@@ -1,0 +1,30 @@
+# Secrets — never commit API keys
+.env
+.env.*
+!.env.example
+*.key
+
+# Local probe output (raw SEC API responses)
+probe_output/
+
+# Private/local-only config (e.g. real holdings)
+*.local.json
+config/private/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archives / scratch
+*.zip
+*.tmp
+.*.tmp

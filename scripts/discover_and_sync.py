@@ -1,0 +1,1420 @@
+#!/usr/bin/env python3
+"""
+Thai Fund 12-Gate Monitor & Auto-Radar v3.1
+Auto-Discovery & Self-Updating Pipeline powered by SEC Thailand Open Data API **v2**
+(https://api.sec.or.th/v2/fund/...  — key จาก https://secopendata.sec.or.th)
+
+Modes:
+  --mode discover : กวาด Fund Profile ทั้งตลาด (ระดับคลาส), กรองตาม radar_rules.json,
+                    ดึง NAV / ค่าธรรมเนียม / สถิติ / ผลตอบแทน แล้วให้คะแนน 12-Gate
+  --mode daily    : อัปเดต NAV/AUM ของกองที่มีอยู่แล้ว + คำนวณคะแนนใหม่
+  --mode demo     : สร้าง baseline จาก config/manual_overrides.json (ไม่เรียก API)
+
+Exit codes (workflow จะ fail และไม่ push ถ้า != 0):
+  0 = สำเร็จ
+  2 = SEC_API_KEY ผิด / ยังไม่ได้ subscribe (401/403)
+  3 = API ล่ม หรือข้อมูลรอบนี้ไม่ผ่าน sanity guard -> ไม่เขียนไฟล์
+  4 = ไม่มี key แต่ข้อมูลเดิมเป็นข้อมูลจริง -> ไม่ยอมเขียนทับด้วย demo (ใช้ --force ถ้าตั้งใจ)
+"""
+
+import argparse
+import datetime
+import html
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sec_api import SecApi, SecApiError, SecAuthError  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_DIR = ROOT / "config"
+DATA_DIR = ROOT / "data"
+
+ICT = datetime.timezone(datetime.timedelta(hours=7))
+LIVE_MODES = ("discover", "daily")
+NON_CLASS_NAMES = {"", "-", "MAIN"}
+VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
+CHANGELOG_KEEP = 80
+SCHEMA_VERSION = "3.1-autoflow"
+
+# Fields where SEC data wins (override is only a fallback when SEC has no value)
+API_PREFERRED = {
+    "nav", "nav_date", "aum_thb_m", "ter_pct", "frontend_fee_pct", "max_dd_5y_pct",
+    "risk_level", "factsheet_url", "name_th", "name_en", "master_fund",
+}
+# Keys in manual_overrides.json that are metadata, not fund fields
+OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
+
+
+# ---------------------------------------------------------------------------
+# Generic helpers
+# ---------------------------------------------------------------------------
+def now_ict():
+    return datetime.datetime.now(ICT)
+
+
+def now_ict_str():
+    return now_ict().strftime("%Y-%m-%d %H:%M ICT")
+
+
+def today_ict():
+    return now_ict().date()
+
+
+def load_json(path: Path, default=None):
+    if not path.exists():
+        return default
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path: Path, payload):
+    """Atomic write: never leaves a half-written JSON on disk."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def norm_code(s) -> str:
+    """'SCBWORLD(E)' -> 'SCBWORLDE', 'KKP US500-UH-E' -> 'KKPUS500UHE'."""
+    return re.sub(r"[^0-9A-Zก-๙]", "", str(s or "").upper())
+
+
+def to_float(v):
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip().replace(",", "").replace("%", "")
+    if s in ("", "-", "N/A", "NA", "n/a", "null", "None"):
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        m = re.search(r"-?\d+(?:\.\d+)?", s)
+        return float(m.group(0)) if m else None
+
+
+def strip_html(s, limit=240):
+    if not s:
+        return None
+    txt = re.sub(r"<[^>]+>", " ", str(s))
+    txt = html.unescape(txt)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    if not txt:
+        return None
+    return txt if len(txt) <= limit else txt[: limit - 1] + "…"
+
+
+def class_key(name) -> str:
+    n = (name or "").strip()
+    return "main" if n.upper() in NON_CLASS_NAMES else n.upper()
+
+
+def class_code(row) -> str:
+    fc = (row.get("fund_class_name") or "").strip()
+    if fc.upper() in NON_CLASS_NAMES:
+        return (row.get("proj_abbr_name") or "").strip()
+    return fc
+
+
+def make_uid(proj_id, fund_class_name) -> str:
+    return f"{proj_id}|{class_key(fund_class_name)}"
+
+
+def contains_kw(haystack_upper: str, kw: str) -> bool:
+    """Substring match (same semantics as v3.0 so 'LTF' still catches 'KFLTF50').
+    Term funds are now caught by SEC's proj_term_flag, so the bare 'TERM' keyword was removed
+    from radar_rules.json (it used to drop 'SHORT TERM' / 'LONG TERM' bond funds by mistake)."""
+    k = (kw or "").upper()
+    return bool(k.strip()) and k in haystack_upper
+
+
+def amc_short(name_en, name_th, rules) -> str:
+    mapping = {k: v for k, v in rules.get("amc_short_names", {}).items() if not k.startswith("_")}
+    up = (name_en or "").upper()
+    for key, short in mapping.items():
+        if key.upper() in up:
+            return short
+    base = (name_en or name_th or "").strip()
+    base = re.sub(r"(?i)\b(ASSET MANAGEMENT|COMPANY|PUBLIC|LIMITED|CO\.,?|LTD\.?)\b", "", base)
+    return re.sub(r"\s+", " ", base).strip() or (name_th or "AMC")
+
+
+def asset_type(policy_desc):
+    p = (policy_desc or "").lower()
+    if not p:
+        return None
+    if any(k in p for k in ("ผสม", "mixed", "balanced", "allocation")):
+        return "MIXED"
+    if any(k in p for k in ("ตราสารหนี้", "ตราสารแห่งหนี้", "fixed income", "bond", "ตลาดเงิน", "money market")):
+        return "BOND"
+    if any(k in p for k in ("ตราสารทุน", "ตราสารแห่งทุน", "equity")):
+        return "EQUITY"
+    return "OTHER"
+
+
+def detect_share_class(code, proj_abbr="", class_detail="", tax_type="", name=""):
+    c = (code or "").upper().strip()
+    flat = re.sub(r"[\s\-_]", "", c)
+    tax = re.sub(r"\s", "", (tax_type or "").upper())
+    det = (class_detail or "").lower()
+    if "THAIESGX" in tax or "THAIESGX" in flat:
+        return "ThaiESGX"
+    if "THAIESG" in tax or "THAIESG" in flat:
+        return "ThaiESG"
+    if "SSF" in tax or flat.endswith("SSF") or "SSFX" in flat:
+        return "SSF"
+    # Special letter classes ("ชนิด F", "ชนิด M", "ชนิด ES" ...) are not retail E/A classes,
+    # even inside an RMF project (e.g. "KKP  INRMF-F")
+    m = re.fullmatch(r"ชนิด\s*\(?([a-z]{1,3})\)?", det.strip())
+    if m and m.group(1) not in ("e", "a"):
+        return "OTHER"
+    if "RMF" in flat or "เพื่อการเลี้ยงชีพ" in (name or ""):
+        return "RMF"
+    if "อิเล็กทรอนิกส์" in det or "electronic" in det or "online" in det or re.search(r"ชนิด\s*\(?e\)?$", det):
+        return "E-Class"
+    if "ไม่จ่าย" in det or "สะสมมูลค่า" in det or "accumulat" in det or re.search(r"ชนิด\s*\(?a\)?$", det):
+        return "A-Class"
+    if "อัตโนมัติ" in det or "auto redemption" in det:
+        return "R-Class"
+    if "ปันผล" in det or "dividend" in det:
+        return "D-Class"
+    if "ควบประกัน" in det or "insurance" in det:
+        return "IN-Class"
+    if "ทั่วไป" in det or "general" in det:
+        return "General"   # ชนิดทั่วไป — นโยบายปันผลดูจาก SEC dividend_policy (Gate 3)
+    abbr = (proj_abbr or "").upper().strip()
+    suffix = c[len(abbr):].strip() if abbr and c.startswith(abbr) and c != abbr else ""
+    if re.search(r"(\(E\)|-E)$", c) or suffix in ("E", "-E", "(E)"):
+        return "E-Class"
+    if re.search(r"(\(A\)|-A)$", c) or suffix in ("A", "-A", "(A)"):
+        return "A-Class"
+    if re.search(r"(\(D\)|-D)$", c) or suffix in ("D", "-D", "(D)"):
+        return "D-Class"
+    return "OTHER"
+
+
+# ---------------------------------------------------------------------------
+# Classification (scope filter)
+# ---------------------------------------------------------------------------
+def row_info(row):
+    code = class_code(row)
+    info = {
+        "code": code,
+        "proj_abbr_name": (row.get("proj_abbr_name") or "").strip(),
+        "name_en": (row.get("proj_name_en") or "").strip(),
+        "name_th": (row.get("proj_name_th") or "").strip(),
+        "policy_desc": (row.get("policy_desc") or "").strip(),
+        "class_detail": (row.get("fund_class_detail") or "").strip(),
+        "tax_type": (row.get("fund_class_tax_incentive_type") or "").strip(),
+        "fund_status": (row.get("fund_status") or "").strip(),
+        "proj_term_flag": (row.get("proj_term_flag") or "").strip(),
+        "proj_retail_type": (row.get("proj_retail_type") or "").strip(),
+        "invest_country_flag": str(row.get("invest_country_flag") or "").strip(),
+        "management_style": (row.get("management_style") or "").strip().upper(),
+    }
+    info["share_class"] = detect_share_class(
+        code, info["proj_abbr_name"], info["class_detail"], info["tax_type"], info["name_th"]
+    )
+    info["asset_type"] = asset_type(info["policy_desc"])
+    info["is_class_fund"] = class_key(row.get("fund_class_name")) != "main"
+    return info
+
+
+def classify(info, rules):
+    """Return (category, reason). category=None means out of scope."""
+    scope = rules["scope"]
+    flt = scope.get("sec_filters", {})
+    hay = " ".join([
+        info["code"], info["proj_abbr_name"], info["name_en"], info["name_th"],
+        info["class_detail"], info["tax_type"],
+    ]).upper()
+
+    st = info.get("fund_status")
+    if st and flt.get("allowed_fund_status") and st not in flt["allowed_fund_status"]:
+        return None, f"status={st}"
+    rt = info.get("proj_retail_type")
+    if rt and flt.get("allowed_retail_type") and rt not in flt["allowed_retail_type"]:
+        return None, f"retail_type={rt}"
+    if flt.get("exclude_term_funds", True) and info.get("proj_term_flag", "").upper() == "Y":
+        return None, "term fund"
+    for bad in scope.get("exclude_keywords", []):
+        if contains_kw(hay, bad):
+            return None, f"keyword:{bad}"
+    sc = info["share_class"]
+    if sc in scope.get("exclude_share_classes", []):
+        return None, f"class:{sc}"
+    # Multi-class projects: keep only the classes we actually buy (E/A/General/tax classes).
+    # Drops e.g. SCBWORLD(P) group class, (IN) insurance-linked, KKP -F/-M/-ES special classes.
+    preferred = scope.get("preferred_share_classes")
+    if preferred and info.get("is_class_fund") and sc not in preferred:
+        return None, f"class:{sc}"
+
+    included = scope.get("included_categories", [])
+    cat_kw = scope.get("category_keywords", {})
+    asset = info.get("asset_type")
+    flag = info.get("invest_country_flag")
+    style = info.get("management_style")
+    for cat in ["THAI_ESG_ESGX", "RMF", "BALANCED", "GLOBAL_US_INDEX", "THAI_GLOBAL_BOND"]:
+        if cat not in included:
+            continue
+        hit = any(k and k.upper() in hay for k in cat_kw.get(cat, []))
+        if cat == "THAI_ESG_ESGX" and sc in ("ThaiESG", "ThaiESGX"):
+            hit = True
+        if cat == "RMF" and sc == "RMF":
+            hit = True
+        if not hit:
+            continue
+        if cat == "GLOBAL_US_INDEX":
+            if flt.get("global_index_requires_foreign_flag") and flag and flag != "1":
+                continue
+            if flt.get("global_index_requires_passive") and style and style not in ("PM", "PN"):
+                continue
+            if asset in ("BOND", "MIXED"):
+                continue
+        if cat == "THAI_GLOBAL_BOND" and asset in ("EQUITY", "MIXED"):
+            continue
+        if cat == "BALANCED" and asset in ("EQUITY", "BOND"):
+            continue
+        return cat, "keyword"
+
+    gold_cfg = scope.get("optional_satellites", {}).get("GOLD", {})
+    if gold_cfg.get("enabled") and any(k.upper() in hay for k in gold_cfg.get("keywords", [])):
+        return "GOLD_SATELLITE", "gold"
+    return None, "no-category"
+
+
+# ---------------------------------------------------------------------------
+# Manual overrides
+# ---------------------------------------------------------------------------
+class Overrides:
+    def __init__(self, doc):
+        self.funds = {k: v for k, v in (doc or {}).get("funds", {}).items() if not k.startswith("_")}
+        self.by_sec = {}
+        self.by_norm = {}
+        for code, ov in self.funds.items():
+            if ov.get("sec_proj_id"):
+                self.by_sec[(ov["sec_proj_id"], class_key(ov.get("sec_fund_class_name") or "main"))] = code
+            for alias in [code] + list(ov.get("aliases", [])):
+                n = norm_code(alias)
+                if n and n not in self.by_norm:
+                    self.by_norm[n] = code
+
+    def match(self, proj_id=None, fund_class_name=None, code=None):
+        if proj_id and (proj_id, class_key(fund_class_name)) in self.by_sec:
+            return self.by_sec[(proj_id, class_key(fund_class_name))]
+        n = norm_code(code)
+        return self.by_norm.get(n) if n else None
+
+    def keys_for(self, code):
+        ov = self.funds.get(code, {})
+        return [code] + list(ov.get("aliases", []))
+
+
+def apply_override(fund, ov_code, overrides: Overrides):
+    """Merge manual data. Remembers previous values so the next run can undo/redo cleanly."""
+    ov = overrides.funds.get(ov_code)
+    if not ov:
+        return fund
+    pre = fund.setdefault("_pre_override", {})
+    for k, v in ov.items():
+        if k.startswith("_") or k in OVERRIDE_META:
+            continue
+        cur = fund.get(k)
+        if k in API_PREFERRED and cur not in (None, ""):
+            continue
+        if cur != v:
+            pre.setdefault(k, cur)
+            fund[k] = v
+    fund["override_key"] = ov_code
+    srcs = fund.setdefault("data_sources", [])
+    if "manual_overrides.json" not in srcs:
+        srcs.append("manual_overrides.json")
+    return fund
+
+
+def undo_override(fund):
+    pre = fund.pop("_pre_override", None) or {}
+    for k, v in pre.items():
+        if v is None:
+            fund.pop(k, None)
+        else:
+            fund[k] = v
+    fund.pop("override_key", None)
+    if "data_sources" in fund:
+        fund["data_sources"] = [s for s in fund["data_sources"] if s != "manual_overrides.json"]
+    return fund
+
+
+# ---------------------------------------------------------------------------
+# Portfolio pin matching
+# ---------------------------------------------------------------------------
+class Pins:
+    def __init__(self, portfolio, overrides: Overrides):
+        self.codes = [f["code"] for f in (portfolio or {}).get("tracked_core_funds", [])]
+        self.norm_to_pin = {}
+        self.sec_to_pin = {}
+        for p in self.codes:
+            for alias in overrides.keys_for(p):
+                self.norm_to_pin.setdefault(norm_code(alias), p)
+            ov = overrides.funds.get(p, {})
+            if ov.get("sec_proj_id"):
+                self.sec_to_pin[(ov["sec_proj_id"], class_key(ov.get("sec_fund_class_name") or "main"))] = p
+
+    def match(self, proj_id, fund_class_name, code):
+        hit = self.sec_to_pin.get((proj_id, class_key(fund_class_name)))
+        return hit or self.norm_to_pin.get(norm_code(code))
+
+
+# ---------------------------------------------------------------------------
+# 12-Gate scoring (v2.8 Apple-to-Apple) — no free PASS: missing data = NO_DATA
+# ---------------------------------------------------------------------------
+UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "ไอร์แลนด์", "ลักเซมเบิร์ก")
+US_COUNTRIES = ("UNITED STATES", "USA", "U.S.", "สหรัฐ")
+
+
+def _ov_status(fund, key):
+    v = fund.get(key)
+    return v if v in VALID_STATUS else None
+
+
+def score_12_gates(fund: dict, rules: dict) -> dict:
+    gcfg = rules["gates_v2_8"]
+    cat = fund.get("category") or "UNCLASSIFIED"
+    sc = fund.get("share_class") or "OTHER"
+    is_e = sc == "E-Class"
+    asset = fund.get("asset_type")
+    flag = str(fund.get("invest_country_flag") or "")
+
+    ter_key = f"{cat}_E" if (cat == "GLOBAL_US_INDEX" and is_e) else cat
+    ter_limit = gcfg["ter_max_pct"].get(ter_key, 0.80)
+    dd_limit = gcfg["max_drawdown_5y_pass_pct"].get(cat, -15.0)
+    aum_pass = gcfg["aum_thb_million"]["pass_min"]
+    aum_watch = gcfg["aum_thb_million"]["watch_min"]
+    aum_floor = gcfg["aum_thb_million"]["sec_hard_fail_floor"]
+
+    gates = []
+
+    def add(num, name, status, detail, tag):
+        gates.append({"gate": num, "name": name, "status": status, "detail": detail, "source_tag": tag})
+
+    # Gate 1: TER
+    T1, N1 = "[Empirical/Law: Morningstar 2026]", "Total Expense Ratio (TER)"
+    ter = fund.get("ter_pct")
+    if ter is None:
+        add(1, N1, "NO_DATA", "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet", T1)
+    elif ter <= ter_limit:
+        add(1, N1, "PASS", f"{ter:.2f}% <= เกณฑ์ {ter_limit:.2f}%", T1)
+    elif ter <= ter_limit + 0.35:
+        add(1, N1, "CAUTION", f"{ter:.2f}% สูงกว่าเกณฑ์ {ter_limit:.2f}% เล็กน้อย", T1)
+    else:
+        add(1, N1, "HARD_FAIL", f"{ter:.2f}% เกินเพดานหมวด ({ter_limit:.2f}%)", T1)
+
+    # Gate 2: Front-end fee
+    T2, N2 = "[Thai Market Heuristic]", "Front-End & Brokerage Fee"
+    fe = fund.get("frontend_fee_pct")
+    if fe is None:
+        add(2, N2, "NO_DATA", "ยังไม่มีข้อมูลค่าธรรมเนียมขาย — ตรวจใน Fact Sheet", T2)
+    elif fe <= 0.10:
+        add(2, N2, "PASS", f"Front-end {fe:.2f}% (ประหยัดต้นทุน DCA)", T2)
+    elif fe <= 0.50:
+        add(2, N2, "CAUTION", f"Front-end {fe:.2f}% ควรคำนวณจุดคุ้มทุน <= 2 ปี", T2)
+    else:
+        add(2, N2, "HARD_FAIL", f"Front-end {fe:.2f}% สูงเกินไปสำหรับ DCA", T2)
+
+    # Gate 3: Share class / dividend policy
+    T3, N3 = "[Empirical/Law: Thai Tax Code]", "Share Class (Accumulation / Tax)"
+    div = (fund.get("dividend_policy") or "").upper()
+    if div == "Y":
+        add(3, N3, "HARD_FAIL", "นโยบายจ่ายปันผล (ข้อมูล SEC) — หักภาษี ณ ที่จ่าย 10%", T3)
+    elif div == "N":
+        add(3, N3, "PASS", f"ไม่จ่ายปันผล (ข้อมูล SEC) | คลาส {sc}", T3)
+    elif sc in ("E-Class", "A-Class", "RMF", "ThaiESG", "ThaiESGX"):
+        add(3, N3, "PASS", f"คลาส {sc} (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%", T3)
+    elif sc == "D-Class":
+        add(3, N3, "HARD_FAIL", "ชนิดจ่ายปันผล (-D) เสียภาษีหัก ณ ที่จ่าย 10%", T3)
+    elif sc == "R-Class":
+        add(3, N3, "CAUTION", "ชนิดขายคืนอัตโนมัติ (ไม่ใช่สะสมมูลค่า)", T3)
+    else:
+        add(3, N3, "CAUTION", f"คลาส {sc} ตรวจสอบนโยบายจ่ายปันผล", T3)
+
+    # Gate 4: AUM floor
+    T4L, T4H, N4 = "[Empirical/Law: SEC TN. 11/2564]", "[Thai Market Heuristic]", "AUM & Liquidity Floor"
+    aum = fund.get("aum_thb_m")
+    if aum is None:
+        add(4, N4, "NO_DATA", "ยังไม่มีขนาดกองทุน (SEC daily NAV)", T4L)
+    elif aum >= aum_pass:
+        add(4, N4, "PASS", f"{aum:,.0f} ลบ. (>= {aum_pass} ลบ.)", T4H)
+    elif aum >= aum_watch:
+        add(4, N4, "CAUTION", f"{aum:,.0f} ลบ. (เฝ้าระวัง {aum_watch}-{aum_pass} ลบ.)", T4H)
+    elif aum >= aum_floor:
+        add(4, N4, "CAUTION", f"{aum:,.0f} ลบ. ต่ำกว่าเกณฑ์ {aum_watch} ลบ.", T4H)
+    else:
+        add(4, N4, "HARD_FAIL", f"{aum:,.0f} ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. {aum_floor} ลบ.", T4L)
+
+    # Gate 5: Domicile / WHT
+    T5, N5 = "[Empirical/Law: US 30% vs UCITS 15%]", "Domicile & WHT Efficiency"
+    ov = _ov_status(fund, "domicile_status")
+    country = (fund.get("master_fund_country") or "").strip()
+    cu = country.upper()
+    if ov:
+        detail = fund.get("domicile_note") or "ผลตรวจกรอกเอง (manual_overrides.json)"
+        if country and country not in detail:
+            detail += f" | SEC: master fund จดทะเบียนที่ {country}"
+        add(5, N5, ov, detail, T5)
+    elif cat == "THAI_ESG_ESGX" or flag == "3":
+        add(5, N5, "PASS", "ลงทุนในไทยเป็นหลัก ไม่มีภาษีหัก ณ ที่จ่ายต่างประเทศ (ข้อมูล SEC)", T5)
+    elif country and any(k in cu or k in country for k in UCITS_COUNTRIES):
+        add(5, N5, "PASS", f"Master fund จดทะเบียนที่ {country} (UCITS: WHT ปันผลหุ้น US 15%)", T5)
+    elif country and any(k in cu or k in country for k in US_COUNTRIES):
+        add(5, N5, "CAUTION", f"Master fund จดทะเบียนที่ {country} (US-domiciled: WHT ปันผล 30%)", T5)
+    elif country:
+        add(5, N5, "CAUTION", f"Master fund จดทะเบียนที่ {country} — ตรวจโครงสร้างภาษี", T5)
+    else:
+        add(5, N5, "NO_DATA", "ยังไม่มีข้อมูลประเทศของ Master Fund", T5)
+
+    # Gate 6: FX hedging
+    T6, N6 = "[Empirical/Law: Vanguard 2025]", "FX Hedging Policy"
+    ov = _ov_status(fund, "fx_status")
+    hedge = fund.get("fx_hedging_pct")
+    pol = fund.get("fx_policy_sec")
+    hedge_txt = f" | FX Hedging {hedge:.2f}%" if hedge is not None else ""
+    min_hedge = gcfg.get("fx_bond_min_hedge_pct", 90)
+    if ov:
+        detail = fund.get("fx_policy") or "ผลตรวจกรอกเอง"
+        if pol and pol not in detail:
+            detail += f" | SEC: {pol}"
+        if hedge_txt and "FX HEDGING" not in detail.upper():
+            detail += hedge_txt
+        add(6, N6, ov, detail, T6)
+    elif flag == "3":
+        add(6, N6, "PASS", "ไม่มีความเสี่ยงอัตราแลกเปลี่ยน (ลงทุนในไทย — ข้อมูล SEC)", T6)
+    elif hedge is None and not pol:
+        add(6, N6, "NO_DATA", "ยังไม่มีข้อมูลนโยบายค่าเงิน / สัดส่วน hedge", T6)
+    elif asset == "BOND" or cat == "THAI_GLOBAL_BOND":
+        if hedge is not None and hedge >= min_hedge:
+            add(6, N6, "PASS", f"ตราสารหนี้ hedge >= {min_hedge}%{hedge_txt}", T6)
+        else:
+            add(6, N6, "CAUTION", f"ตราสารหนี้ต่างประเทศ ควร hedge >= {min_hedge}%{hedge_txt} | {pol or '-'}", T6)
+    elif asset == "EQUITY" or cat == "GLOBAL_US_INDEX":
+        add(6, N6, "PASS", f"มีนโยบายชัดเจน: {pol or '-'}{hedge_txt}", T6)
+    else:
+        status = "PASS" if (hedge is not None and hedge >= 50) else "CAUTION"
+        add(6, N6, status, f"{pol or 'ตรวจนโยบายค่าเงิน'}{hedge_txt}", T6)
+
+    # Gate 7: Tracking Difference
+    T7, N7 = "[Empirical/Law: SPIVA 2026]", "Tracking Difference vs TRI"
+    ov = _ov_status(fund, "td_status")
+    td = fund.get("td_pct")
+    te = fund.get("tracking_error_pct")
+    if ov:
+        add(7, N7, ov, fund.get("td_note") or "ผลตรวจกรอกเอง", T7)
+    elif td is not None:
+        per = fund.get("td_period") or ""
+        if td >= gcfg.get("td_pass_min_pct", -1.0):
+            add(7, N7, "PASS", f"TD {td:+.2f}%/ปี ({per}, กองทุน − ดัชนีชี้วัด)", T7)
+        elif td >= gcfg.get("td_caution_min_pct", -2.5):
+            add(7, N7, "CAUTION", f"TD {td:+.2f}%/ปี ({per}) ต่ำกว่าดัชนีชี้วัด", T7)
+        else:
+            add(7, N7, "CAUTION", f"TD {td:+.2f}%/ปี ({per}) ต่ำกว่าดัชนีชี้วัดมาก", T7)
+    elif te is not None and cat == "GLOBAL_US_INDEX":
+        lim = gcfg.get("tracking_error_pass_max_pct", 2.0)
+        status = "PASS" if te <= lim else "CAUTION"
+        add(7, N7, status, f"Tracking Error {te:.2f}% (เกณฑ์ <= {lim:.1f}%) — SEC ไม่มี TD ใช้ TE แทน", T7)
+    else:
+        add(7, N7, "NO_DATA", "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด", T7)
+
+    # Gate 8: AIMC quartile / peer
+    T8, N8 = "[Thai Market Heuristic]", "AIMC Quartile Consistency"
+    ov = _ov_status(fund, "aimc_status")
+    pct = fund.get("peer_percentile")
+    peer = fund.get("peer_diff_pct")
+    if ov:
+        add(8, N8, ov, fund.get("aimc_note") or "ผลตรวจกรอกเอง", T8)
+    elif pct is not None:
+        per = fund.get("peer_percentile_period") or ""
+        status = "PASS" if pct <= 50 else "CAUTION"
+        add(8, N8, status, f"Percentile {pct:.0f} ในกลุ่ม ({per}) — Q1–Q2 = <= 50", T8)
+    elif peer is not None:
+        per = fund.get("peer_period") or ""
+        status = "PASS" if peer >= 0 else "CAUTION"
+        add(8, N8, status, f"ผลตอบแทน {'สูง' if peer >= 0 else 'ต่ำ'}กว่าค่าเฉลี่ยกลุ่ม {peer:+.2f}% ({per}) — proxy ของ Quartile", T8)
+    else:
+        add(8, N8, "NO_DATA", "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC", T8)
+
+    # Gate 9: 5Y max drawdown
+    T9, N9 = "[Thai Market Heuristic]", "5Y Max Drawdown (Apple-to-Apple)"
+    dd = fund.get("max_dd_5y_pct")
+    if dd is None:
+        add(9, N9, "NO_DATA", f"ยังไม่มีข้อมูล Drawdown (เพดานหมวด {dd_limit:.0f}%)", T9)
+    elif dd >= dd_limit:
+        add(9, N9, "PASS", f"{dd:.2f}% อยู่ในเพดานหมวด ({dd_limit:.0f}%)", T9)
+    elif dd >= dd_limit - 8.0:
+        add(9, N9, "CAUTION", f"{dd:.2f}% ลึกกว่าเพดานหมวด ({dd_limit:.0f}%) เล็กน้อย", T9)
+    else:
+        add(9, N9, "HARD_FAIL", f"{dd:.2f}% ลึกเกินเพดานหมวด ({dd_limit:.0f}%)", T9)
+
+    # Gate 10: Look-through overlap
+    T10, N10 = "[Thai Market Heuristic]", "Look-Through Overlap"
+    ov = _ov_status(fund, "overlap_status")
+    twins = fund.get("overlap_twins") or []
+    if ov:
+        add(10, N10, ov, fund.get("overlap_note") or "ผลตรวจกรอกเอง", T10)
+    elif twins:
+        add(10, N10, "CAUTION", f"Master fund เดียวกับ {', '.join(twins)} ในพอร์ต (ซ้ำซ้อน — ใช้แทนกันได้ แต่ไม่ควรถือคู่)", T10)
+    else:
+        add(10, N10, "NO_DATA", "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)", T10)
+
+    # Gate 11: Operational integrity
+    T11, N11 = "[Empirical/Law: SEC Rules]", "Operational Integrity"
+    ov = _ov_status(fund, "ops_status")
+    fstat = fund.get("fund_status")
+    term = (fund.get("proj_term_flag") or "").upper()
+    retail = fund.get("proj_retail_type")
+    if ov:
+        add(11, N11, ov, fund.get("ops_note") or "ผลตรวจกรอกเอง", T11)
+    elif fstat in ("Canceled", "Liquidated"):
+        add(11, N11, "HARD_FAIL", f"สถานะกองทุน {fstat} (ข้อมูล SEC)", T11)
+    elif term == "Y":
+        add(11, N11, "HARD_FAIL", "กองทุนกำหนดอายุโครงการ (Term Fund)", T11)
+    elif fstat == "Registered" and term == "N" and (retail in (None, "", "R")):
+        add(11, N11, "PASS", "SEC: จดทะเบียนปกติ, ไม่กำหนดอายุโครงการ, ขายผู้ลงทุนทั่วไป", T11)
+    else:
+        add(11, N11, "NO_DATA", "ยังไม่มีข้อมูลสถานะโครงการจาก SEC", T11)
+
+    # Gate 12: E-Class cap (info only)
+    cap_note = fund.get("e_class_cap_note")
+    if not cap_note and is_e:
+        cap_val = gcfg["e_class_caps_thb"].get(fund.get("amc", ""))
+        cap_note = (f"Info Badge (ไม่หักคะแนน): เพดาน E-Class บลจ.{fund.get('amc')} รวม {cap_val:,} บาท"
+                    if cap_val else "Info Badge (ไม่หักคะแนน): ตรวจสอบเพดานวงเงิน E-Class ของ บลจ.")
+    add(12, "E-Class Cap / Special Conditions", "INFO", cap_note or "ไม่มีเพดานวงเงินพิเศษ", "[AMC Prospectus Rule]")
+
+    scored = [g for g in gates if g["status"] != "INFO"]
+    passed = sum(1 for g in scored if g["status"] == "PASS")
+    caution = sum(1 for g in scored if g["status"] == "CAUTION")
+    nodata = sum(1 for g in scored if g["status"] == "NO_DATA")
+    failed = sum(1 for g in scored if g["status"] == "HARD_FAIL")
+    if failed > 0:
+        verdict = "HARD_FAIL"
+    elif passed >= gcfg.get("verdict_pass_min_gates", 9) and (caution + nodata) <= gcfg.get("verdict_pass_max_caution_or_nodata", 2):
+        verdict = "PASS"
+    else:
+        verdict = "CAUTION"
+
+    fund.update({
+        "score_passed": passed, "score_total": len(scored), "score_caution": caution,
+        "score_nodata": nodata, "score_fail": failed, "verdict": verdict, "gates": gates,
+    })
+    return fund
+
+
+# ---------------------------------------------------------------------------
+# SEC response parsing
+# ---------------------------------------------------------------------------
+def rows_for_class(rows, fund_class_name, n_classes):
+    """Pick the rows that belong to one class of a project."""
+    key = class_key(fund_class_name)
+    exact = [r for r in rows if class_key(r.get("fund_class_name")) == key]
+    if exact:
+        return exact
+    nk = norm_code(fund_class_name)
+    if nk:
+        normed = [r for r in rows if norm_code(r.get("fund_class_name")) == nk]
+        if normed:
+            return normed
+    mains = [r for r in rows if class_key(r.get("fund_class_name")) == "main"]
+    if mains:
+        return mains  # project-level rows apply to every class
+    if n_classes == 1:
+        return rows
+    return []
+
+
+def latest_row(rows, date_key="start_date"):
+    if not rows:
+        return None
+    return sorted(rows, key=lambda r: (r.get(date_key) or "", r.get("last_upd_date") or ""))[-1]
+
+
+def parse_period(s):
+    t = (s or "").lower().strip()
+    if not t:
+        return None
+    if "ytd" in t:
+        return "ytd"
+    if "inception" in t or "จัดตั้ง" in t:
+        return "inception"
+    m = re.search(r"(\d+)\s*(year|yr|y\b|ปี)", t)
+    if m:
+        return f"{m.group(1)}y"
+    m = re.search(r"(\d+)\s*(month|เดือน|m\b)", t)
+    if m:
+        return f"{m.group(1)}m"
+    return None
+
+
+def parse_performance(rows):
+    out = {"fund": {}, "bench": {}, "peer": {}, "pctl": {}}
+    for r in rows:
+        desc = (r.get("performance_type_desc") or "").lower()
+        if any(k in desc for k in ("ผันผวน", "volatil", "standard deviation")):
+            continue
+        period = parse_period(r.get("reference_period"))
+        val = to_float(r.get("performance_value"))
+        if period is None or val is None:
+            continue
+        if "percentile" in desc or "เปอร์เซ็นไทล์" in desc:
+            key = "pctl"
+        elif any(k in desc for k in ("ค่าเฉลี่ย", "peer", "กลุ่มเดียวกัน", "average")):
+            key = "peer"
+        elif any(k in desc for k in ("ดัชนี", "ตัวชี้วัด", "benchmark")):
+            key = "bench"
+        elif "กองทุน" in desc or "fund" in desc:
+            key = "fund"
+        else:
+            continue
+        out[key][period] = val
+    return out
+
+
+def perf_metrics(perf):
+    res = {}
+    for p in ("3y", "5y", "1y"):
+        if p in perf["fund"] and p in perf["bench"]:
+            res["td_pct"] = round(perf["fund"][p] - perf["bench"][p], 2)
+            res["td_period"] = p
+            break
+    for p in ("3y", "5y", "1y"):
+        if p in perf["pctl"]:
+            res["peer_percentile"] = perf["pctl"][p]
+            res["peer_percentile_period"] = p
+            break
+    for p in ("3y", "5y", "1y"):
+        if p in perf["fund"] and p in perf["peer"]:
+            res["peer_diff_pct"] = round(perf["fund"][p] - perf["peer"][p], 2)
+            res["peer_period"] = p
+            break
+    return res
+
+
+def summarize_nav(rows):
+    """Return ({class_key: latest_row}, project_aum_baht, latest_date, basis)."""
+    by_cls = {}
+    for r in rows or []:
+        v = to_float(r.get("last_val"))
+        if not v or v <= 0:
+            continue
+        by_cls.setdefault(class_key(r.get("fund_class_name")), []).append(r)
+    if not by_cls:
+        return {}, None, None, None
+    latest = {k: sorted(v, key=lambda r: r.get("nav_date") or "")[-1] for k, v in by_cls.items()}
+    latest_date = max((r.get("nav_date") or "") for r in latest.values())
+    same_day = [r for r in latest.values() if (r.get("nav_date") or "") == latest_date]
+    vals = [to_float(r.get("net_asset")) for r in same_day]
+    vals = [v for v in vals if v]
+    if not vals:
+        return latest, None, latest_date, None
+    if len(vals) == 1 or len({round(v) for v in vals}) == 1:
+        return latest, vals[0], latest_date, "project" if len(vals) > 1 else "single"
+    return latest, sum(vals), latest_date, "sum_of_classes"
+
+
+def nav_for_class(latest_by_cls, fund_class_name, n_classes):
+    key = class_key(fund_class_name)
+    if key in latest_by_cls:
+        return latest_by_cls[key]
+    nk = norm_code(fund_class_name)
+    for k, r in latest_by_cls.items():
+        if norm_code(k) == nk and nk:
+            return r
+    if "main" in latest_by_cls and (key == "main" or n_classes == 1):
+        return latest_by_cls["main"]
+    if n_classes == 1 and len(latest_by_cls) == 1:
+        return next(iter(latest_by_cls.values()))
+    return None
+
+
+def fee_values(rows):
+    ter = fe = None
+    for r in rows:
+        d = (r.get("fee_type_desc") or "").lower()
+        val = to_float(r.get("actual_value"))
+        if val is None:
+            val = to_float(r.get("rate"))
+        if ("total fee" in d or "รวมทั้งหมด" in d) and ter is None:
+            ter = val
+        elif ("front-end" in d or "front end" in d or "การขายหน่วยลงทุน" in d) and fe is None:
+            fe = val
+    return ter, fe
+
+
+def latest_only(rows):
+    """For factsheet endpoints: keep rows of the newest effective factsheet per class."""
+    best = {}
+    for r in rows or []:
+        k = class_key(r.get("fund_class_name"))
+        sd = r.get("start_date") or ""
+        if k not in best or sd > best[k]:
+            best[k] = sd
+    return [r for r in rows or [] if (r.get("start_date") or "") == best.get(class_key(r.get("fund_class_name")))]
+
+
+# ---------------------------------------------------------------------------
+# Live discovery
+# ---------------------------------------------------------------------------
+ENRICH_KEYS = ("nav", "factsheet_fees", "statistics", "urls", "risk_spectrum", "dividend_policy", "performance")
+CIRCUIT_BREAKER_CONSECUTIVE = 8  # stop early if the API is clearly down (saves ~20 min of retries)
+
+
+class Breaker:
+    """Per-endpoint consecutive-failure counter. Trips when one endpoint fails N projects in a row."""
+    def __init__(self, limit=CIRCUIT_BREAKER_CONSECUTIVE):
+        self.limit, self.streak = limit, {}
+
+    def record(self, data):
+        failed = set(data.get("failed_keys", []))
+        for k in set(self.streak) | failed:
+            self.streak[k] = self.streak.get(k, 0) + 1 if k in failed else 0
+            if self.streak[k] >= self.limit:
+                sample = next((e for e in data.get("errors", []) if e.startswith(k)), "")
+                raise SecApiError(f"endpoint '{k}' ล้มเหลว {self.limit} โครงการติดกัน — หยุดก่อน (API น่าจะล่ม). "
+                                  f"ตัวอย่าง: {sample[:200]}")
+
+
+def fetch_project(api, eps, proj_id, today, lookbacks, nav_only=False):
+    res = {k: [] for k in ENRICH_KEYS}
+    res["errors"] = []
+    res["failed_keys"] = []
+
+    def call(key, params):
+        try:
+            return api.paginate(eps[key], params, max_pages=30)
+        except SecAuthError:
+            raise
+        except SecApiError as e:
+            res["errors"].append(f"{key}: {e}")
+            res["failed_keys"].append(key)
+            return None
+
+    for days in lookbacks:
+        start = (today - datetime.timedelta(days=int(days))).isoformat()
+        rows = call("nav", {"proj_id": proj_id, "start_nav_date": start, "end_nav_date": today.isoformat()})
+        if rows is None:      # error -> don't hammer a failing endpoint with a wider window
+            break
+        if rows:
+            res["nav"] = rows
+            break
+    if nav_only:
+        return res
+    res["factsheet_fees"] = latest_only(call("factsheet_fees", {"proj_id": proj_id, "latest": "true"}))
+    res["statistics"] = latest_only(call("statistics", {"proj_id": proj_id, "latest": "true"}))
+    res["urls"] = call("urls", {"proj_id": proj_id}) or []
+    res["risk_spectrum"] = latest_only(call("risk_spectrum", {"proj_id": proj_id, "latest": "true"}))
+    res["dividend_policy"] = latest_only(call("dividend_policy", {"proj_id": proj_id, "latest": "true"}))
+    res["performance"] = latest_only(call("performance", {"proj_id": proj_id, "latest": "true"}))
+    return res
+
+
+def apply_nav(fund, proj_data, n_classes):
+    latest_by_cls, proj_aum, _, basis = summarize_nav(proj_data.get("nav"))
+    r = nav_for_class(latest_by_cls, fund.get("sec_fund_class_name"), n_classes)
+    if r:
+        fund["nav"] = to_float(r.get("last_val"))
+        fund["nav_date"] = r.get("nav_date")
+        cls_aum = to_float(r.get("net_asset"))
+        fund["aum_class_thb_m"] = round(cls_aum / 1e6, 2) if cls_aum else None
+    if proj_aum:
+        fund["aum_thb_m"] = round(proj_aum / 1e6, 2)
+        fund["aum_basis"] = basis
+
+
+def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
+    cls = row.get("fund_class_name") or "main"
+    name_th = info["name_th"]
+    if info["class_detail"] and class_key(cls) != "main":
+        name_th = f"{name_th} ({info['class_detail']})"
+    fund = {
+        "uid": make_uid(row.get("proj_id"), cls),
+        "proj_id": row.get("proj_id"),
+        "sec_fund_class_name": cls,
+        "proj_abbr_name": info["proj_abbr_name"],
+        "code": info["code"],
+        "name_th": name_th or info["name_en"],
+        "name_en": info["name_en"] or None,
+        "amc": amc_short(row.get("comp_name_en"), row.get("comp_name_th"), rules),
+        "amc_name": row.get("comp_name_en") or row.get("comp_name_th"),
+        "amc_unique_id": row.get("unique_id"),
+        "category": category or "UNCLASSIFIED",
+        "share_class": info["share_class"],
+        "asset_type": info["asset_type"],
+        "policy_desc": info["policy_desc"] or None,
+        "management_style": info["management_style"] or None,
+        "invest_country_flag": info["invest_country_flag"] or None,
+        "fund_status": info["fund_status"] or None,
+        "proj_term_flag": info["proj_term_flag"] or None,
+        "proj_retail_type": info["proj_retail_type"] or None,
+        "tax_incentive": info["tax_type"] or None,
+        "isin": row.get("fund_class_isin_code") or None,
+        "master_fund_sec": (row.get("feederfund_master_fund") or "").strip() or None,
+        "master_fund": (row.get("feederfund_master_fund") or "").strip() or None,
+        "master_fund_country": (row.get("feederfund_country") or "").strip() or None,
+        "fx_policy_sec": strip_html(row.get("exchange_rate_protection_policy")),
+        "nav": None, "nav_date": None, "aum_thb_m": None, "aum_class_thb_m": None,
+        "ter_pct": None, "frontend_fee_pct": None, "max_dd_5y_pct": None,
+        "fx_hedging_pct": None, "tracking_error_pct": None, "dividend_policy": None,
+        "risk_level": None, "factsheet_url": None, "factsheet_pdf_url": None, "official_url": None,
+        "project_class_count": n_classes,
+        "regis_date": row.get("regis_date") or None,
+        "last_enriched": datetime.date.today().isoformat(),
+        "data_sources": ["SEC API v2"],
+    }
+    apply_nav(fund, proj_data, n_classes)
+
+    fees = rows_for_class(proj_data.get("factsheet_fees", []), cls, n_classes)
+    fund["ter_pct"], fund["frontend_fee_pct"] = fee_values(fees)
+
+    st = latest_row(rows_for_class(proj_data.get("statistics", []), cls, n_classes))
+    if st:
+        dd = to_float(st.get("maximum_drawdown"))
+        fund["max_dd_5y_pct"] = -abs(dd) if dd is not None else None
+        fund["fx_hedging_pct"] = to_float(st.get("fx_hedging"))
+        fund["tracking_error_pct"] = to_float(st.get("tracking_error"))
+
+    url = latest_row(rows_for_class(proj_data.get("urls", []), cls, n_classes), "as_of_date")
+    if url:
+        fund["factsheet_url"] = url.get("amc_url_factsheet") or url.get("pdf_factsheet")
+        fund["factsheet_pdf_url"] = url.get("pdf_factsheet")
+        fund["official_url"] = url.get("amc_url_factsheet")
+
+    rs = latest_row(proj_data.get("risk_spectrum", []))
+    if rs:
+        m = re.search(r"(\d)", str(rs.get("risk_spectrum") or ""))
+        fund["risk_level"] = int(m.group(1)) if m else None
+
+    dv = latest_row(rows_for_class(proj_data.get("dividend_policy", []), cls, n_classes))
+    if dv and dv.get("dividend_policy"):
+        fund["dividend_policy"] = str(dv["dividend_policy"]).strip().upper()[:1]
+
+    perf = parse_performance(rows_for_class(proj_data.get("performance", []), cls, n_classes))
+    fund.update(perf_metrics(perf))
+    return fund
+
+
+def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None):
+    cfg = rules["sec_api"]
+    eps = cfg["endpoints"]
+    stats = {"profiles_seen": 0, "unique_classes": 0, "in_scope": 0, "selected": 0,
+             "truncated": 0, "excluded_by": {}, "pinned_found": [], "pinned_missing": [],
+             "pinned_ambiguous": {}, "projects": 0, "projects_with_errors": 0,
+             "endpoint_hits": {}, "errors_sample": []}
+
+    statuses = rules["scope"].get("sec_filters", {}).get("allowed_fund_status") or [None]
+    print("[..] กวาด Fund Profile ทั้งตลาดจาก SEC (ประมาณ 1–3 นาที)...", flush=True)
+    rows = []
+    for st in statuses:
+        rows.extend(api.paginate(eps["profiles"], {"fund_status": st} if st else {}, max_pages=400))
+    if not rows and statuses != [None]:
+        print("[WARN] profiles with fund_status filter returned 0 rows — retrying without filter", file=sys.stderr)
+        rows = api.paginate(eps["profiles"], {}, max_pages=400)
+    stats["profiles_seen"] = len(rows)
+    if not rows:
+        raise SecApiError("Fund profiles endpoint returned 0 rows — endpoint/params/structure changed?")
+
+    uniq = {}
+    for r in rows:
+        if r.get("proj_id"):
+            uniq.setdefault(make_uid(r["proj_id"], r.get("fund_class_name")), r)
+    stats["unique_classes"] = len(uniq)
+    classes_per_proj = {}
+    for r in uniq.values():
+        classes_per_proj[r["proj_id"]] = classes_per_proj.get(r["proj_id"], 0) + 1
+
+    pinned_rows, known_rows, new_rows = [], [], []
+    pin_seen = set()
+    by_abbr = {}
+    for uid, r in uniq.items():
+        info = row_info(r)
+        by_abbr.setdefault(norm_code(info["proj_abbr_name"]), []).append((uid, r, info))
+        pin = pins.match(r["proj_id"], r.get("fund_class_name"), info["code"])
+        cat, why = classify(info, rules)
+        if pin and pin not in pin_seen:
+            pin_seen.add(pin)
+            pinned_rows.append((uid, r, info, cat, pin))
+            continue
+        if not cat:
+            key = why.split(":")[0]
+            stats["excluded_by"][key] = stats["excluded_by"].get(key, 0) + 1
+            continue
+        stats["in_scope"] += 1
+        (known_rows if uid in prev_by_uid else new_rows).append((uid, r, info, cat, None))
+
+    # Pinned funds whose code matches only the project abbreviation
+    for p in pins.codes:
+        if p in pin_seen:
+            continue
+        cands = []
+        for alias in overrides.keys_for(p):
+            cands.extend(by_abbr.get(norm_code(alias), []))
+        cands = list({c[0]: c for c in cands}.values())
+        if len(cands) == 1:
+            uid, r, info = cands[0]
+            pin_seen.add(p)
+            pinned_rows.append((uid, r, info, classify(info, rules)[0], p))
+        elif cands:
+            stats["pinned_ambiguous"][p] = sorted({c[2]["code"] for c in cands})
+    stats["pinned_found"] = sorted(pin_seen)
+    stats["pinned_missing"] = [p for p in pins.codes if p not in pin_seen]
+
+    # Rotation (ไม่ตัดทิ้ง): กองในพอร์ตดึงเสมอ -> กองใหม่ที่ยังไม่เคยสแกน -> กองเดิมที่ข้อมูลเก่าสุด
+    # กองเดิมที่ไม่ได้ถูกเลือกรอบนี้ ใช้ข้อมูลรอบก่อน (ยังอยู่ในเรดาร์) — ครบทั้งตลาดภายในไม่กี่สัปดาห์
+    cap = int(limit if limit is not None else cfg.get("max_funds_per_discovery_run", 300))
+    cat_rank = {c: i for i, c in enumerate(rules["scope"].get("included_categories", []))}
+    cls_rank = {c: i for i, c in enumerate(rules["scope"].get("preferred_share_classes", []))}
+    new_rows.sort(key=lambda it: (cat_rank.get(it[3], 99), cls_rank.get(it[2]["share_class"], 99)))
+    known_rows.sort(key=lambda it: prev_by_uid.get(it[0], {}).get("last_enriched") or "")
+    sel_new = new_rows[:cap]
+    sel_known = known_rows[:max(0, cap - len(sel_new))]
+    carried = [prev_by_uid[it[0]] for it in known_rows[len(sel_known):]]
+    stats["deferred_new"] = len(new_rows) - len(sel_new)
+    stats["carried_over"] = len(carried)
+    stats["truncated"] = stats["deferred_new"]
+    selected = pinned_rows + sel_new + sel_known
+    stats["selected"] = len(selected)
+    print(f"[..] พบ {stats['unique_classes']} คลาส | ในขอบเขต {stats['in_scope']} | กองในพอร์ต {len(pinned_rows)}/{len(pins.codes)}",
+          flush=True)
+    print(f"[..] รอบนี้ดึงละเอียด {len(selected)} คลาส (ใหม่ {len(sel_new)}, รีเฟรชของเดิม {len(sel_known)}) "
+          f"| ใช้ข้อมูลรอบก่อน {len(carried)} | ยกไปสแกนรอบหน้า {stats['deferred_new']}", flush=True)
+
+    by_proj = {}
+    for item in selected:
+        by_proj.setdefault(item[1]["proj_id"], []).append(item)
+    stats["projects"] = len(by_proj)
+    hits = {k: 0 for k in ENRICH_KEYS}
+
+    funds = []
+    lookbacks = cfg.get("nav_lookback_days", [10, 40])
+    breaker = Breaker()
+    for i, (proj_id, items) in enumerate(by_proj.items(), 1):
+        if i % 25 == 0 or i == 1:
+            print(f"[..] ดึงรายละเอียด {i}/{len(by_proj)} โครงการ (api calls={api.calls})", flush=True)
+        data = fetch_project(api, eps, proj_id, today, lookbacks)
+        breaker.record(data)
+        for k in ENRICH_KEYS:
+            if data.get(k):
+                hits[k] += 1
+        if data["errors"]:
+            stats["projects_with_errors"] += 1
+            if len(stats["errors_sample"]) < 5:
+                stats["errors_sample"].append(f"{proj_id}: {data['errors'][0][:200]}")
+        n_cls = classes_per_proj.get(proj_id, 1)
+        for uid, r, info, cat, pin in items:
+            fund = build_fund_from_sec(r, info, cat, data, n_cls, rules)
+            if pin:
+                fund["pinned_as"] = pin
+            fund["sync_errors"] = data["errors"][:3] or None
+            funds.append(fund)
+
+    for f in carried:
+        f = dict(f)
+        f.pop("pinned_as", None)
+        funds.append(f)
+    stats["endpoint_hits"] = {k: f"{v}/{len(by_proj)}" for k, v in hits.items()}
+    if len(by_proj) >= 5:
+        for k, v in hits.items():
+            if v == 0:
+                print(f"[WARN] endpoint '{k}' returned no data for every project — path/params may have changed. "
+                      f"Run scripts/probe_sec_api.py", file=sys.stderr)
+    return funds, stats
+
+
+def refresh_daily(api, rules, prev_funds, today):
+    cfg = rules["sec_api"]
+    eps = cfg["endpoints"]
+    stats = {"projects": 0, "projects_with_errors": 0, "nav_updated": 0, "errors_sample": []}
+    by_proj = {}
+    for f in prev_funds:
+        by_proj.setdefault(f.get("proj_id"), []).append(f)
+    lookbacks = cfg.get("nav_lookback_days", [10, 40])
+    breaker = Breaker()
+    out = []
+    for proj_id, funds in by_proj.items():
+        if not proj_id or str(proj_id).startswith("BASELINE_"):
+            out.extend(funds)
+            continue
+        stats["projects"] += 1
+        data = fetch_project(api, eps, proj_id, today, lookbacks, nav_only=True)
+        breaker.record(data)
+        if data["errors"]:
+            stats["projects_with_errors"] += 1
+            if len(stats["errors_sample"]) < 5:
+                stats["errors_sample"].append(f"{proj_id}: {data['errors'][0][:200]}")
+        for f in funds:
+            f = dict(f)
+            before = (f.get("nav"), f.get("nav_date"))
+            apply_nav(f, data, f.get("project_class_count") or len(funds))
+            if (f.get("nav"), f.get("nav_date")) != before:
+                stats["nav_updated"] += 1
+            f["sync_errors"] = data["errors"][:3] or None
+            out.append(f)
+    return out, stats
+
+
+# ---------------------------------------------------------------------------
+# Demo baseline (from manual_overrides.json — no hard-coded funds)
+# ---------------------------------------------------------------------------
+def build_demo(overrides: Overrides, today_iso):
+    funds = []
+    for code, ov in overrides.funds.items():
+        proj_id = ov.get("sec_proj_id") or f"BASELINE_{norm_code(code)}"
+        fund = {
+            "uid": make_uid(proj_id, ov.get("sec_fund_class_name") or code),
+            "proj_id": proj_id,
+            "sec_fund_class_name": ov.get("sec_fund_class_name"),
+            "code": code,
+            "nav": None, "aum_thb_m": None, "ter_pct": None, "frontend_fee_pct": None, "max_dd_5y_pct": None,
+            "data_sources": [],
+            "first_seen": ov.get("first_seen") or today_iso,
+        }
+        funds.append(fund)
+    return funds
+
+
+# ---------------------------------------------------------------------------
+# Finalize: carry-over, overrides, portfolio flags, overlap, scoring
+# ---------------------------------------------------------------------------
+def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, today_iso):
+    out = []
+    for f in funds:
+        f = undo_override(dict(f))
+        for k in ("gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict"):
+            f.pop(k, None)
+        prev = prev_by_uid.get(f.get("uid")) or prev_by_norm.get(norm_code(f.get("code")))
+        if prev:
+            f["first_seen"] = prev.get("first_seen") or f.get("first_seen")
+            if mode in LIVE_MODES:
+                for k in ("nav", "nav_date", "aum_thb_m"):
+                    if f.get(k) is None and prev.get(k) is not None and prev.get("sync_mode_src") in LIVE_MODES:
+                        f[k] = prev[k]
+                        f["nav_stale"] = True
+        f.setdefault("first_seen", today_iso)
+
+        ov_code = overrides.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
+        if not ov_code and f.get("pinned_as") in overrides.funds:
+            ov_code = f["pinned_as"]
+        if ov_code:
+            apply_override(f, ov_code, overrides)
+
+        pin = f.get("pinned_as") or pins.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
+        if not pin and f.get("override_key") in pins.codes:
+            pin = f["override_key"]
+        f["in_portfolio"] = bool(pin)
+        if pin:
+            f["pinned_as"] = pin
+        f.setdefault("amc", "")
+        f.setdefault("category", "UNCLASSIFIED")
+        f.setdefault("share_class", "OTHER")
+        if not f.get("official_url"):
+            f["official_url"] = f.get("factsheet_url") or "https://secopendata.sec.or.th/"
+        if not f.get("factsheet_url"):
+            f["factsheet_url"] = f["official_url"]
+        f["sync_mode_src"] = mode
+        f["last_updated"] = today_iso
+
+        if mode in LIVE_MODES:
+            nav_txt = f"NAV {f.get('nav_date')}" if f.get("nav_date") else "ยังไม่มี NAV"
+            stale = " (ค่าเดิม)" if f.get("nav_stale") else ""
+            manual = " + กรอกเอง" if f.get("override_key") else ""
+            f["data_status"] = f"SEC API v2 ({nav_txt}{stale}){manual}"
+        else:
+            f["data_status"] = "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API"
+        out.append(f)
+
+    # Overlap twins: same master fund as another portfolio fund
+    port_masters = {}
+    for f in out:
+        if f["in_portfolio"]:
+            mf = norm_code(f.get("master_fund_sec") or f.get("master_fund"))
+            if len(mf) >= 5:
+                port_masters.setdefault(mf, []).append(f)
+    for f in out:
+        mf = norm_code(f.get("master_fund_sec") or f.get("master_fund"))
+        twins = [p["code"] for p in port_masters.get(mf, []) if p.get("uid") != f.get("uid")] if len(mf) >= 5 else []
+        f["overlap_twins"] = twins or None
+
+    for f in out:
+        score_12_gates(f, rules)
+
+    cat_order = {c: i for i, c in enumerate(rules["scope"]["included_categories"])}
+    out.sort(key=lambda f: (not f["in_portfolio"], cat_order.get(f["category"], 99),
+                            -f["score_passed"], f["code"]))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Sanity guards
+# ---------------------------------------------------------------------------
+def check_sanity(funds, stats, prev_funds, prev_mode, pins, rules):
+    g = rules["sec_api"].get("guards", {})
+    problems = []
+    if not funds:
+        problems.append("ได้ 0 กองจาก SEC API")
+    if g.get("require_all_portfolio_funds", True):
+        found = {f.get("pinned_as") for f in funds if f.get("in_portfolio")}
+        missing = [p for p in pins.codes if p not in found]
+        if missing:
+            amb = stats.get("pinned_ambiguous", {})
+            detail = "; ".join(f"{p} (คลาสที่เจอ: {', '.join(amb[p])})" if p in amb else p for p in missing)
+            problems.append(f"หา กองในพอร์ต ไม่เจอ: {detail} — เพิ่ม aliases/sec_proj_id ใน config/manual_overrides.json")
+    ratio = g.get("min_keep_ratio_vs_previous", 0.6)
+    if prev_mode in LIVE_MODES and prev_funds and len(funds) < ratio * len(prev_funds):
+        problems.append(f"จำนวนกองลดลงผิดปกติ {len(prev_funds)} -> {len(funds)} (< {ratio:.0%})")
+    proj = stats.get("projects") or 0
+    err = stats.get("projects_with_errors") or 0
+    max_err = g.get("max_project_error_ratio", 0.2)
+    if proj and err / proj > max_err:
+        problems.append(f"เรียก API ล้มเหลว {err}/{proj} โครงการ (> {max_err:.0%}) ตัวอย่าง: {stats.get('errors_sample')}")
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# Changelog (daily flow)
+# ---------------------------------------------------------------------------
+def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mode, stats=None,
+                       schema_changed=False):
+    now_s = now_ict_str()
+    day = now_ict().strftime("%Y%m%d")
+    events = []
+
+    def ev(etype, f, title, detail, key=None):
+        code = f.get("code", "AUTO-RADAR") if f else "AUTO-RADAR"
+        events.append({
+            "id": f"evt-{etype.lower()}-{key or norm_code(code)}-{day}",
+            "timestamp": now_s, "type": etype, "code": code,
+            "amc": (f or {}).get("amc", "SEC Open Data"),
+            "category": (f or {}).get("category", "SYSTEM"),
+            "title": title, "detail": detail,
+        })
+
+    switching_to_live = run_mode in LIVE_MODES and prev_mode not in LIVE_MODES
+    bootstrap = not prev_funds or switching_to_live
+
+    if schema_changed and prev_funds and not switching_to_live:
+        n_nd = sum(1 for f in new_funds if f.get("score_nodata"))
+        ev("SYSTEM_SYNC", None, "อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
+           f"Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — {n_nd}/{len(new_funds)} กองมี Gate รอข้อมูล "
+           "คะแนนจึงลดลงจากเดิม (ไม่ใช่กองแย่ลง)", key="schema-v31")
+    elif bootstrap:
+        radar = sorted([f for f in new_funds if not f.get("in_portfolio")],
+                       key=lambda f: (-f["score_passed"], f["code"]))
+        for f in radar[:15]:
+            ev("NEW_FUND", f, f"พบกองทุนในขอบเขต Auto-Radar: {f['code']}",
+               f"หมวด {f['category']} ({f['share_class']}) — คะแนน {f['score_passed']}/{f['score_total']} "
+               f"(รอข้อมูล {f.get('score_nodata', 0)}) {f['verdict']}")
+        n_port = sum(1 for f in new_funds if f.get("in_portfolio"))
+        title = ("สลับเป็นข้อมูลจริงจาก SEC API v2" if switching_to_live
+                 else f"เริ่มต้นระบบ Auto-Discovery ({run_mode.upper()})")
+        extra = f" | สแกน {stats.get('profiles_seen')} คลาส" if stats and stats.get("profiles_seen") else ""
+        ev("SYSTEM_SYNC", None, title,
+           f"โหลด {len(new_funds)} กองทุน (ในพอร์ต {n_port}){extra} — เกณฑ์ v2.8 Apple-to-Apple", key=run_mode)
+    else:
+        def key_of(f):
+            return f.get("uid") or norm_code(f.get("code"))
+        prev_map = {key_of(f): f for f in prev_funds}
+        prev_norm = {norm_code(f.get("code")): f for f in prev_funds}
+        new_keys = set()
+        new_count = 0
+        for f in new_funds:
+            k = key_of(f)
+            new_keys.add(k)
+            old = prev_map.get(k) or prev_norm.get(norm_code(f.get("code")))
+            code = f["code"]
+            if old is None:
+                new_count += 1
+                if new_count <= 30:
+                    rd = f.get("regis_date") or ""
+                    recent = bool(rd) and rd >= (now_ict().date() - datetime.timedelta(days=120)).isoformat()
+                    title = (f"กองทุนเปิดใหม่ (จดทะเบียน {rd}): {code}" if recent
+                             else f"เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): {code}")
+                    ev("NEW_FUND", f, title,
+                       f"{f['category']} / {f['share_class']} — คะแนน {f['score_passed']}/{f['score_total']} "
+                       f"(รอข้อมูล {f.get('score_nodata', 0)}) {f['verdict']}")
+                continue
+            if f["score_passed"] != old.get("score_passed"):
+                etype = "SCORE_UP" if f["score_passed"] > (old.get("score_passed") or 0) else "WATCH"
+                ev(etype, f, f"คะแนน 12-Gate เปลี่ยนแปลง: {code}",
+                   f"เปลี่ยนจาก {old.get('score_passed')}/{old.get('score_total')} เป็น "
+                   f"{f['score_passed']}/{f['score_total']} ({f['verdict']})")
+            if f["verdict"] == "HARD_FAIL" and old.get("verdict") != "HARD_FAIL":
+                reasons = [g["name"] for g in f["gates"] if g["status"] == "HARD_FAIL"]
+                ev("WATCH", f, f"[HARD-FAIL] {code}", f"ไม่ผ่าน: {', '.join(reasons)} — เปิดแผน 1-2-3", key=f"hf-{norm_code(code)}")
+            aum, old_aum = f.get("aum_thb_m"), old.get("aum_thb_m")
+            if aum is not None and aum < 50 and (old_aum is None or old_aum >= 50):
+                ev("WATCH", f, f"[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: {code}",
+                   f"AUM เหลือ {aum:,.1f} ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที", key=f"aum50-{norm_code(code)}")
+            elif aum is not None and aum < 300 and (old_aum is None or old_aum >= 300):
+                ev("WATCH", f, f"แจ้งเตือนขนาดกองทุน (AUM): {code}",
+                   f"AUM ลดลงมาอยู่ที่ {aum:,.1f} ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)", key=f"aum300-{norm_code(code)}")
+            mf, old_mf = f.get("master_fund_sec"), old.get("master_fund_sec")
+            if mf and old_mf and norm_code(mf) != norm_code(old_mf):
+                ev("WATCH", f, f"[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund: {code}",
+                   f"เปลี่ยนจาก {old_mf} เป็น {mf} — ตรวจสอบ Fact Sheet และใช้แผน 1-2-3", key=f"mf-{norm_code(code)}")
+        if new_count > 30:
+            ev("NEW_FUND", None, f"และกองทุนใหม่อีก {new_count - 30} กอง", "ดูทั้งหมดในแท็บ Screener", key="more-new")
+        removed = [f for f in prev_funds if key_of(f) not in new_keys
+                   and norm_code(f.get("code")) not in {norm_code(x.get("code")) for x in new_funds}]
+        if removed:
+            ev("WATCH", None, f"กองทุนหลุดขอบเขต {len(removed)} กอง",
+               ", ".join(f["code"] for f in removed[:10]) + (" …" if len(removed) > 10 else ""), key="removed")
+
+    seen = set()
+    merged = []
+    for e in events + (prev_changelog or []):
+        if e.get("id") in seen:
+            continue
+        seen.add(e.get("id"))
+        merged.append(e)
+    return merged[:CHANGELOG_KEEP]
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+def load_dotenv():
+    """Local convenience only: read ROOT/.env (gitignored). Never overrides real env vars."""
+    env = ROOT / ".env"
+    if not env.exists():
+        return
+    for line in env.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # Windows console safety
+        except Exception:
+            pass
+    load_dotenv()
+    parser = argparse.ArgumentParser(description="Thai Fund 12-Gate Auto-Discovery & Sync (SEC API v2)")
+    parser.add_argument("--mode", choices=["discover", "daily", "demo"], default="demo")
+    parser.add_argument("--force", action="store_true", help="ข้าม sanity guard / ยอมเขียนทับข้อมูลจริงด้วย demo")
+    parser.add_argument("--dry-run", action="store_true", help="คำนวณแต่ไม่เขียนไฟล์")
+    parser.add_argument("--limit", type=int, default=None, help="จำกัดจำนวนกองนอกพอร์ต (ทดสอบ)")
+    parser.add_argument("--data-dir", default=str(DATA_DIR))
+    parser.add_argument("--delay", type=float, default=None, help="หน่วงระหว่าง request (วินาที) แทนค่าใน config")
+    args = parser.parse_args()
+
+    data_dir = Path(args.data_dir)
+    rules = load_json(CONFIG_DIR / "radar_rules.json")
+    portfolio = load_json(CONFIG_DIR / "portfolio.json", default={})
+    overrides = Overrides(load_json(CONFIG_DIR / "manual_overrides.json", default={}))
+    pins = Pins(portfolio, overrides)
+
+    prev_doc = load_json(data_dir / "universe.json", default={}) or {}
+    prev_funds = prev_doc.get("funds", [])
+    prev_mode = prev_doc.get("sync_mode")
+    prev_changelog = load_json(data_dir / "changelog.json", default=[]) or []
+    prev_by_uid = {f["uid"]: f for f in prev_funds if f.get("uid")}
+    prev_by_norm = {norm_code(f.get("code")): f for f in prev_funds}
+    today = today_ict()
+    today_iso = today.isoformat()
+
+    api_key = os.environ.get("SEC_API_KEY", "").strip()
+    api_key2 = os.environ.get("SEC_API_KEY_SECONDARY", "").strip() or None
+    base_url = os.environ.get("SEC_API_BASE", "").strip() or rules["sec_api"].get("base_url", "https://api.sec.or.th")
+    stats = {}
+
+    if args.mode == "demo" or not api_key:
+        if args.mode != "demo":
+            if prev_mode in LIVE_MODES and not args.force:
+                print(f"[ERROR] ไม่พบ SEC_API_KEY แต่ data/universe.json เป็นข้อมูลจริง (sync_mode={prev_mode}) — "
+                      "ไม่เขียนทับด้วย demo. ตรวจ GitHub Secret หรือรันด้วย --force ถ้าตั้งใจ", file=sys.stderr)
+                sys.exit(4)
+            print("[INFO] ไม่พบ SEC_API_KEY — รันโหมด demo (baseline จาก manual_overrides.json)")
+        funds = build_demo(overrides, today_iso)
+        effective = "demo"
+    else:
+        api = SecApi(api_key, base_url=base_url, secondary_key=api_key2,
+                     delay_sec=args.delay if args.delay is not None else rules["sec_api"].get("request_delay_sec", 0.35),
+                     max_retries=rules["sec_api"].get("max_retries", 4),
+                     page_size=rules["sec_api"].get("page_size", 100))
+        effective = args.mode
+        try:
+            live_prev = [f for f in prev_funds if prev_mode in LIVE_MODES]
+            prev_pins = {f.get("pinned_as") for f in live_prev if f.get("in_portfolio")}
+            if args.mode == "daily" and live_prev and all(p in prev_pins for p in pins.codes):
+                funds, stats = refresh_daily(api, rules, live_prev, today)
+            else:
+                if args.mode == "daily":
+                    print("[INFO] ยังไม่มีข้อมูลจริงครบทุกกองในพอร์ต — สลับเป็น discover")
+                    effective = "discover"
+                funds, stats = discover(api, rules, pins, overrides, prev_by_uid if prev_mode in LIVE_MODES else {},
+                                        today, limit=args.limit)
+        except SecAuthError as e:
+            print(f"[ERROR] {e}", file=sys.stderr)
+            print("        -> ตรวจ key ที่ https://secopendata.sec.or.th (Profile > Subscriptions) แล้วอัปเดต GitHub Secret SEC_API_KEY",
+                  file=sys.stderr)
+            sys.exit(2)
+        except SecApiError as e:
+            print(f"[ERROR] SEC API ล้มเหลว — ไม่เขียนไฟล์ (ข้อมูลเดิมยังอยู่ครบ): {e}", file=sys.stderr)
+            sys.exit(3)
+        stats["api_calls"] = api.calls
+        stats["api_errors"] = api.errors
+
+    funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso)
+
+    if effective in LIVE_MODES:
+        problems = check_sanity(funds, stats, prev_funds, prev_mode, pins, rules)
+        if problems:
+            for p in problems:
+                print(f"[GUARD] {p}", file=sys.stderr)
+            if not args.force:
+                print("[ERROR] ข้อมูลรอบนี้ไม่ผ่าน sanity guard — ไม่เขียนไฟล์ (ใช้ --force ถ้าตรวจแล้วว่าถูก)", file=sys.stderr)
+                sys.exit(3)
+            print("[WARN] --force: เขียนไฟล์ทั้งที่ guard ไม่ผ่าน", file=sys.stderr)
+
+    changelog = generate_changelog(prev_funds, funds, prev_changelog, effective, prev_mode, stats,
+                                   schema_changed=bool(prev_doc) and prev_doc.get("schema_version") != SCHEMA_VERSION)
+    payload = {
+        "schema_version": SCHEMA_VERSION,
+        "framework": rules["framework"],
+        "last_sync": now_ict_str(),
+        "sync_mode": effective,
+        "data_source": "SEC Open Data API v2" if effective in LIVE_MODES else "manual_overrides.json (demo)",
+        "scope_categories": rules["scope"]["included_categories"],
+        "total_funds": len(funds),
+        "stats": stats or None,
+        "funds": funds,
+    }
+
+    n_nodata = sum(f.get("score_nodata", 0) for f in funds)
+    print(f"[OK] mode={effective} funds={len(funds)} portfolio={sum(1 for f in funds if f['in_portfolio'])} "
+          f"NO_DATA gates={n_nodata} events={len(changelog)}"
+          + (f" api_calls={stats.get('api_calls')}" if stats.get("api_calls") else ""))
+    if stats.get("endpoint_hits"):
+        print(f"     endpoint hits: {stats['endpoint_hits']}")
+    if args.dry_run:
+        print("[DRY-RUN] ไม่เขียนไฟล์")
+        return
+    save_json(data_dir / "universe.json", payload)
+    save_json(data_dir / "changelog.json", changelog)
+
+
+if __name__ == "__main__":
+    main()

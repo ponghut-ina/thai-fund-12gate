@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v3.1</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Sarabun', 'Noto Sans Thai', sans-serif;
+      background-color: #050914;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.11), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.12), transparent 42%),
+        linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+    /* Glassmorphic Futuristic Surfaces (override light utility classes cleanly) */
+    .bg-white {
+      background: rgba(11, 18, 36, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(56, 189, 248, 0.18) !important;
+      box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    .bg-slate-50, .bg-slate-50\/70 {
+      background: rgba(15, 23, 42, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+    }
+    .bg-slate-100 {
+      background: rgba(30, 41, 59, 0.75) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(148, 163, 184, 0.2) !important;
+    }
+    .bg-slate-100:hover, .hover\:bg-slate-200:hover, .hover\:bg-slate-100:hover {
+      background: rgba(51, 65, 85, 0.85) !important;
+      color: #f8fafc !important;
+    }
+    .hover\:bg-white:hover, .hover\:bg-slate-50:hover {
+      background: rgba(20, 32, 60, 0.88) !important;
+    }
+    .border-slate-200, .border-slate-100, .border-slate-300, .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(56, 189, 248, 0.16) !important;
+    }
+    .text-slate-900 { color: #f8fafc !important; }
+    .text-slate-800 { color: #e2e8f0 !important; }
+    .text-slate-700 { color: #cbd5e1 !important; }
+    .text-slate-600 { color: #94a3b8 !important; }
+    .text-slate-500 { color: #94a3b8 !important; }
+    .text-slate-400 { color: #64748b !important; }
+    .text-emerald-700, .text-emerald-800, .text-emerald-900 { color: #34d399 !important; }
+    .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-600 { color: #818cf8 !important; }
+    .text-amber-800, .text-amber-900 { color: #fbbf24 !important; }
+    .text-rose-700, .text-rose-800, .text-rose-900 { color: #fb7185 !important; }
+
+    .bg-emerald-50 { background: rgba(6, 78, 59, 0.32) !important; border-color: rgba(52, 211, 153, 0.35) !important; }
+    .bg-indigo-50, .bg-indigo-50\/70, .bg-indigo-50\/40 { background: rgba(49, 46, 129, 0.32) !important; border-color: rgba(129, 140, 248, 0.38) !important; }
+    .bg-amber-50, .bg-amber-50\/40 { background: rgba(120, 53, 15, 0.32) !important; border-color: rgba(251, 191, 36, 0.38) !important; }
+    .bg-rose-50, .bg-rose-50\/50 { background: rgba(136, 19, 55, 0.32) !important; border-color: rgba(251, 113, 133, 0.42) !important; }
+
+    /* Inputs & Selects in Dark HUD */
+    input[type="text"], input[type="number"], input[type="url"], select {
+      background: rgba(15, 23, 42, 0.88) !important;
+      color: #f8fafc !important;
+      border-color: rgba(56, 189, 248, 0.28) !important;
+    }
+    input::placeholder { color: #64748b !important; }
+
+    /* Futuristic Neon Active Tabs & Action Buttons */
+    .tab-btn {
+      color: #94a3b8 !important;
+      border: 1px solid transparent;
+    }
+    .tab-btn:hover {
+      color: #e2e8f0 !important;
+      background: rgba(34, 211, 238, 0.08) !important;
+      border-color: rgba(34, 211, 238, 0.22);
+    }
+    .tab-btn.active,
+    .tab-btn.active:hover {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%) !important;
+      color: #020617 !important;
+      font-weight: 700 !important;
+      border-color: rgba(103, 232, 249, 0.65) !important;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.38) !important;
+    }
+    button.bg-slate-900 {
+      background: linear-gradient(135deg, #0891b2 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.22);
+    }
+    button.bg-slate-900:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.42);
+    }
+    .scope-pill.bg-slate-900, .cmp-btn.bg-slate-900, .news-cat-btn.bg-slate-900 {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%) !important;
+      color: #020617 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.32);
+    }
+
+    /* Glowing Status Badges */
+    .badge-pass { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45); box-shadow: 0 0 10px rgba(16, 185, 129, 0.15); }
+    .badge-caution { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .badge-fail { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.5); box-shadow: 0 0 12px rgba(244, 63, 94, 0.2); }
+    .badge-info { background: rgba(6, 182, 212, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.45); }
+    .badge-nodata { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px dashed rgba(148, 163, 184, 0.55); }
+
+    /* Interactive Card Lift & Glow */
+    .hud-card {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .hud-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.48) !important;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.6), 0 0 22px rgba(6, 182, 212, 0.16) !important;
+    }
+
+    /* Laser Scan Sweep Overlay (triggers on Auto-Sweep) */
+    #radarScanBeam {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #34d399, transparent);
+      box-shadow: 0 0 24px 6px rgba(34, 211, 238, 0.55);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      top: 0;
+    }
+    @keyframes hudScanSweep {
+      0% { top: 0vh; opacity: 0.95; }
+      85% { opacity: 0.9; }
+      100% { top: 100vh; opacity: 0; }
+    }
+    .scanning-active {
+      animation: hudScanSweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Neon Shimmer on Progress Bars */
+    .neon-bar {
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .neon-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: translateX(-100%);
+      animation: barShimmer 2.6s infinite;
+    }
+    @keyframes barShimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .mono-num {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="radarScanBeam"></div>
+  <!-- Top Header -->
+  <header class="bg-slate-950/85 backdrop-blur-xl text-white border-b border-cyan-500/20 sticky top-0 z-30 shadow-[0_4px_30px_rgba(6,182,212,0.12)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/25 to-emerald-500/25 border border-cyan-400/50 flex items-center justify-center text-cyan-300 font-bold text-sm shadow-[0_0_16px_rgba(34,211,238,0.28)]">
+          12G
+          <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v3.1 Auto-Flow</span>
+          </div>
+          <p class="text-xs text-slate-400">Apple-to-Apple v2.8 Engine • SEC Thailand Open Data API + GitHub Pages</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="hudClock" class="mono-num text-xs px-2.5 py-1 rounded-lg bg-slate-900/90 border border-cyan-500/30 text-cyan-300">
+          LIVE • --:--:-- ICT
+        </span>
+        <span id="syncStatusBadge" class="text-xs px-2.5 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/30 text-emerald-300">
+          กำลังโหลดข้อมูล...
+        </span>
+        <label class="cursor-pointer text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          นำเข้า JSON
+          <input id="jsonImportInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="simulateSweepBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          จำลอง Auto-Sweep
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="bg-white border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+        <button type="button" data-tab="radar" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          1. Market Radar &amp; Flow
+        </button>
+        <button type="button" data-tab="portfolio" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          2. Portfolio &amp; 70/30 DCA
+        </button>
+        <button type="button" data-tab="screener" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          3. 12-Gate Screener
+        </button>
+        <button type="button" data-tab="compare" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          4. Same Master Compare
+        </button>
+        <button type="button" data-tab="news" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          5. Structural News
+        </button>
+        <button type="button" data-tab="pipeline" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          6. Auto-Sync Setup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 hidden max-w-sm"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- TAB 1: MARKET RADAR & DAILY FLOW -->
+    <section id="tab-radar" class="space-y-6">
+      <!-- Quantum Atom / Orbital Star-Radar & Today's Updates Hero -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center relative overflow-hidden">
+        <!-- Interactive Atom / Orbital Scanner Canvas -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+          <div class="relative w-full h-56 sm:h-60 rounded-xl bg-slate-950/70 border border-cyan-500/25 overflow-hidden cursor-pointer" id="quantumCanvasWrap" title="คลิกเพื่อกระตุ้นคลื่นสแกนเรดาร์">
+            <canvas id="quantumOrbitCanvas" class="w-full h-full block"></canvas>
+            <div class="absolute top-2.5 left-3 flex items-center gap-1.5 pointer-events-none">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+              </span>
+              <span id="orbitStatusText" class="mono-num text-[10px] font-semibold tracking-wider text-cyan-300 uppercase">AI GLOBE MATRIX • ACTIVE</span>
+            </div>
+            <div class="absolute bottom-2.5 right-3 text-[10px] text-slate-400 pointer-events-none">
+              คลิกที่ลูกโลก AI เพื่อปล่อยคลื่นสแกน
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Updates Spotlight -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-bold text-slate-900">สิ่งที่อัปเดตในวันนี้ (Today&rsquo;s Radar Pulse)</h2>
+                <span id="todayUpdateBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full badge-info">0 รายการ</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">เรดาร์กำลังโคจรตรวจจับกองทุนใหม่, คะแนน 12-Gate และสัญญาณสำคัญแบบเรียลไทม์</p>
+            </div>
+            <button id="pulseScanBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white transition">
+              ปล่อยคลื่นสแกน
+            </button>
+          </div>
+
+          <div id="todaySpotlightList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">กองทุนในขอบเขต Radar</div>
+          <div id="kpiTotalFunds" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">คัดกรอง -A / -E / RMF / ThaiESG</div>
+        </div>
+        <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">รายการอัปเดตใน Daily Flow</div>
+          <div id="kpiFlowCount" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+          <div id="kpiLastSync" class="text-[11px] text-slate-500 mt-1">ซิงก์ล่าสุด: -</div>
+        </div>
+        <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">สัดส่วนพอร์ตปัจจุบัน</div>
+          <div id="kpiPortSplit" class="text-2xl font-bold text-slate-900 mt-1">- / -</div>
+          <div id="kpiPortAction" class="text-[11px] text-indigo-600 mt-1">เป้าหมาย 70/30</div>
+        </div>
+        <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">กองทุนใหม่ / ตัวเทียบ (Radar)</div>
+          <div id="kpiRadarCandidates" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">นอกเหนือจากพอร์ตหลัก 4 กอง (แผน 3+1)</div>
+        </div>
+      </div>
+
+      <!-- Action Alerts & Playbook Sentinel (E-Class Cap + Hard-Fail Emergency) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- E-Class Cap Monitor -->
+        <div id="eClassMonitorCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900">ตัวติดตามเพดาน E-Class</h2>
+                <span id="eClassOverallBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">ปกติ</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">แจ้งเตือนเมื่อใกล้เต็ม (&ge;85%) หรือเต็มเพดาน พร้อมแผนสลับเงิน DCA ไปคลาส -A</p>
+            </div>
+            <button id="openEClassPlaybookBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 whitespace-nowrap transition">
+              ดูแผน 1-2-3
+            </button>
+          </div>
+          <div id="eClassBarsContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Hard-Fail Emergency Sentinel -->
+        <div id="hardFailSentinelCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-slate-900">Sentinel จับสัญญาณ Hard-Fail (ไม่ต้องรอ 6 เดือน)</h2>
+                <span id="hardFailOverallBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">ปลอดภัย</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">เฝ้า 3 เงื่อนไขฉุกเฉิน: AUM &lt; 50 ลบ., TER พุ่งเกินเพดาน, เปลี่ยน Master Fund</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="toggleSimHardFailBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap transition">
+                ทดสอบแจ้งเตือน
+              </button>
+              <button id="openHardFailPlaybookBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white whitespace-nowrap transition">
+                แผน 1-2-3
+              </button>
+            </div>
+          </div>
+          <div id="hardFailStatusBody" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Scope Controls -->
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="radarScopeButtons">
+          <button type="button" data-scope="ALL" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">ทั้งหมด</button>
+          <button type="button" data-scope="GLOBAL_US_INDEX" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">หุ้นโลก / US Index</button>
+          <button type="button" data-scope="THAI_GLOBAL_BOND" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ตราสารหนี้ไทย / โลก</button>
+          <button type="button" data-scope="BALANCED" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">กองผสม (Balanced)</button>
+          <button type="button" data-scope="RMF" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">RMF</button>
+          <button type="button" data-scope="THAI_ESG_ESGX" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Thai ESG / ESGX</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <input id="toggleGoldSatellite" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>เปิดเรดาร์ Gold Satellite (ไม่เกิน 5–10%)</span>
+        </label>
+      </div>
+
+      <!-- Two-column layout: Daily Flow Feed + Radar Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Daily Flow Feed -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Auto-Generated Daily Flow</h2>
+              <p class="text-xs text-slate-500">อัปเดตอัตโนมัติเมื่อพบกองใหม่หรือคะแนนเปลี่ยน</p>
+            </div>
+            <select id="flowTypeFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700">
+              <option value="ALL">ทุกเหตุการณ์</option>
+              <option value="NEW_FUND">กองทุนใหม่ (NEW)</option>
+              <option value="SCORE_UP">คะแนนดีขึ้น</option>
+              <option value="WATCH">แจ้งเตือนเฝ้าระวัง</option>
+              <option value="SYSTEM_SYNC">สถานะระบบซิงก์</option>
+            </select>
+          </div>
+          <div id="flowFeedList" class="p-4 space-y-3 max-h-[540px] overflow-y-auto"></div>
+        </div>
+
+        <!-- Radar Fund Cards -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">กองทุนในขอบเขตที่ติดตาม (คลิกเพื่อเปิด 12-Gate Audit)</h2>
+            <span id="radarShowingCount" class="text-xs text-slate-500"></span>
+          </div>
+          <div id="radarCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PORTFOLIO & CASH-FLOW REBALANCING -->
+    <section id="tab-portfolio" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Holdings Editor -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">พอร์ตหลัก 4 กองทุน (แผน 3+1) &amp; Cash-Flow Rebalancing 2027</h2>
+              <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วน 70/30 และจัดสรรเงิน DCA รายเดือนอัตโนมัติ</p>
+              <p class="text-[11px] text-emerald-700 mt-0.5">🔒 ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ถูกส่งหรือบันทึกขึ้น GitHub — เปิดจากเครื่อง/เบราว์เซอร์อื่นต้องกรอกใหม่</p>
+            </div>
+            <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">รีเซ็ตค่าตั้งต้น</button>
+          </div>
+
+          <div id="portfolioInputsList" class="space-y-3"></div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label for="dcaBudgetInput" class="text-xs font-semibold text-slate-700">งบ DCA รายเดือนปี 2027 (บาท):</label>
+              <input id="dcaBudgetInput" type="number" min="0" step="1000" value="0" class="w-32 text-right text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="text-xs text-slate-600">
+              รวมมูลค่าพอร์ต: <span id="portfolioTotalValue" class="font-bold text-slate-900 text-sm">0 บาท</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allocation Chart & Action Box -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">สัดส่วนสินทรัพย์จริง vs เป้าหมาย 70/30</h3>
+            <div class="relative h-64">
+              <canvas id="allocationChart"></canvas>
+            </div>
+          </div>
+
+          <div id="rebalanceAdviceBox" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 12-GATE SCREENER -->
+    <section id="tab-screener" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3">
+        <input id="screenerSearch" type="text" placeholder="ค้นหารหัสกองทุน, บลจ., หรือ Master Fund..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="screenerCategory" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+          <option value="ALL">ทุกหมวด</option>
+          <option value="GLOBAL_US_INDEX">หุ้นโลก / US Index</option>
+          <option value="THAI_GLOBAL_BOND">ตราสารหนี้ไทย / โลก</option>
+          <option value="BALANCED">กองผสม (Balanced)</option>
+          <option value="RMF">RMF</option>
+          <option value="THAI_ESG_ESGX">Thai ESG / ESGX</option>
+        </select>
+        <select id="screenerClass" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+          <option value="ALL">ทุกคลาส</option>
+          <option value="E-Class">E-Class</option>
+          <option value="A-Class">A-Class</option>
+          <option value="RMF">RMF</option>
+          <option value="ThaiESG">ThaiESG</option>
+          <option value="General">General (ชนิดทั่วไป)</option>
+        </select>
+        <select id="screenerVerdict" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+          <option value="ALL">ทุกผลประเมิน</option>
+          <option value="PASS">PASS</option>
+          <option value="CAUTION">CAUTION</option>
+          <option value="HARD_FAIL">HARD FAIL</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+              <th class="py-3 px-4 font-semibold">กองทุน / บลจ.</th>
+              <th class="py-3 px-3 font-semibold">หมวด / คลาส</th>
+              <th class="py-3 px-3 font-semibold">Master Fund / นโยบาย</th>
+              <th class="py-3 px-3 font-semibold text-center">คะแนน 12-Gate</th>
+              <th class="py-3 px-3 font-semibold text-center">สถานะ</th>
+              <th class="py-3 px-4 font-semibold text-right">ตรวจสอบ</th>
+            </tr>
+          </thead>
+          <tbody id="screenerTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: SAME MASTER FUND COMPARE -->
+    <section id="tab-compare" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Same Master Fund &amp; Category Twin Compare</h2>
+          <p class="text-xs text-slate-500">เปรียบเทียบกองทุนที่ลงสินทรัพย์เดียวกันข้าม บลจ. (ดู FX Hedge, คลาส, เพดาน E-Class และลิงก์ Fact Sheet)</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="compareGroupButtons">
+          <button type="button" data-group="sp500" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">S&amp;P 500 Index (ทุก บลจ.)</button>
+          <button type="button" data-group="global" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Global / MSCI World (ทุก บลจ.)</button>
+          <button type="button" data-group="bond" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Bond Buffer (ทุก บลจ.)</button>
+          <button type="button" data-group="thaiesg" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Thai ESG / RMF (ทุก บลจ.)</button>
+        </div>
+      </div>
+
+      <div id="compareCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 5: STRUCTURAL & REGULATORY NEWS (SIGNAL ONLY) -->
+    <section id="tab-news" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-slate-900">Structural &amp; Regulatory News Radar</h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">Signal Only • ไร้ Noise ตลาดรายวัน</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">คัดเฉพาะประกาศ ก.ล.ต., เกณฑ์ภาษีสรรพากร และประกาศ บลจ. พร้อมปุ่มคัดลอกไปอัปเดต Skill ระบบได้ทันที</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="newsCatButtons">
+          <button type="button" data-newscat="ALL" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">ทั้งหมด</button>
+          <button type="button" data-newscat="SEC_RULE" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ก.ล.ต. (SEC)</button>
+          <button type="button" data-newscat="TAX_RULE" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">สรรพากร (Tax)</button>
+          <button type="button" data-newscat="AMC_POLICY" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ประกาศ บลจ.</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- News Feed -->
+        <div class="lg:col-span-8 space-y-3" id="structuralNewsList"></div>
+
+        <!-- Right Sidebar: Add Custom Note + Official Shortcuts -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">บันทึกประกาศสำคัญไว้อัปเดต Skill</h3>
+            <p class="text-xs text-slate-500">เจออีเมลจาก บลจ. หรือข่าวเกณฑ์ภาษีใหม่ บันทึกเก็บไว้ในเครื่องแล้วกดคัดลอกส่งเข้าแชทได้เลย</p>
+            <div class="space-y-2">
+              <input id="customNewsTitle" type="text" placeholder="หัวข้อ เช่น SCBAM ปรับเพดาน e-Class..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="customNewsCat" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="AMC_POLICY">ประกาศ บลจ. (AMC Policy)</option>
+                <option value="TAX_RULE">เกณฑ์ภาษี (Tax Rule)</option>
+                <option value="SEC_RULE">เกณฑ์ ก.ล.ต. (SEC Rule)</option>
+              </select>
+              <input id="customNewsUrl" type="url" placeholder="ลิงก์แหล่งอ้างอิง (https://...)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="addCustomNewsBtn" type="button" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                + เพิ่มเข้า Structural News
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">ลิงก์ประกาศทางการ (เช็กต้นทาง)</h3>
+            <ul class="space-y-2 text-xs">
+              <li><a href="https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">ข่าวประกาศ ก.ล.ต. ทั้งหมด (SEC News)</a></li>
+              <li><a href="https://www.rd.go.th/21221.html" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">กฎหมายออกใหม่ กรมสรรพากร (RD.go.th)</a></li>
+              <li><a href="https://www.scbam.com/th/page/scbam-fund-click" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">ประกาศกองทุน SCBAM e-Class</a></li>
+              <li><a href="https://am.kkpfg.com/th/news/2026111967119" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">หน้าประกาศแจ้งผู้ถือหน่วย KKPAM</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUTO-SYNC PIPELINE & SETUP -->
+    <section id="tab-pipeline" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">สถาปัตยกรรม Self-Updating Auto-Radar (ฟรี 100% บน GitHub)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">เมื่อวางชุดไฟล์นี้บน GitHub แล้ว ระบบจะกวาดกองทุนใหม่และอัปเดตหน้าเว็บเองอัตโนมัติโดยไม่ต้องทำมือ</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-emerald-700">STEP 1 • อาทิตย์ 09:00 น.</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">Auto-Discovery Sweep</div>
+            <p class="text-xs text-slate-600 mt-1">GitHub Actions รัน <code>discover_and_sync.py --mode discover</code> ยิง SEC Open APIs กวาดรายชื่อกองใหม่ทุก บลจ.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-indigo-700">STEP 2 • กรองตามขอบเขต</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">Smart Scope Filter</div>
+            <p class="text-xs text-slate-600 mt-1">คัดเฉพาะ Global/US Index, Bond, Balanced, RMF, Thai ESG/ESGX คลาส -A / -E จาก <code>config/radar_rules.json</code></p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-amber-700">STEP 3 • จ.–ศ. 20:30 น.</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">12-Gate Score &amp; Diff</div>
+            <p class="text-xs text-slate-600 mt-1">คำนวณเกณฑ์ v2.8 Apple-to-Apple แล้วเทียบกับรอบก่อนเพื่อสร้างรายการแจ้งเตือนใน <code>data/changelog.json</code></p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-700">STEP 4 • Zero-Touch</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">GitHub Pages Deploy</div>
+            <p class="text-xs text-slate-600 mt-1">บอท commit ไฟล์ JSON กลับเข้า repo อัตโนมัติ เปิดเว็บเมื่อไรก็เห็นข้อมูลและ Daily Flow ล่าสุดทันที</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">เช็กลิสต์ติดตั้ง 5 ขั้นตอน (บันทึกความคืบหน้าในเบราว์เซอร์)</h3>
+          <div id="setupChecklist" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">แหล่งข้อมูลทางการของ ก.ล.ต. (SEC Open Data)</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+            <li>
+              <a href="https://secopendata.sec.or.th/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC Open Data Services (สมัครรับ API Key ฟรี)</a>
+              <p class="text-xs text-slate-500">สมัครบัญชี → Profile → Subscriptions → Subscribe "Fund API" (v2, key เดียวใช้ทุก endpoint — พอร์ทัลเก่า api-portal เลิกใช้แล้ว)</p>
+            </li>
+            <li>
+              <a href="https://secopendata.sec.or.th/sec-open-apis?user=user" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC Open APIs Portal &amp; Developer Guide</a>
+              <p class="text-xs text-slate-500">เอกสาร Endpoint สำหรับดึงรายชื่อ บลจ., กองทุน, นโยบาย, ลิงก์ Fact Sheet และ NAV รายวัน</p>
+            </li>
+            <li>
+              <a href="https://market.sec.or.th/public/idisc/en/Viewmore/new-mf?FirstSellEndDate=0000-00-00&SecuTypeCode=MF" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC New Products - กองทุนรวมเปิดใหม่ (IPO)</a>
+              <p class="text-xs text-slate-500">หน้าตรวจสอบกองทุนรวมเปิดขายใหม่ล่าสุดจากสำนักงาน ก.ล.ต. โดยตรง</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12-Gate Audit Modal -->
+  <div id="auditModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modalFundCode" class="text-lg font-bold text-slate-900"></h3>
+            <span id="modalVerdictBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <p id="modalFundSub" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-2 py-1">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div id="modalMetaBar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+        <!-- 3-Point Fact Sheet Checklist -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-bold text-indigo-900">3-Point Fact Sheet Pre-Buy Checklist (บันทึกแยกตามกองทุน)</div>
+          <div id="modalFactChecklist" class="space-y-1.5 text-xs text-slate-700"></div>
+        </div>
+
+        <!-- 12 Gates List -->
+        <div>
+          <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">ผลการประเมิน 12-Gate v2.8 (Apple-to-Apple)</div>
+          <div id="modalGatesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div id="modalLinks" class="flex items-center gap-3 text-xs"></div>
+        <button id="closeModalFooterBtn" type="button" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Playbook Modal (แผน 1-2-3 สำหรับ E-Class Cap และ Hard-Fail) -->
+  <div id="playbookModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="playbookTypeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            <h3 id="playbookTitle" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+          </div>
+          <p id="playbookSubtitle" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+        <button id="closePlaybookBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-2 py-1">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div id="playbookContextBox" class="p-3.5 rounded-xl text-xs leading-relaxed"></div>
+        <div id="playbookStepsList" class="space-y-3"></div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="resetPlaybookStepsBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">ล้างเช็กลิสต์แผนนี้</button>
+        <button id="closePlaybookFooterBtn" type="button" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded Day-1 Grounded Baseline (automatically replaced by ./data/universe.json when hosted on GitHub Pages)
+    const EMBEDDED_UNIVERSE = {
+      schema_version: "3.0-autoflow",
+      framework: "v2.8 Apple-to-Apple 12-Gate",
+      last_sync: "2026-11-30 08:30 ICT (Baseline)",
+      sync_mode: "embedded_baseline",
+      funds: [
+        {
+          proj_id: "BASELINE_SCBWORLD_E",
+          code: "SCBWORLD(E)",
+          name_th: "กองทุนเปิดไทยพาณิชย์ ดัชนีหุ้นโลก (ชนิดช่องทางอิเล็กทรอนิกส์)",
+          amc: "SCBAM",
+          category: "GLOBAL_US_INDEX",
+          share_class: "E-Class",
+          master_fund: "iShares MSCI World ETF (URTH)",
+          risk_level: 6,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "ป้องกันความเสี่ยงอัตราแลกเปลี่ยน (ตรวจสัดส่วนล่าสุดใน Fact Sheet)",
+          fx_status: "PASS",
+          domicile_note: "Feeder ลง iShares MSCI World ETF (URTH, US-domiciled 30% WHT)",
+          domicile_status: "CAUTION",
+          e_class_cap_note: "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+          official_url: "https://www.scbam.com/th/page/scbam-fund-click",
+          factsheet_url: "https://www.robowealth.co.th/funds/scbworld-e",
+          in_portfolio: true,
+          data_status: "Baseline (รอซิงก์ NAV/AUM/TER จาก SEC API)",
+          first_seen: "2026-11-01"
+        },
+        {
+          proj_id: "BASELINE_KKP_US500_UH_E",
+          code: "KKP US500-UH-E",
+          name_th: "กองทุนเปิดเคเคพี US500 - UNHEDGED ชนิด E",
+          amc: "KKPAM",
+          category: "GLOBAL_US_INDEX",
+          share_class: "E-Class",
+          master_fund: "iShares Core S&P 500 ETF (IVV)",
+          risk_level: 6,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "Unhedged (ไม่ป้องกันความเสี่ยงค่าเงิน ประหยัดต้นทุน Hedge ~2%/ปี)",
+          fx_status: "PASS",
+          domicile_note: "Feeder ลง S&P 500 ETF (ตรวจสัดส่วน WHT ใน Fact Sheet)",
+          domicile_status: "CAUTION",
+          e_class_cap_note: "Info Badge (ไม่หักคะแนน): เพดาน KKPAM E-Class รวม 2,000,000 บาท",
+          official_url: "https://am.kkpfg.com/th/mutual-fund/kkp-us500-uh-e",
+          factsheet_url: "https://am.kkpfg.com/en/mutual-fund/kkp-us500-uh-e",
+          in_portfolio: true,
+          data_status: "Baseline (รอซิงก์ NAV/AUM/TER จาก SEC API)",
+          first_seen: "2026-11-01"
+        },
+        {
+          proj_id: "BASELINE_KKP_INRMF",
+          code: "KKP INRMF",
+          name_th: "กองทุนเปิดเคเคพี อินคัมเพื่อการเลี้ยงชีพ ชนิดทั่วไป",
+          amc: "KKPAM",
+          category: "RMF",
+          share_class: "RMF",
+          master_fund: "Thai/Global Fixed Income (RMF)",
+          risk_level: 4,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "ตราสารหนี้ไทย/ป้องกันความเสี่ยงค่าเงินตามนโยบายกองทุน",
+          fx_status: "PASS",
+          domicile_note: "กองทุน RMF ในประเทศ ลดหย่อนภาษีสูงสุด 30% (ไม่เกิน 500,000 บาท)",
+          domicile_status: "PASS",
+          official_url: "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+          factsheet_url: "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+          in_portfolio: true,
+          data_status: "Baseline (รอซิงก์ NAV/AUM/TER จาก SEC API)",
+          first_seen: "2026-11-01"
+        },
+        {
+          proj_id: "BASELINE_KKP_GB_THAI_ESG",
+          code: "KKP GB THAI ESG",
+          name_th: "กองทุนเปิดเคเคพี พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน",
+          amc: "KKPAM",
+          category: "THAI_ESG_ESGX",
+          share_class: "ThaiESG",
+          master_fund: "Thai Government ESG Bonds (Direct)",
+          risk_level: 3,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "สกุลเงินบาท 100% (ไม่มีความเสี่ยงอัตราแลกเปลี่ยน)",
+          fx_status: "PASS",
+          domicile_note: "พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน ลดหย่อนภาษี Thai ESG (30% / 300,000 บาท ถือ 5 ปี)",
+          domicile_status: "PASS",
+          official_url: "https://am.kkpfg.com/th/mutual-fund/kkp-gb-thai-esg",
+          factsheet_url: "https://am.kkpfg.com/en/mutual-fund/kkp-gb-thai-esg",
+          in_portfolio: true,
+          data_status: "Baseline (รอซิงก์ NAV/AUM/TER จาก SEC API)",
+          first_seen: "2026-11-01"
+        },
+        {
+          proj_id: "BASELINE_K_BL30_THAIESG",
+          code: "K-BL30-ThaiESG",
+          name_th: "กองทุนเปิดเค บาลานซ์ 30 ESG ชนิดไทยเพื่อความยั่งยืน",
+          amc: "KAsset",
+          category: "BALANCED",
+          share_class: "ThaiESG",
+          master_fund: "Thai ESG Balanced (~30% Equity / 70% Bond)",
+          risk_level: 5,
+          nav: 11.3226,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "สกุลเงินบาท 100% (สินทรัพย์ไทยเพื่อความยั่งยืน)",
+          fx_status: "PASS",
+          domicile_note: "กองทุนผสม Thai ESG ลดหย่อนภาษี 30% / 300,000 บาท (NAV 11.3226 ณ 27 พ.ย. 2569)",
+          domicile_status: "PASS",
+          official_url: "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/K-BL30-ThaiESG.aspx",
+          factsheet_url: "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-BL30-ThaiESG_ENG.pdf",
+          in_portfolio: false,
+          data_status: "NAV ยืนยันจาก KAsset (27 พ.ย. 2569) | รอซิงก์ AUM/TER จาก SEC API",
+          first_seen: "2026-11-01"
+        },
+        {
+          proj_id: "RADAR_SCBSP500E",
+          code: "SCBS&P500E",
+          name_th: "กองทุนเปิดไทยพาณิชย์หุ้นยูเอส (ชนิดช่องทางอิเล็กทรอนิกส์)",
+          amc: "SCBAM",
+          category: "GLOBAL_US_INDEX",
+          share_class: "E-Class",
+          master_fund: "iShares Core S&P 500 ETF (IVV)",
+          risk_level: 6,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "ป้องกันความเสี่ยงค่าเงิน (เทียบกับ KKP US500-UH-E ที่ไม่ Hedge)",
+          fx_status: "CAUTION",
+          domicile_note: "Same Master Fund Twin ของ KKP US500-UH-E",
+          domicile_status: "CAUTION",
+          e_class_cap_note: "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+          official_url: "https://www.scbam.com/th/page/scbam-fund-click",
+          factsheet_url: "https://www.scbam.com/th/page/scbam-fund-click",
+          in_portfolio: false,
+          data_status: "Radar Candidate (รอซิงก์ SEC API)",
+          first_seen: "2026-11-30"
+        },
+        {
+          proj_id: "RADAR_K_US500X_AA",
+          code: "K-US500X-A(A)",
+          name_th: "กองทุนเปิดเค หุ้นยูเอส พาสซีฟ-A ชนิดสะสมมูลค่า",
+          amc: "KAsset",
+          category: "GLOBAL_US_INDEX",
+          share_class: "A-Class",
+          master_fund: "iShares Core S&P 500 ETF (IVV)",
+          risk_level: 6,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "ป้องกันความเสี่ยงค่าเงินตามดุลยพินิจ (ตรวจ Fact Sheet)",
+          fx_status: "PASS",
+          domicile_note: "คลาส -A(A) ไม่มีเพดานวงเงิน E-Class (เหมาะเมื่อวงเงิน E-Class เต็ม)",
+          domicile_status: "CAUTION",
+          official_url: "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+          factsheet_url: "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+          in_portfolio: false,
+          data_status: "Radar Candidate (รอซิงก์ SEC API)",
+          first_seen: "2026-11-30"
+        },
+        {
+          proj_id: "RADAR_K_FIXEDPLUS_A",
+          code: "K-FIXEDPLUS-A",
+          name_th: "กองทุนเปิดเค ตราสารหนี้ พลัส ชนิดสะสมมูลค่า",
+          amc: "KAsset",
+          category: "THAI_GLOBAL_BOND",
+          share_class: "A-Class",
+          master_fund: "Thai/Foreign Investment Grade Bonds",
+          risk_level: 4,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: -3.35,
+          fx_policy: "FX Hedging 95.61% | Duration 2Y 1.92M | YTM 1.39% p.a. (Fact Sheet 30 ต.ค. 2569)",
+          fx_status: "PASS",
+          domicile_note: "ตราสารหนี้ใน/ต่างประเทศ สะสมมูลค่า (คลาส -A)",
+          domicile_status: "PASS",
+          official_url: "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+          factsheet_url: "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+          in_portfolio: false,
+          data_status: "Fact Sheet ยืนยัน (30 ต.ค. 2569) | รอซิงก์ NAV/AUM จาก SEC API",
+          first_seen: "2026-11-30"
+        },
+        {
+          proj_id: "RADAR_KKP_ACT_FIXED",
+          code: "KKP ACT FIXED",
+          name_th: "กองทุนเปิดเคเคพี แอ็กทิฟ ฟิกซ์ อินคัม ชนิดทั่วไป",
+          amc: "KKPAM",
+          category: "THAI_GLOBAL_BOND",
+          share_class: "A-Class",
+          master_fund: "Thai/Global Active Fixed Income",
+          risk_level: 4,
+          nav: null,
+          aum_thb_m: null,
+          ter_pct: null,
+          frontend_fee_pct: 0.0,
+          max_dd_5y_pct: null,
+          fx_policy: "ป้องกันความเสี่ยงอัตราแลกเปลี่ยนทั้งหมดหรือเกือบทั้งหมด",
+          fx_status: "PASS",
+          domicile_note: "ตราสารหนี้ไทยและต่างประเทศ สะสมมูลค่า (ตัวเทียบ Bond Buffer นอกโควตาภาษี)",
+          domicile_status: "PASS",
+          official_url: "https://am.kkpfg.com/th/mutual-fund/kkp-act-fixed",
+          factsheet_url: "https://am.kkpfg.com/en/mutual-fund/kkp-act-fixed",
+          in_portfolio: false,
+          data_status: "Radar Candidate (รอซิงก์ SEC API)",
+          first_seen: "2026-11-30"
+        }
+      ]
+    };
+
+    const EMBEDDED_CHANGELOG = [
+      {
+        id: "evt-init-K-FIXEDPLUS-A",
+        timestamp: "2026-11-30 08:30 ICT",
+        type: "NEW_FUND",
+        code: "K-FIXEDPLUS-A",
+        amc: "KAsset",
+        category: "THAI_GLOBAL_BOND",
+        title: "พบกองทุนตราสารหนี้เข้าเกณฑ์ Radar: K-FIXEDPLUS-A",
+        detail: "Max Drawdown 5 ปี -3.35% (อยู่ในเพดาน Bond <= -10%) • FX Hedging 95.61% • Duration 2Y 1.92M"
+      },
+      {
+        id: "evt-init-SCBSP500E",
+        timestamp: "2026-11-30 08:30 ICT",
+        type: "NEW_FUND",
+        code: "SCBS&P500E",
+        amc: "SCBAM",
+        category: "GLOBAL_US_INDEX",
+        title: "ตรวจพบ Same Master Twin: SCBS&P500E",
+        detail: "ลงทุน S&P 500 เช่นเดียวกับ KKP US500-UH-E (ต่างกันที่นโยบาย FX Hedge และเพดาน E-Class 1 ลบ. vs 2 ลบ.)"
+      },
+      {
+        id: "evt-init-K-US500X",
+        timestamp: "2026-11-30 08:30 ICT",
+        type: "NEW_FUND",
+        code: "K-US500X-A(A)",
+        amc: "KAsset",
+        category: "GLOBAL_US_INDEX",
+        title: "ตรวจพบคลาส -A(A) ไร้เพดาน E-Class: K-US500X-A(A)",
+        detail: "ทางเลือกสะสมมูลค่าสำหรับ S&P 500 เมื่อวงเงิน E-Class ของ SCBAM / KKPAM เต็ม"
+      },
+      {
+        id: "evt-init-sys",
+        timestamp: "2026-11-30 08:30 ICT",
+        type: "SYSTEM_SYNC",
+        code: "AUTO-RADAR",
+        amc: "SEC Open Data",
+        category: "SYSTEM",
+        title: "พร้อมเชื่อมต่อ Auto-Flow ผ่าน GitHub Actions",
+        detail: "ตั้งขอบเขต Global/US Index, Bond, Balanced, RMF, Thai ESG/ESGX คลาส -A/-E เรียบร้อย"
+      }
+    ];
+
+    const DEFAULT_HOLDINGS = [
+      // ยอดเงินจริงไม่อยู่ในไฟล์นี้ (repo สาธารณะ) — ผู้ใช้กรอกในหน้าเว็บ แล้วเก็บใน localStorage ของเบราว์เซอร์เท่านั้น
+      { code: "SCBWORLD(E)", role: "Core Global Equity Index", bucket: "EQUITY", amount: 0 },
+      { code: "KKP US500-UH-E", role: "Core US Equity Index (Unhedged)", bucket: "EQUITY", amount: 0 },
+      { code: "KKP INRMF", role: "Bond Buffer (RMF)", bucket: "BOND", amount: 0 },
+      { code: "KKP GB THAI ESG", role: "2026 Tax-Saving Bond Base (+1 Thai ESG)", bucket: "BOND", amount: 0 }
+    ];
+
+    const EMBEDDED_STRUCTURAL_NEWS = [
+      {
+        id: "news-sec-13607",
+        date: "2026-11-27",
+        category: "SEC_RULE",
+        source: "สำนักงาน ก.ล.ต. (SEC Thailand)",
+        title: "ก.ล.ต. เปิดรับฟังความคิดเห็นปรับปรุงหลักเกณฑ์กองทุนรวมรูปแบบโทเคน (Tokenized Fund)",
+        summary: "ปรับปรุงหลักเกณฑ์การรับหรือส่งมอบหลักทรัพย์หรือทรัพย์สินสำหรับกองทุนรวมที่ออกหน่วยลงทุนในรูปแบบโทเคน เพื่อติดตามแนวโน้มโครงสร้างกองทุนรวมไทยในอนาคต",
+        impact: "ติดตามโครงสร้างกองทุนรวมใหม่ (ยังไม่มีผลกระทบต่อพอร์ต Index หลัก)",
+        url: "https://www.sec.or.th/TH/Pages/News_Detail.aspx?SECID=13607"
+      },
+      {
+        id: "news-rd-21221",
+        date: "2026-11-20",
+        category: "TAX_RULE",
+        source: "กรมสรรพากร (Revenue Department)",
+        title: "ศูนย์รวมกฎหมายออกใหม่ & ข้อกำหนดสิทธิลดหย่อน RMF / Thai ESG",
+        summary: "ตรวจสอบประกาศกรมสรรพากรล่าสุดเกี่ยวกับเพดานลดหย่อน RMF (30% ไม่เกิน 500,000 บาท) และข้อกำหนดการนำส่งข้อมูล Thai ESG (ส่งภายใน 15 ม.ค. ของปีถัดไป)",
+        impact: "ใช้ตรวจสอบก่อนอัปเดตเกณฑ์ภาษีปี 2026–2027 ใน Skill",
+        url: "https://www.rd.go.th/21221.html"
+      },
+      {
+        id: "news-scbam-tax-2026",
+        date: "2026-11-15",
+        category: "AMC_POLICY",
+        source: "บลจ.ไทยพาณิชย์ (SCBAM)",
+        title: "อัปเดตกลุ่มกองทุน SCBAM e-Class และกองทุนลดหย่อนภาษี 2569 (RMF / Thai ESG)",
+        summary: "ติดตามรายชื่อกองทุน e-Class ปกติและ Thai ESG e-Class รวมถึงเงื่อนไขเพดานวงเงินรวม 1,000,000 บาทผ่าน SCBAM Fund Click",
+        impact: "กระทบ Gate 12 (เพดาน E-Class) และรายชื่อกองทุน RMF/Thai ESG",
+        url: "https://www.scbam.com/th/page/scbam-fund-click"
+      },
+      {
+        id: "news-kkpam-notice",
+        date: "2026-11-19",
+        category: "AMC_POLICY",
+        source: "บลจ.เกียรตินาคินภัทร (KKPAM)",
+        title: "หน้าประกาศแจ้งผู้ถือหน่วยลงทุน & การแก้ไขเพิ่มเติมโครงการกองทุนรวม KKPAM",
+        summary: "ติดตามประกาศวันหยุดซื้อขาย/สับเปลี่ยนหน่วยลงทุน และการแก้ไขเพิ่มเติมโครงการกองทุนรวมในเครือ KKPAM (เช่น KKP US500-UH-E, KKP INRMF, KKP GB THAI ESG)",
+        impact: "ใช้ตรวจสัญญาณ Hard-Fail (เปลี่ยน Master Fund / นโยบาย / ค่าธรรมเนียม)",
+        url: "https://am.kkpfg.com/th/news/2026111967119"
+      }
+    ];
+
+    const SETUP_STEPS = [
+      "1. แตกไฟล์ thai-fund-12gate-v3-autoflow-kit.zip แล้วอัปโหลดขึ้น GitHub Repository (Public)",
+      "2. สมัครที่ secopendata.sec.or.th แล้ว Subscribe 'Fund API' (key เดียวใช้ได้ทุก endpoint v2) — ทดสอบด้วย scripts/probe_sec_api.py",
+      "3. เพิ่ม Secret ชื่อ SEC_API_KEY ใน Settings -> Secrets and variables -> Actions",
+      "4. เปิด GitHub Pages ที่ Settings -> Pages -> Deploy from branch: main / (root)",
+      "5. กด Run workflow ในแท็บ Actions เพื่อทดสอบ Auto-Discovery รอบแรก"
+    ];
+
+    const CAT_LABELS = {
+      GLOBAL_US_INDEX: "หุ้นโลก / US Index",
+      THAI_GLOBAL_BOND: "ตราสารหนี้ไทย / โลก",
+      BALANCED: "กองผสม (Balanced)",
+      RMF: "RMF",
+      THAI_ESG_ESGX: "Thai ESG / ESGX",
+      GOLD_SATELLITE: "Gold Satellite"
+    };
+
+    const DD_LIMITS = {
+      GLOBAL_US_INDEX: -25.0,
+      BALANCED: -15.0,
+      THAI_GLOBAL_BOND: -10.0,
+      RMF: -15.0,
+      THAI_ESG_ESGX: -15.0,
+      GOLD_SATELLITE: -20.0
+    };
+
+    // State
+    const state = {
+      activeTab: "radar",
+      radarScope: "ALL",
+      flowFilter: "ALL",
+      goldEnabled: false,
+      compareGroup: "sp500",
+      universe: null,
+      changelog: [],
+      holdings: [],
+      dcaBudget: 0,
+      checklistDone: {},
+      setupDone: {},
+      allocChart: null,
+      simCounter: 0,
+      simHardFailActive: false,
+      playbookDone: {},
+      activePlaybookKey: "eclass",
+      structuralNews: [],
+      customNews: [],
+      newsCategory: "ALL"
+    };
+
+    const E_CLASS_CAPS = {
+      "SCBWORLD(E)": { cap: 1000000, amc: "SCBAM", overflowCode: "K-WORLDX-A(A) / SCBWORLD(A)" },
+      "KKP US500-UH-E": { cap: 2000000, amc: "KKPAM", overflowCode: "K-US500X-A(A)" }
+    };
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastContainer");
+      box.innerHTML = `<div class="bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-slate-700">${msg}</div>`;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+    }
+
+    // Client-side scorer — used only for data without precomputed gates (embedded baseline / imported JSON).
+    // Mirrors scripts/discover_and_sync.py v3.1: missing data => NO_DATA (never a free PASS).
+    function scoreFundClient(f) {
+      if (Array.isArray(f.gates) && f.gates.length === 12) return f;
+      const cat = f.category || "UNCLASSIFIED";
+      const sc = f.share_class || "OTHER";
+      const isE = sc === "E-Class";
+      const terLimit = cat === "GLOBAL_US_INDEX" ? (isE ? 0.25 : 0.40) : 0.80;
+      const ddLimit = DD_LIMITS[cat] ?? -15.0;
+      const ST = new Set(["PASS", "CAUTION", "HARD_FAIL", "NO_DATA"]);
+      const ov = (k) => (ST.has(f[k]) ? f[k] : null);
+      const gates = [];
+      const add = (gate, name, status, detail, source_tag) => gates.push({ gate, name, status, detail, source_tag });
+
+      // Gate 1 TER
+      const T1 = "[Empirical/Law: Morningstar 2026]", N1 = "Total Expense Ratio (TER)";
+      if (f.ter_pct == null) add(1, N1, "NO_DATA", "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet", T1);
+      else if (f.ter_pct <= terLimit) add(1, N1, "PASS", `${f.ter_pct.toFixed(2)}% <= เกณฑ์ ${terLimit.toFixed(2)}%`, T1);
+      else if (f.ter_pct <= terLimit + 0.35) add(1, N1, "CAUTION", `${f.ter_pct.toFixed(2)}% สูงกว่าเกณฑ์ ${terLimit.toFixed(2)}% เล็กน้อย`, T1);
+      else add(1, N1, "HARD_FAIL", `${f.ter_pct.toFixed(2)}% เกินเพดานหมวด (${terLimit.toFixed(2)}%)`, T1);
+
+      // Gate 2 Front-End
+      const T2 = "[Thai Market Heuristic]", N2 = "Front-End & Brokerage Fee";
+      if (f.frontend_fee_pct == null) add(2, N2, "NO_DATA", "ยังไม่มีข้อมูลค่าธรรมเนียมขาย — ตรวจใน Fact Sheet", T2);
+      else if (f.frontend_fee_pct <= 0.10) add(2, N2, "PASS", `Front-end ${f.frontend_fee_pct.toFixed(2)}% (ประหยัดต้นทุน DCA)`, T2);
+      else if (f.frontend_fee_pct <= 0.50) add(2, N2, "CAUTION", `Front-end ${f.frontend_fee_pct.toFixed(2)}% ควรคำนวณจุดคุ้มทุน <= 2 ปี`, T2);
+      else add(2, N2, "HARD_FAIL", `Front-end ${f.frontend_fee_pct.toFixed(2)}% สูงเกินไปสำหรับ DCA`, T2);
+
+      // Gate 3 Share Class / dividend policy
+      const T3 = "[Empirical/Law: Thai Tax Code]", N3 = "Share Class (Accumulation / Tax)";
+      const div = String(f.dividend_policy || "").toUpperCase();
+      if (div === "Y") add(3, N3, "HARD_FAIL", "นโยบายจ่ายปันผล (ข้อมูล SEC) — หักภาษี ณ ที่จ่าย 10%", T3);
+      else if (div === "N") add(3, N3, "PASS", `ไม่จ่ายปันผล (ข้อมูล SEC) | คลาส ${sc}`, T3);
+      else if (["E-Class", "A-Class", "RMF", "ThaiESG", "ThaiESGX"].includes(sc)) add(3, N3, "PASS", `คลาส ${sc} (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%`, T3);
+      else if (sc === "D-Class") add(3, N3, "HARD_FAIL", "ชนิดจ่ายปันผล (-D) เสียภาษีหัก ณ ที่จ่าย 10%", T3);
+      else add(3, N3, "CAUTION", `คลาส ${sc} ตรวจสอบนโยบายจ่ายปันผล`, T3);
+
+      // Gate 4 AUM
+      const T4 = "[Empirical/Law: SEC TN. 11/2564]", N4 = "AUM & Liquidity Floor";
+      const aum = f.aum_thb_m;
+      if (aum == null) add(4, N4, "NO_DATA", "ยังไม่มีขนาดกองทุน (SEC daily NAV)", T4);
+      else if (aum >= 500) add(4, N4, "PASS", `${aum.toLocaleString()} ลบ. (>= 500 ลบ.)`, "[Thai Market Heuristic]");
+      else if (aum >= 300) add(4, N4, "CAUTION", `${aum.toLocaleString()} ลบ. (เฝ้าระวัง 300-500 ลบ.)`, "[Thai Market Heuristic]");
+      else if (aum >= 50) add(4, N4, "CAUTION", `${aum.toLocaleString()} ลบ. ต่ำกว่าเกณฑ์ 300 ลบ.`, "[Thai Market Heuristic]");
+      else add(4, N4, "HARD_FAIL", `${aum.toLocaleString()} ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. 50 ลบ.`, T4);
+
+      // Gates 5, 6, 7, 8, 10, 11 — judgment gates: use recorded status, otherwise NO_DATA
+      const J = [
+        [5, "Domicile & WHT Efficiency", "domicile_status", "domicile_note", "[Empirical/Law: US 30% vs UCITS 15%]", "ยังไม่มีข้อมูลประเทศของ Master Fund"],
+        [6, "FX Hedging Policy", "fx_status", "fx_policy", "[Empirical/Law: Vanguard 2025]", "ยังไม่มีข้อมูลนโยบายค่าเงิน / สัดส่วน hedge"],
+        [7, "Tracking Difference vs TRI", "td_status", "td_note", "[Empirical/Law: SPIVA 2026]", "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด"],
+        [8, "AIMC Quartile Consistency", "aimc_status", "aimc_note", "[Thai Market Heuristic]", "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC"]
+      ];
+      const judged = (num, name, sKey, nKey, tag, missing) => {
+        const st = ov(sKey);
+        if (st) add(num, name, st, f[nKey] || "ผลตรวจกรอกเอง", tag);
+        else add(num, name, "NO_DATA", missing, tag);
+      };
+      J.forEach(args => judged(...args));
+
+      // Gate 9 Max Drawdown
+      const T9 = "[Thai Market Heuristic]", N9 = "5Y Max Drawdown (Apple-to-Apple)";
+      const dd = f.max_dd_5y_pct;
+      if (dd == null) add(9, N9, "NO_DATA", `ยังไม่มีข้อมูล Drawdown (เพดานหมวด ${ddLimit}%)`, T9);
+      else if (dd >= ddLimit) add(9, N9, "PASS", `${dd.toFixed(2)}% อยู่ในเพดานหมวด (${ddLimit}%)`, T9);
+      else if (dd >= ddLimit - 8) add(9, N9, "CAUTION", `${dd.toFixed(2)}% ลึกกว่าเพดานหมวด (${ddLimit}%) เล็กน้อย`, T9);
+      else add(9, N9, "HARD_FAIL", `${dd.toFixed(2)}% ลึกเกินเพดานหมวด (${ddLimit}%)`, T9);
+
+      judged(10, "Look-Through Overlap", "overlap_status", "overlap_note", "[Thai Market Heuristic]", "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)");
+      judged(11, "Operational Integrity", "ops_status", "ops_note", "[Empirical/Law: SEC Rules]", "ยังไม่มีข้อมูลสถานะโครงการจาก SEC");
+      gates.sort((a, b) => a.gate - b.gate);
+
+      // Gate 12 E-Class Cap Info Badge
+      add(12, "E-Class Cap / Special Conditions", "INFO", f.e_class_cap_note || "ไม่มีเพดานวงเงินพิเศษ", "[AMC Prospectus Rule]");
+
+      const scored = gates.filter(g => g.status !== "INFO");
+      const passed = scored.filter(g => g.status === "PASS").length;
+      const caution = scored.filter(g => g.status === "CAUTION").length;
+      const nodata = scored.filter(g => g.status === "NO_DATA").length;
+      const failed = scored.filter(g => g.status === "HARD_FAIL").length;
+      const verdict = failed > 0 ? "HARD_FAIL" : (passed >= 9 && (caution + nodata) <= 2 ? "PASS" : "CAUTION");
+
+      return { ...f, gates, score_passed: passed, score_total: scored.length, score_caution: caution, score_nodata: nodata, score_fail: failed, verdict };
+    }
+
+    function verdictClass(v) {
+      if (v === "PASS") return "badge-pass";
+      if (v === "HARD_FAIL") return "badge-fail";
+      if (v === "INFO") return "badge-info";
+      if (v === "NO_DATA") return "badge-nodata";
+      return "badge-caution";
+    }
+
+    function computePortfolioMetrics() {
+      let eq = 0, bond = 0;
+      state.holdings.forEach(h => {
+        const val = Math.max(0, Number(h.amount) || 0);
+        if (h.bucket === "EQUITY") eq += val;
+        else if (h.bucket === "BOND") bond += val;
+        else if (h.bucket === "BALANCED") { eq += val * 0.30; bond += val * 0.70; }
+      });
+      const total = eq + bond;
+      const eqPct = total > 0 ? (eq / total) * 100 : 0;
+      const bondPct = total > 0 ? (bond / total) * 100 : 0;
+      const driftEq = eqPct - 70;
+      return { eq, bond, total, eqPct, bondPct, driftEq };
+    }
+
+    function renderKPIs() {
+      const funds = state.universe.funds || [];
+      const visibleFunds = state.goldEnabled ? funds : funds.filter(f => f.category !== "GOLD_SATELLITE");
+      document.getElementById("kpiTotalFunds").textContent = visibleFunds.length;
+      document.getElementById("kpiFlowCount").textContent = state.changelog.length;
+      document.getElementById("kpiLastSync").textContent = `ซิงก์ล่าสุด: ${state.universe.last_sync}`;
+      document.getElementById("kpiRadarCandidates").textContent = visibleFunds.filter(f => !f.in_portfolio).length;
+
+      const m = computePortfolioMetrics();
+      document.getElementById("kpiPortSplit").textContent = `${m.eqPct.toFixed(1)}% / ${m.bondPct.toFixed(1)}%`;
+      document.getElementById("kpiPortAction").textContent = m.bondPct > 30
+        ? `Bond เกินเป้า ${(m.bondPct - 30).toFixed(1)}% -> DCA หุ้น 100%`
+        : (m.eqPct > 75 ? `Equity เกินเป้า ${(m.eqPct - 70).toFixed(1)}% -> เติม Bond` : "อยู่ในกรอบ 70/30 (±5%)");
+    }
+
+    function renderFlowFeed() {
+      const container = document.getElementById("flowFeedList");
+      const items = state.changelog.filter(e => state.flowFilter === "ALL" || e.type === state.flowFilter);
+      if (!items.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">ไม่มีเหตุการณ์ในหมวดนี้</div>`;
+        return;
+      }
+      const badgeMap = {
+        NEW_FUND: { label: "NEW FUND", cls: "badge-info" },
+        SCORE_UP: { label: "SCORE UP", cls: "badge-pass" },
+        WATCH: { label: "WATCH", cls: "badge-caution" },
+        SYSTEM_SYNC: { label: "AUTO-SYNC", cls: "bg-slate-100 text-slate-600 border border-slate-200" }
+      };
+      container.innerHTML = items.map(ev => {
+        const b = badgeMap[ev.type] || badgeMap.SYSTEM_SYNC;
+        const canInspect = (state.universe.funds || []).some(f => f.code === ev.code);
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.cls}">${b.label}</span>
+              <span class="text-[11px] text-slate-400">${ev.timestamp}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900">${ev.title}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${ev.detail}</p>
+            ${canInspect ? `<button type="button" data-inspect="${ev.code}" class="inspect-trigger text-[11px] font-semibold text-emerald-700 hover:underline pt-0.5">เปิดตรวจ 12-Gate &rarr;</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRadarCards() {
+      const grid = document.getElementById("radarCardsGrid");
+      let funds = state.universe.funds || [];
+      if (!state.goldEnabled) funds = funds.filter(f => f.category !== "GOLD_SATELLITE");
+      if (state.radarScope !== "ALL") funds = funds.filter(f => f.category === state.radarScope);
+
+      document.getElementById("radarShowingCount").textContent = `แสดง ${funds.length} กองทุน`;
+      if (!funds.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">ไม่พบกองทุนในหมวดนี้</div>`;
+        return;
+      }
+
+      grid.innerHTML = funds.map(f => `
+        <div class="hud-card bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${f.code}</span>
+                  ${f.in_portfolio ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-white">พอร์ตหลัก</span>` : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded badge-info">RADAR</span>`}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${f.amc} • ${CAT_LABELS[f.category] || f.category}</div>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(f.verdict)}">
+                ${f.score_passed}/${f.score_total} ${f.verdict}${f.score_nodata ? ` · รอข้อมูล ${f.score_nodata}` : ""}
+              </span>
+            </div>
+
+            <div class="text-xs text-slate-700 line-clamp-2">${f.master_fund}</div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${f.share_class}</span>
+              ${f.risk_level ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">ความเสี่ยงระดับ ${f.risk_level}</span>` : ""}
+              ${f.nav ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">NAV ${f.nav}</span>` : ""}
+              ${f.e_class_cap_note ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded badge-info">E-Class Cap (Info)</span>` : ""}
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <a href="${f.official_url}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-500 hover:text-emerald-700 hover:underline">หน้ากองทุน บลจ.</a>
+            <button type="button" data-inspect="${f.code}" class="inspect-trigger text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">ตรวจ 12-Gate</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPortfolio() {
+      const list = document.getElementById("portfolioInputsList");
+      list.innerHTML = state.holdings.map((h, idx) => `
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${h.code}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${h.bucket === "EQUITY" ? "bg-emerald-100 text-emerald-800" : (h.bucket === "BOND" ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800")}">${h.bucket}</span>
+            </div>
+            <div class="text-xs text-slate-500">${h.role}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" min="0" step="10000" data-holding-idx="${idx}" value="${h.amount}" class="holding-input w-36 text-right text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="text-xs text-slate-500">บาท</span>
+          </div>
+        </div>
+      `).join("");
+
+      updatePortfolioCalculations();
+    }
+
+    function updatePortfolioCalculations() {
+      const m = computePortfolioMetrics();
+      const dca = Math.max(0, Number(state.dcaBudget) || 0);
+      document.getElementById("portfolioTotalValue").textContent = `${m.total.toLocaleString("th-TH")} บาท`;
+
+      const advice = document.getElementById("rebalanceAdviceBox");
+      if (m.bondPct > 30) {
+        const scbAmt = Math.round(dca * 0.60);
+        const kkpAmt = Math.round(dca * 0.40);
+        const equityNeeded = Math.max(0, Math.round((m.bond / 0.30) * 0.70 - m.eq));
+        const monthsEst = dca > 0 ? Math.ceil(equityNeeded / dca) : 0;
+        advice.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2";
+        advice.innerHTML = `
+          <div class="text-xs font-bold text-emerald-900">คำแนะนำ Cash-Flow Rebalancing (ไม่ต้องขายกองเดิม)</div>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            ปัจจุบันสัดส่วนตราสารหนี้อยู่ที่ <strong>${m.bondPct.toFixed(1)}%</strong> (สูงกว่าเป้า 30%) แนะนำพักการเติม <strong>KKP INRMF</strong> ชั่วคราว แล้วเทงบ DCA <strong>${dca.toLocaleString("th-TH")} บาท/เดือน</strong> เข้าหุ้น 100%:
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="bg-white rounded-lg p-2.5 border border-emerald-200">
+              <div class="text-[11px] text-slate-500">SCBWORLD(E) (60%)</div>
+              <div class="text-sm font-bold text-emerald-700">${scbAmt.toLocaleString("th-TH")} บาท/ด.</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-emerald-200">
+              <div class="text-[11px] text-slate-500">KKP US500-UH-E (40%)</div>
+              <div class="text-sm font-bold text-emerald-700">${kkpAmt.toLocaleString("th-TH")} บาท/ด.</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-emerald-700">ต้องเติมหุ้นอีกประมาณ ${equityNeeded.toLocaleString("th-TH")} บาท (~${monthsEst} เดือน) เพื่อกลับสู่สมดุล 70/30</div>
+        `;
+      } else if (m.eqPct > 75) {
+        advice.className = "bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-1.5";
+        advice.innerHTML = `
+          <div class="text-xs font-bold text-amber-900">แจ้งเตือน Rebalance Band (+5%)</div>
+          <p class="text-xs text-amber-800">สัดส่วนหุ้นอยู่ที่ <strong>${m.eqPct.toFixed(1)}%</strong> เกินกรอบ 75% แนะนำเปลี่ยนงบ DCA <strong>${dca.toLocaleString("th-TH")} บาท/เดือน</strong> มาเติมฝั่งตราสารหนี้ (KKP INRMF หรือ KKP GB THAI ESG)</p>
+        `;
+      } else {
+        advice.className = "bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-1.5";
+        advice.innerHTML = `
+          <div class="text-xs font-bold text-indigo-900">พอร์ตอยู่ในกรอบเป้าหมาย 70/30 (±5%)</div>
+          <p class="text-xs text-indigo-800">จัดสรร DCA ${dca.toLocaleString("th-TH")} บาท/เดือน ตามสัดส่วนปกติ: หุ้น 70% (${Math.round(dca * 0.7).toLocaleString("th-TH")} บ.) / ตราสารหนี้ 30% (${Math.round(dca * 0.3).toLocaleString("th-TH")} บ.) และทบทวนทุก มิ.ย. / ธ.ค.</p>
+        `;
+      }
+
+      // Update Chart.js Donut
+      const ctx = document.getElementById("allocationChart");
+      if (ctx && typeof Chart !== "undefined") {
+        if (state.allocChart) state.allocChart.destroy();
+        state.allocChart = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: [`หุ้น (Equity ${m.eqPct.toFixed(1)}%)`, `ตราสารหนี้ (Bond ${m.bondPct.toFixed(1)}%)`],
+            datasets: [{
+              data: [m.eq, m.bond],
+              backgroundColor: ["#10b981", "#22d3ee"],
+              borderWidth: 2,
+              borderColor: "#0b1224",
+              hoverOffset: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "66%",
+            plugins: {
+              legend: { position: "bottom", labels: { color: "#cbd5e1", font: { size: 12 } } }
+            }
+          }
+        });
+      }
+      renderTodaySpotlight();
+      renderKPIs();
+      renderEClassMonitor();
+    }
+
+    function renderScreener() {
+      const q = (document.getElementById("screenerSearch").value || "").trim().toLowerCase();
+      const cat = document.getElementById("screenerCategory").value;
+      const cls = document.getElementById("screenerClass").value;
+      const vrd = document.getElementById("screenerVerdict").value;
+
+      let funds = (state.universe.funds || []).filter(f => {
+        if (!state.goldEnabled && f.category === "GOLD_SATELLITE") return false;
+        if (cat !== "ALL" && f.category !== cat) return false;
+        if (cls !== "ALL" && f.share_class !== cls) return false;
+        if (vrd !== "ALL" && f.verdict !== vrd) return false;
+        if (q) {
+          const hay = `${f.code} ${f.name_th} ${f.amc} ${f.master_fund}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("screenerTableBody");
+      if (!funds.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-500">ไม่พบกองทุนที่ตรงเงื่อนไข</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = funds.map(f => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4">
+            <div class="font-bold text-slate-900">${f.code}</div>
+            <div class="text-[11px] text-slate-500">${f.amc}</div>
+          </td>
+          <td class="py-3 px-3">
+            <div class="text-xs font-medium text-slate-800">${CAT_LABELS[f.category] || f.category}</div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${f.share_class}</span>
+          </td>
+          <td class="py-3 px-3 text-xs text-slate-700 max-w-xs">
+            <div>${f.master_fund}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${f.data_status}</div>
+          </td>
+          <td class="py-3 px-3 text-center font-bold text-slate-900">${f.score_passed}/${f.score_total}${f.score_nodata ? `<div class="text-[10px] font-medium text-slate-400">รอข้อมูล ${f.score_nodata}</div>` : ""}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.verdict}</span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" data-inspect="${f.code}" class="inspect-trigger text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">Audit</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCompare() {
+      const allFunds = state.universe.funds || [];
+      const matchGroup = (f, grp) => {
+        const hay = `${f.code} ${f.name_th || ""} ${f.master_fund || ""}`.toUpperCase();
+        if (grp === "sp500") return hay.includes("S&P 500") || hay.includes("S&P500") || hay.includes("US500");
+        if (grp === "global") return (hay.includes("WORLD") || hay.includes("GLOBAL") || hay.includes("MSCI") || hay.includes("ACWI")) && f.category === "GLOBAL_US_INDEX";
+        if (grp === "bond") return f.category === "THAI_GLOBAL_BOND" || hay.includes("BOND") || hay.includes("FIXED") || hay.includes("INRMF");
+        if (grp === "thaiesg") return f.category === "THAI_ESG_ESGX" || f.category === "RMF" || f.share_class === "ThaiESG" || f.share_class === "ThaiESGX" || f.share_class === "RMF";
+        return false;
+      };
+      const funds = allFunds
+        .filter(f => matchGroup(f, state.compareGroup))
+        .sort((a, b) => (b.score_passed - a.score_passed) || ((a.ter_pct ?? 99) - (b.ter_pct ?? 99)));
+
+      const grid = document.getElementById("compareCardsGrid");
+      if (!funds.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">ยังไม่มีกองทุนคู่เทียบในกลุ่มนี้ (ระบบจะดึงเพิ่มอัตโนมัติเมื่อซิงก์ SEC Open Data API)</div>`;
+        return;
+      }
+      grid.innerHTML = funds.map(f => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">${f.code}</h3>
+                <div class="text-xs text-slate-500">${f.amc} • ${f.share_class}</div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total}</span>
+            </div>
+
+            <div class="space-y-2 text-xs border-t border-slate-100 pt-3">
+              <div><span class="text-slate-500">Master / สินทรัพย์:</span> <strong class="text-slate-800">${f.master_fund}</strong></div>
+              <div><span class="text-slate-500">นโยบายค่าเงิน:</span> <span class="text-slate-800">${f.fx_policy}</span></div>
+              <div><span class="text-slate-500">โครงสร้างภาษี/คลาส:</span> <span class="text-slate-800">${f.domicile_note}</span></div>
+              <div><span class="text-slate-500">เพดานพิเศษ:</span> <span class="text-indigo-700 font-medium">${f.e_class_cap_note || "ไม่มีเพดาน E-Class"}</span></div>
+              ${f.max_dd_5y_pct != null ? `<div><span class="text-slate-500">Max Drawdown 5 ปี:</span> <strong class="text-emerald-700">${f.max_dd_5y_pct}%</strong></div>` : ""}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <a href="${f.official_url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">เปิดหน้า บลจ.</a>
+            <button type="button" data-inspect="${f.code}" class="inspect-trigger text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-emerald-700">ดู 12-Gate เต็ม</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSetupChecklist() {
+      const box = document.getElementById("setupChecklist");
+      box.innerHTML = SETUP_STEPS.map((step, i) => {
+        const checked = !!state.setupDone[i];
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg border ${checked ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"} cursor-pointer">
+            <input type="checkbox" data-setup-idx="${i}" ${checked ? "checked" : ""} class="setup-check mt-0.5 rounded border-slate-300 text-emerald-600" />
+            <span class="${checked ? "line-through opacity-75" : ""}">${step}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function openAuditModal(code) {
+      const f = (state.universe.funds || []).find(x => x.code === code);
+      if (!f) return;
+
+      document.getElementById("modalFundCode").textContent = f.code;
+      const vb = document.getElementById("modalVerdictBadge");
+      vb.textContent = `${f.score_passed}/${f.score_total} ${f.verdict}${f.score_nodata ? ` · รอข้อมูล ${f.score_nodata}` : ""}`;
+      vb.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${verdictClass(f.verdict)}`;
+      document.getElementById("modalFundSub").textContent = `${f.name_th} • ${f.amc} (${CAT_LABELS[f.category] || f.category})`;
+
+      document.getElementById("modalMetaBar").innerHTML = `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Master Fund</span><strong class="text-slate-900">${f.master_fund}</strong></div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Share Class / Risk</span><strong class="text-slate-900">${f.share_class}${f.risk_level ? " • ระดับ " + f.risk_level : ""}</strong></div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">สถานะข้อมูล</span><strong class="text-slate-900">${f.data_status}</strong></div>
+      `;
+
+      const checks = [
+        "1. ตรวจ TER จริง + ค่าธรรมเนียมซื้อขายใน Fund Fact Sheet ล่าสุดแล้ว",
+        "2. ตรวจนโยบาย FX Hedging และ Domicile ของ Master Fund แล้ว",
+        "3. ตรวจ Top 10 Holdings ว่าไม่ซ้ำซ้อนเกินเกณฑ์กับกองหลักในพอร์ตแล้ว"
+      ];
+      const saved = state.checklistDone[f.code] || {};
+      document.getElementById("modalFactChecklist").innerHTML = checks.map((label, idx) => `
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" data-check-fund="${f.code}" data-check-idx="${idx}" ${saved[idx] ? "checked" : ""} class="fact-check rounded border-indigo-300 text-indigo-600" />
+          <span>${label}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("modalGatesList").innerHTML = f.gates.map(g => `
+        <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-900">Gate ${g.gate}: ${g.name}</div>
+            <div class="text-xs text-slate-600 mt-0.5">${g.detail}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${g.source_tag}</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(g.status)}">${g.status}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("modalLinks").innerHTML = `
+        <a href="${f.official_url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">หน้าข้อมูลกองทุน (บลจ.)</a>
+        <a href="${f.factsheet_url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">Fund Fact Sheet / แหล่งอ้างอิง</a>
+      `;
+
+      document.getElementById("auditModal").classList.remove("hidden");
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("คัดลอกสรุปข่าวแล้ว — นำไปวางในแชทเพื่ออัปเดต Skill ได้เลยครับ");
+      } catch (e) {
+        showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกจากลิงก์ข่าวโดยตรง");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderStructuralNews() {
+      const container = document.getElementById("structuralNewsList");
+      if (!container) return;
+      const all = [...state.customNews, ...state.structuralNews];
+      const filtered = all.filter(item => state.newsCategory === "ALL" || item.category === state.newsCategory);
+
+      const catMeta = {
+        SEC_RULE: { label: "ก.ล.ต. (SEC)", cls: "badge-info" },
+        TAX_RULE: { label: "สรรพากร (Tax)", cls: "badge-pass" },
+        AMC_POLICY: { label: "ประกาศ บลจ.", cls: "badge-caution" }
+      };
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">ยังไม่มีประกาศในหมวดนี้</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const cm = catMeta[item.category] || catMeta.SEC_RULE;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cm.cls}">${cm.label}</span>
+                <span class="text-xs font-medium text-slate-500">${item.source}</span>
+              </div>
+              <span class="text-[11px] text-slate-400">${item.date}</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${item.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">${item.summary}</p>
+            <div class="text-[11px] font-medium text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5">
+              ผลกระทบ: ${item.impact}
+            </div>
+            <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">เปิดประกาศต้นฉบับ &rarr;</a>
+              <button type="button" data-copy-news="${item.id}" class="copy-news-btn text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">
+                คัดลอกไว้อัปเดต Skill
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ["radar", "portfolio", "screener", "compare", "news", "pipeline"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      if (tabId === "portfolio") updatePortfolioCalculations();
+      if (tabId === "screener") renderScreener();
+      if (tabId === "compare") renderCompare();
+      if (tabId === "news") renderStructuralNews();
+      if (tabId === "pipeline") renderSetupChecklist();
+    }
+
+    function triggerRadarScanBeam() {
+      const beam = document.getElementById("radarScanBeam");
+      if (!beam) return;
+      beam.classList.remove("scanning-active");
+      void beam.offsetWidth;
+      beam.classList.add("scanning-active");
+    }
+
+    const orbitAnim = {
+      rafId: null,
+      t: 0,
+      hyperUntil: 0,
+      shockwaves: [],
+      stars: []
+    };
+
+    function triggerAtomPulse(label) {
+      orbitAnim.hyperUntil = performance.now() + 2200;
+      orbitAnim.shockwaves.push({ r: 16, alpha: 0.95 });
+      const statusEl = document.getElementById("orbitStatusText");
+      if (statusEl) {
+        statusEl.textContent = label || "HYPER-SCAN • SEARCHING FUNDS...";
+        clearTimeout(window._orbitStatusTimer);
+        window._orbitStatusTimer = setTimeout(() => {
+          statusEl.textContent = "AI GLOBE MATRIX • ACTIVE";
+        }, 2300);
+      }
+    }
+
+    function initQuantumOrbitCanvas() {
+      const canvas = document.getElementById("quantumOrbitCanvas");
+      const wrap = document.getElementById("quantumCanvasWrap");
+      if (!canvas || !wrap) return;
+      const ctx = canvas.getContext("2d");
+
+      // Build 72-node 3D Fibonacci sphere for crisp, dense neural mesh
+      const N = 72;
+      const phi = Math.PI * (3 - Math.sqrt(5));
+      const spherePts = [];
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = phi * i;
+        spherePts.push({ x: Math.cos(theta) * r, y, z: Math.sin(theta) * r });
+      }
+
+      // Precompute 3D nearest-neighbor edges so the neural network mesh is always clean & crystal clear
+      const meshEdges = [];
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const dx = spherePts[i].x - spherePts[j].x;
+          const dy = spherePts[i].y - spherePts[j].y;
+          const dz = spherePts[i].z - spherePts[j].z;
+          const d3 = Math.hypot(dx, dy, dz);
+          if (d3 < 0.56) {
+            meshEdges.push([i, j]);
+          }
+        }
+      }
+
+      // Animated data packets zipping along network edges
+      const packets = Array.from({ length: 18 }, (_, i) => ({
+        edgeIdx: (i * 7) % Math.max(1, meshEdges.length),
+        prog: (i / 18),
+        speed: 0.012 + (i % 4) * 0.005
+      }));
+
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(240, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        orbitAnim.stars = Array.from({ length: 30 }, (_, i) => ({
+          x: ((i * 73) % 100) / 100 * rect.width,
+          y: ((i * 41) % 100) / 100 * rect.height,
+          r: 0.6 + (i % 3) * 0.45,
+          phase: i * 0.65
+        }));
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      function draw(now) {
+        const rect = wrap.getBoundingClientRect();
+        const w = rect.width || 360;
+        const h = rect.height || 230;
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.39;
+        const isHyper = now < orbitAnim.hyperUntil;
+
+        orbitAnim.t += isHyper ? 0.032 : 0.0095;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle starfield
+        orbitAnim.stars.forEach(s => {
+          const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(orbitAnim.t * 2 + s.phase));
+          ctx.fillStyle = `rgba(186, 230, 253, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Soft volumetric core halo behind the globe
+        const bgHalo = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 1.25);
+        bgHalo.addColorStop(0, isHyper ? "rgba(34, 211, 238, 0.24)" : "rgba(16, 185, 129, 0.15)");
+        bgHalo.addColorStop(0.6, "rgba(6, 182, 212, 0.06)");
+        bgHalo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bgHalo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expanding radar shockwaves on click / Auto-Sweep
+        orbitAnim.shockwaves = orbitAnim.shockwaves.filter(sw => sw.alpha > 0.02);
+        orbitAnim.shockwaves.forEach(sw => {
+          sw.r += 2.8;
+          sw.alpha *= 0.955;
+          ctx.strokeStyle = `rgba(103, 232, 249, ${sw.alpha.toFixed(2)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // 3D rotation
+        const cosY = Math.cos(orbitAnim.t), sinY = Math.sin(orbitAnim.t);
+        const tilt = 0.34;
+        const cosX = Math.cos(tilt), sinX = Math.sin(tilt);
+
+        const proj = spherePts.map(p => {
+          const x1 = p.x * cosY - p.z * sinY;
+          const z1 = p.x * sinY + p.z * cosY;
+          const y2 = p.y * cosX - z1 * sinX;
+          const z2 = p.y * sinX + z1 * cosX;
+          const persp = 3.2 / (3.2 - z2 * 0.85);
+          return {
+            sx: cx + x1 * R * persp,
+            sy: cy + y2 * R * persp,
+            z: z2
+          };
+        });
+
+        // Crisp 3D Neural Network Edges (bright & unmistakable on front hemisphere, softer in back for depth)
+        meshEdges.forEach(([i, j]) => {
+          const a = proj[i];
+          const b = proj[j];
+          const avgZ = (a.z + b.z) * 0.5; // -1 (back) to +1 (front)
+          const depthNorm = (avgZ + 1) * 0.5;
+          const alpha = isHyper
+            ? (0.25 + depthNorm * 0.7)
+            : (0.16 + depthNorm * 0.62);
+          ctx.strokeStyle = depthNorm > 0.52
+            ? `rgba(34, 211, 238, ${alpha.toFixed(2)})`
+            : `rgba(52, 211, 153, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.lineWidth = depthNorm > 0.55 ? 1.45 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.stroke();
+        });
+
+        // Luminous data packets traveling across the neural edges
+        packets.forEach(pk => {
+          pk.prog += pk.speed * (isHyper ? 2.6 : 1.0);
+          if (pk.prog >= 1) {
+            pk.prog = 0;
+            pk.edgeIdx = (pk.edgeIdx + 13) % Math.max(1, meshEdges.length);
+          }
+          const edge = meshEdges[pk.edgeIdx];
+          if (!edge) return;
+          const a = proj[edge[0]], b = proj[edge[1]];
+          if ((a.z + b.z) < -0.5) return;
+          const px = a.sx + (b.sx - a.sx) * pk.prog;
+          const py = a.sy + (b.sy - a.sy) * pk.prog;
+          ctx.fillStyle = "#ecfeff";
+          ctx.shadowColor = "#22d3ee";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(px, py, isHyper ? 2.8 : 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+        // Glowing 3D Nodes
+        proj.forEach((p, idx) => {
+          const depthNorm = (p.z + 1) * 0.5;
+          const isHot = (Math.floor(orbitAnim.t * 14) + idx) % 13 === 0;
+          const radius = (isHot ? 3.4 : 1.7) + depthNorm * 1.4;
+          ctx.fillStyle = isHot || isHyper ? "#a5f3fc" : (depthNorm > 0.5 ? "#34d399" : "rgba(52,211,153,0.45)");
+          if (isHot || depthNorm > 0.72) {
+            ctx.shadowColor = "#22d3ee";
+            ctx.shadowBlur = 9;
+          }
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+        // Dual holographic equatorial scanner rings
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.18);
+        ctx.strokeStyle = isHyper ? "rgba(103, 232, 249, 0.75)" : "rgba(34, 211, 238, 0.45)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R * 1.22, R * 0.32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Orbiting scanner node on outer ring
+        const satAng = orbitAnim.t * 2.1;
+        const sx = Math.cos(satAng) * R * 1.22;
+        const sy = Math.sin(satAng) * R * 0.32;
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "#22d3ee";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+
+        orbitAnim.rafId = requestAnimationFrame(draw);
+      }
+
+      if (orbitAnim.rafId) cancelAnimationFrame(orbitAnim.rafId);
+      orbitAnim.rafId = requestAnimationFrame(draw);
+    }
+
+    function renderTodaySpotlight() {
+      const box = document.getElementById("todaySpotlightList");
+      const badge = document.getElementById("todayUpdateBadge");
+      if (!box) return;
+      const items = (state.changelog || []).slice(0, 3);
+      if (badge) badge.textContent = `${items.length} รายการล่าสุด`;
+
+      if (!items.length) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">ยังไม่มีรายการอัปเดตใหม่ในวันนี้</div>`;
+        return;
+      }
+
+      const tagCls = {
+        NEW_FUND: "badge-info",
+        SCORE_UP: "badge-pass",
+        WATCH: "badge-caution",
+        SYSTEM_SYNC: "bg-slate-100 text-slate-600 border border-slate-200"
+      };
+      const tagText = {
+        NEW_FUND: "NEW",
+        SCORE_UP: "UP",
+        WATCH: "ALERT",
+        SYSTEM_SYNC: "SYNC"
+      };
+
+      box.innerHTML = items.map(ev => {
+        const canInspect = (state.universe.funds || []).some(f => f.code === ev.code);
+        return `
+          <div class="hud-card p-3 rounded-xl bg-slate-50/70 border border-slate-200 flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tagCls[ev.type] || tagCls.SYSTEM_SYNC}">${tagText[ev.type] || "INFO"}</span>
+                <span class="text-xs font-bold text-slate-900 truncate">${ev.title}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 line-clamp-1">${ev.detail}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="mono-num text-[10px] text-slate-400">${ev.timestamp}</span>
+              ${canInspect ? `<button type="button" data-inspect="${ev.code}" class="inspect-trigger text-[11px] font-semibold text-emerald-700 hover:underline">ตรวจ &rarr;</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startHudClock() {
+      const el = document.getElementById("hudClock");
+      if (!el) return;
+      const tick = () => {
+        const now = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        el.textContent = `LIVE • ${now} ICT`;
+      };
+      tick();
+      clearInterval(window._hudClockTimer);
+      window._hudClockTimer = setInterval(tick, 1000);
+    }
+
+    function simulateDiscoverySweep() {
+      triggerRadarScanBeam();
+      triggerAtomPulse("AUTO-SWEEP • DISCOVERED NEW FUND");
+      state.simCounter += 1;
+      const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " ICT";
+      const simFund = scoreFundClient({
+        proj_id: `SIM_NEW_${state.simCounter}`,
+        code: state.simCounter === 1 ? "K-WORLDX-A(A) [SIM]" : `NEW-ESG-E-${state.simCounter} [SIM]`,
+        name_th: "กองทุนจำลองที่ตรวจพบจากรอบ Auto-Discovery (ตัวอย่างการทำงานของระบบ)",
+        amc: state.simCounter === 1 ? "KAsset" : "SCBAM",
+        category: state.simCounter === 1 ? "GLOBAL_US_INDEX" : "THAI_ESG_ESGX",
+        share_class: state.simCounter === 1 ? "A-Class" : "ThaiESG",
+        master_fund: state.simCounter === 1 ? "MSCI World Index ETF (Simulated)" : "Thai ESG Bond Index (Simulated)",
+        risk_level: state.simCounter === 1 ? 6 : 3,
+        nav: 10.0,
+        aum_thb_m: 650,
+        ter_pct: 0.35,
+        frontend_fee_pct: 0.0,
+        max_dd_5y_pct: state.simCounter === 1 ? -18.5 : -4.2,
+        fx_policy: "ข้อมูลจำลองเพื่อทดสอบ Auto-Flow (เมื่อขึ้น GitHub Actions จะดึงจาก SEC API จริง)",
+        fx_status: "PASS",
+        domicile_note: "จำลองการให้คะแนน 12-Gate อัตโนมัติเมื่อพบกองใหม่",
+        domicile_status: "PASS",
+        official_url: "https://www.sec.or.th/secopendata",
+        factsheet_url: "https://market.sec.or.th/public/idisc/en/Viewmore/new-mf?FirstSellEndDate=0000-00-00&SecuTypeCode=MF",
+        in_portfolio: false,
+        data_status: "Simulation Preview (ทดสอบการทำงานของ Flow)",
+        first_seen: "2026-11-30"
+      });
+
+      state.universe.funds.unshift(simFund);
+      state.universe.last_sync = `จำลอง Sweep เมื่อ ${nowStr}`;
+      state.changelog.unshift({
+        id: `sim-evt-${Date.now()}`,
+        timestamp: nowStr,
+        type: "NEW_FUND",
+        code: simFund.code,
+        amc: simFund.amc,
+        category: simFund.category,
+        title: `[จำลอง] พบกองทุนใหม่เข้าขอบเขต: ${simFund.code}`,
+        detail: `ระบบจัดหมวด ${CAT_LABELS[simFund.category]} และคำนวณคะแนน 12-Gate ได้ ${simFund.score_passed}/${simFund.score_total} (${simFund.verdict}) อัตโนมัติ`
+      });
+
+      renderAll();
+      showToast(`จำลอง Auto-Sweep สำเร็จ: เพิ่ม ${simFund.code} เข้า Daily Flow แล้ว`);
+    }
+
+    function getHardFailAlerts() {
+      const alerts = [];
+      const coreFunds = (state.universe.funds || []).filter(f => f.in_portfolio);
+      coreFunds.forEach(f => {
+        const reasons = [];
+        if (f.aum_thb_m != null && f.aum_thb_m < 50) {
+          reasons.push(`AUM ลดลงเหลือ ${f.aum_thb_m.toLocaleString()} ลบ. (ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. 50 ลบ.)`);
+        }
+        const terLimit = f.category === "GLOBAL_US_INDEX" ? 0.40 : 0.80;
+        if (f.ter_pct != null && f.ter_pct > terLimit + 0.35) {
+          reasons.push(`TER พุ่งเป็น ${f.ter_pct.toFixed(2)}% (เกินเพดานหมวด ${terLimit.toFixed(2)}%)`);
+        }
+        if (f.policy_changed) {
+          reasons.push(`ตรวจพบการเปลี่ยนนโยบาย / Master Fund: ${f.policy_changed}`);
+        }
+        if (f.verdict === "HARD_FAIL" && reasons.length === 0) {
+          reasons.push("ติดเงื่อนไข Hard-Fail ในเกณฑ์ 12-Gate");
+        }
+        if (reasons.length > 0) {
+          alerts.push({ fund: f, reasons });
+        }
+      });
+
+      if (state.simHardFailActive) {
+        const target = coreFunds.find(f => f.code === "KKP INRMF") || coreFunds[0];
+        if (target && !alerts.some(a => a.fund.code === target.code)) {
+          alerts.push({
+            fund: target,
+            simulated: true,
+            reasons: [
+              "[จำลอง] AUM ไหลลงเหลือ 42 ลบ. (ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. 50 ลบ.)",
+              "[จำลอง] ค่าธรรมเนียม TER ปรับขึ้นเป็น 1.35% (เกินเพดานตราสารหนี้ 0.80%)"
+            ]
+          });
+        }
+      }
+      return alerts;
+    }
+
+    function renderEClassMonitor() {
+      const container = document.getElementById("eClassBarsContainer");
+      const badge = document.getElementById("eClassOverallBadge");
+      const card = document.getElementById("eClassMonitorCard");
+      if (!container) return;
+
+      const dca = Math.max(0, Number(state.dcaBudget) || 0);
+      let anyFull = false;
+      let anyWarn = false;
+
+      const rows = Object.entries(E_CLASS_CAPS).map(([code, cfg]) => {
+        const h = state.holdings.find(x => x.code === code);
+        const amt = h ? Math.max(0, Number(h.amount) || 0) : 0;
+        const pct = Math.min(100, (amt / cfg.cap) * 100);
+        const rawPct = (amt / cfg.cap) * 100;
+        const remain = Math.max(0, cfg.cap - amt);
+        const monthlyShare = code === "SCBWORLD(E)" ? dca * 0.60 : dca * 0.40;
+        const monthsLeft = monthlyShare > 0 && remain > 0 ? Math.ceil(remain / monthlyShare) : null;
+
+        let barColor = "bg-emerald-500";
+        let statusTag = `<span class="text-[10px] font-semibold text-emerald-700">เหลือ ${remain.toLocaleString("th-TH")} บ.</span>`;
+        if (rawPct >= 100) {
+          anyFull = true;
+          barColor = "bg-indigo-600";
+          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">เต็มเพดานแล้ว! สลับ DCA ไป ${cfg.overflowCode}</span>`;
+        } else if (rawPct >= 85) {
+          anyWarn = true;
+          barColor = "bg-amber-500";
+          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution">ใกล้เต็ม (${rawPct.toFixed(0)}%) เหลือ ${remain.toLocaleString("th-TH")} บ.</span>`;
+        }
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+              <div class="font-bold text-slate-800">${code} <span class="font-normal text-slate-500">(${amt.toLocaleString("th-TH")} / ${(cfg.cap / 1000000).toFixed(0)} ลบ.)</span></div>
+              ${statusTag}
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="neon-bar ${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct.toFixed(1)}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>ใช้ไป ${rawPct.toFixed(1)}%</span>
+              <span>${remain === 0 ? "พร้อมใช้แผน 1-2-3 รับเงิน DCA ก้อนใหม่" : (monthsLeft ? `คาดว่าจะเต็มใน ~${monthsLeft} เดือน (ตามงบ DCA ปัจจุบัน)` : "ตั้งงบ DCA ในแท็บ 2 เพื่อคำนวณระยะเวลา")}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = rows;
+
+      if (anyFull) {
+        badge.textContent = "เต็มเพดานแล้ว — ต้องสลับ DCA";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-info";
+        card.className = "bg-indigo-50/40 rounded-xl border-2 border-indigo-300 shadow-sm p-4 space-y-3";
+      } else if (anyWarn) {
+        badge.textContent = "ใกล้เต็ม (>=85%)";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution";
+        card.className = "bg-amber-50/40 rounded-xl border border-amber-300 shadow-sm p-4 space-y-3";
+      } else {
+        badge.textContent = "ปกติ (ยังไม่เต็มเพดาน)";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass";
+        card.className = "bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3";
+      }
+    }
+
+    function renderHardFailSentinel() {
+      const body = document.getElementById("hardFailStatusBody");
+      const badge = document.getElementById("hardFailOverallBadge");
+      const card = document.getElementById("hardFailSentinelCard");
+      const simBtn = document.getElementById("toggleSimHardFailBtn");
+      if (!body) return;
+
+      const alerts = getHardFailAlerts();
+      simBtn.textContent = state.simHardFailActive ? "ปิดโหมดทดสอบ" : "ทดสอบแจ้งเตือน";
+
+      if (alerts.length === 0) {
+        badge.textContent = "ปลอดภัย (0 Hard-Fail)";
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass";
+        card.className = "bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3";
+        body.innerHTML = `
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <strong>พอร์ตหลักทั้ง 4 กองทุน (แผน 3+1) ยังไม่พบสัญญาณ Hard-Fail</strong> — ไม่จำเป็นต้องขายหรือสลับกองก่อนรอบทบทวน 6 เดือน (มิ.ย. / ธ.ค.)
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">AUM &ge; 50 ลบ.<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">TER ไม่พุ่งผิดปกติ<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">Master Fund เดิม<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
+          </div>
+        `;
+      } else {
+        badge.textContent = `พบสัญญาณอันตราย (${alerts.length} กอง)!`;
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail";
+        card.className = "bg-rose-50/50 rounded-xl border-2 border-rose-300 shadow-sm p-4 space-y-3";
+        body.innerHTML = alerts.map(a => `
+          <div class="p-3 rounded-lg bg-white border border-rose-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-rose-800">${a.fund.code} (${a.fund.amc}) ${a.simulated ? "• โหมดทดสอบ" : ""}</span>
+              <button type="button" data-open-playbook="hardfail" class="playbook-trigger text-[11px] font-bold text-rose-700 hover:underline">ทำตามแผน 1-2-3 &rarr;</button>
+            </div>
+            <ul class="list-disc pl-4 text-xs text-slate-700 space-y-0.5">
+              ${a.reasons.map(r => `<li>${r}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+      }
+    }
+
+    function openPlaybookModal(type) {
+      state.activePlaybookKey = type;
+      const badge = document.getElementById("playbookTypeBadge");
+      const title = document.getElementById("playbookTitle");
+      const sub = document.getElementById("playbookSubtitle");
+      const ctxBox = document.getElementById("playbookContextBox");
+      const stepsBox = document.getElementById("playbookStepsList");
+
+      let steps = [];
+      if (type === "eclass") {
+        badge.textContent = "E-CLASS CAP PLAYBOOK";
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info";
+        title.textContent = "แผนรับมือ 1-2-3 เมื่อวงเงิน E-Class เต็มเพดาน";
+        sub.textContent = "SCBWORLD(E) ครบ 1 ล้านบาท หรือ KKP US500-UH-E ครบ 2 ล้านบาท";
+        ctxBox.className = "p-3.5 rounded-xl text-xs leading-relaxed bg-indigo-50 border border-indigo-200 text-indigo-900";
+        ctxBox.innerHTML = "<strong>หลักการสำคัญ:</strong> การเต็มเพดาน E-Class ไม่ใช่ข้อเสียของกองทุน <strong>ห้ามขายหน่วย E-Class เดิมทิ้ง</strong> เพราะหน่วยเดิมยังได้สิทธิ์ฟรีค่าธรรมเนียมจัดการต่อไป ให้เปลี่ยนเฉพาะปลายทางของเงิน DCA ก้อนใหม่เท่านั้น";
+        steps = [
+          {
+            step: "แผนที่ 1: ล็อกหน่วย E-Class เดิมไว้ (Hold Only)",
+            detail: "คงยอดลงทุนเดิมใน SCBWORLD(E) (1 ลบ.) หรือ KKP US500-UH-E (2 ลบ.) ไว้ให้ทบต้นต่อโดยไม่ขายคืน และหยุดคำสั่งซื้อเพิ่ม/Auto-DCA เข้ากองที่เต็มเพดานแล้ว"
+          },
+          {
+            step: "แผนที่ 2: หยิบกองคลาส -A ที่เรดาร์คัดรอไว้รับเงิน DCA งวดถัดไป",
+            detail: "เปิดแท็บ '4. Same Master Compare' แล้วเลือกกองคลาสสะสมมูลค่า (-A) ที่ไม่มีเพดานวงเงิน เช่น K-US500X-A(A) สำหรับฝั่ง S&P 500 หรือกองดัชนีหุ้นโลกคลาส -A ที่มี TER <= 0.40% และผ่าน 12-Gate"
+          },
+          {
+            step: "แผนที่ 3: อัปเดตยอดพอร์ตและคุมสัดส่วน 70/30 ต่อตามรอบ 6 เดือน",
+            detail: "บันทึกยอดเงินใหม่ในแท็บ '2. Portfolio & 70/30 DCA' เพื่อเช็กสัดส่วน Equity/Bond รวมทั้งพอร์ต และทบทวนใหญ่ตามรอบ มิ.ย. / ธ.ค. ตามปกติ"
+          }
+        ];
+      } else {
+        const alerts = getHardFailAlerts();
+        const names = alerts.length ? alerts.map(a => a.fund.code).join(", ") : "กองทุนในพอร์ตที่ติด Hard-Fail";
+        badge.textContent = "EMERGENCY HARD-FAIL PLAYBOOK";
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-fail";
+        title.textContent = "แผนรับมือ 1-2-3 เมื่อกองเดิมติด Hard-Fail (ไม่ต้องรอ 6 เดือน)";
+        sub.textContent = `กองทุนเป้าหมาย: ${names}`;
+        ctxBox.className = "p-3.5 rounded-xl text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-900";
+        ctxBox.innerHTML = "<strong>เกณฑ์ฉุกเฉิน:</strong> ใช้แผนนี้เฉพาะเมื่อเกิด 1 ใน 3 เหตุการณ์ — (1) AUM ไหลลงเข้าใกล้เกณฑ์เลิกกอง ก.ล.ต. 50 ลบ., (2) กองทุนขึ้น TER แรงเกินเพดานหมวด, หรือ (3) เปลี่ยนนโยบาย/Master Fund ผิดจากแผนเดิม";
+        steps = [
+          {
+            step: "แผนที่ 1: หยุดคำสั่ง DCA ทันที + ตรวจ Fund Fact Sheet ยืนยันข้อเท็จจริง",
+            detail: "ระงับ Auto-DCA ที่กำลังจะเข้ากองที่ติดสัญญาณทันที แล้วกดลิงก์ Fact Sheet ในหน้า 12-Gate Audit เพื่อยืนยันว่า AUM / TER / นโยบายเปลี่ยนจริงไม่ใช่ความคลาดเคลื่อนของข้อมูลรายวัน"
+          },
+          {
+            step: "แผนที่ 2: คัดกองทดแทนในหมวดเดียวกันจาก 12-Gate Screener",
+            detail: "เปิดแท็บ '3. 12-Gate Screener' กรองเฉพาะหมวดเดียวกันที่สถานะ PASS (เช่น ถ้ากองตราสารหนี้ติด Hard-Fail ให้เทียบ K-FIXEDPLUS-A หรือ KKP ACT FIXED ที่มี AUM แข็งแรงและ Drawdown <= -10%)"
+          },
+          {
+            step: "แผนที่ 3: สลับออกอย่างถูกเงื่อนไขภาษี (สำคัญมากสำหรับ RMF / Thai ESG)",
+            detail: "หากเป็นกองทั่วไป (-A/-E) สามารถขายคืนแล้วนำเงินไปลงกองทดแทนได้ทันที แต่หากเป็น RMF หรือ Thai ESG ห้ามขายคืนเป็นเงินสดเด็ดขาด ให้ใช้คำสั่ง 'สับเปลี่ยน (Switch)' ไปกอง RMF หรือ Thai ESG ของ บลจ. เดิมหรือต่าง บลจ. แทนเพื่อรักษาสิทธิ์ลดหย่อนภาษี"
+          }
+        ];
+      }
+
+      const saved = state.playbookDone[type] || {};
+      stepsBox.innerHTML = steps.map((s, idx) => {
+        const checked = !!saved[idx];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? "bg-emerald-50 border-emerald-200" : "bg-slate-50 border-slate-200"} cursor-pointer transition">
+            <input type="checkbox" data-pb-type="${type}" data-pb-idx="${idx}" ${checked ? "checked" : ""} class="playbook-step-check mt-1 rounded border-slate-300 text-emerald-600" />
+            <div class="${checked ? "opacity-70" : ""}">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 ${checked ? "line-through" : ""}">${s.step}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${s.detail}</p>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("playbookModal").classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderEClassMonitor();
+      renderHardFailSentinel();
+      renderFlowFeed();
+      renderRadarCards();
+      if (state.activeTab === "screener") renderScreener();
+      if (state.activeTab === "compare") renderCompare();
+    }
+
+    async function initApp() {
+      // Load local persisted state
+      state.holdings = safeGetStorage("tf12g_holdings_v31", DEFAULT_HOLDINGS);
+      state.dcaBudget = safeGetStorage("tf12g_dca_v3", 0);
+      state.checklistDone = safeGetStorage("tf12g_checks_v3", {});
+      state.setupDone = safeGetStorage("tf12g_setup_v3", {});
+      state.playbookDone = safeGetStorage("tf12g_playbook_v3", {});
+      state.customNews = safeGetStorage("tf12g_custom_news_v3", []);
+      state.structuralNews = [...EMBEDDED_STRUCTURAL_NEWS];
+      try {
+        const nRes = await fetch("./data/structural_news.json", { cache: "no-store" });
+        if (nRes.ok) {
+          const nJson = await nRes.json();
+          if (Array.isArray(nJson.items) && nJson.items.length) {
+            state.structuralNews = nJson.items;
+          }
+        }
+      } catch (e) {}
+      document.getElementById("dcaBudgetInput").value = state.dcaBudget;
+
+      // Try live GitHub Pages JSON first; fallback cleanly to embedded baseline
+      let loadedLive = false;
+      try {
+        const [uRes, cRes] = await Promise.all([
+          fetch("./data/universe.json", { cache: "no-store" }),
+          fetch("./data/changelog.json", { cache: "no-store" })
+        ]);
+        if (uRes.ok && cRes.ok) {
+          const uJson = await uRes.json();
+          const cJson = await cRes.json();
+          if (Array.isArray(uJson.funds) && uJson.funds.length) {
+            state.universe = { ...uJson, funds: uJson.funds.map(scoreFundClient) };
+            state.changelog = Array.isArray(cJson) ? cJson : [];
+            loadedLive = true;
+          }
+        }
+      } catch (e) {
+        // Offline / Canvas fallback
+      }
+
+      if (!loadedLive) {
+        state.universe = {
+          ...EMBEDDED_UNIVERSE,
+          funds: EMBEDDED_UNIVERSE.funds.map(scoreFundClient)
+        };
+        state.changelog = [...EMBEDDED_CHANGELOG];
+      }
+
+      const statusBadge = document.getElementById("syncStatusBadge");
+      statusBadge.textContent = loadedLive
+        ? `${["discover", "daily"].includes(state.universe.sync_mode) ? "SEC Live" : "Demo JSON"} Synced (${state.universe.last_sync})`
+        : "Baseline Mode (พร้อม Auto-Sync บน GitHub Pages)";
+
+      startHudClock();
+      initQuantumOrbitCanvas();
+      renderPortfolio();
+      renderAll();
+    }
+
+    // Event Listeners
+    document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest(".tab-btn");
+      if (tabBtn) {
+        switchTab(tabBtn.dataset.tab);
+        return;
+      }
+
+      const scopeBtn = e.target.closest(".scope-pill");
+      if (scopeBtn) {
+        state.radarScope = scopeBtn.dataset.scope;
+        document.querySelectorAll(".scope-pill").forEach(b => {
+          const active = b.dataset.scope === state.radarScope;
+          b.className = active
+            ? "scope-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white"
+            : "scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderRadarCards();
+        return;
+      }
+
+      const cmpBtn = e.target.closest(".cmp-btn");
+      if (cmpBtn) {
+        state.compareGroup = cmpBtn.dataset.group;
+        document.querySelectorAll(".cmp-btn").forEach(b => {
+          const active = b.dataset.group === state.compareGroup;
+          b.className = active
+            ? "cmp-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white"
+            : "cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderCompare();
+        return;
+      }
+
+      const inspectBtn = e.target.closest(".inspect-trigger");
+      if (inspectBtn) {
+        openAuditModal(inspectBtn.dataset.inspect);
+        return;
+      }
+
+      const newsCatBtn = e.target.closest(".news-cat-btn");
+      if (newsCatBtn) {
+        state.newsCategory = newsCatBtn.dataset.newscat;
+        document.querySelectorAll(".news-cat-btn").forEach(b => {
+          const active = b.dataset.newscat === state.newsCategory;
+          b.className = active
+            ? "news-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white"
+            : "news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderStructuralNews();
+        return;
+      }
+
+      const copyNewsBtn = e.target.closest(".copy-news-btn");
+      if (copyNewsBtn) {
+        const id = copyNewsBtn.dataset.copyNews;
+        const item = [...state.customNews, ...state.structuralNews].find(x => x.id === id);
+        if (item) {
+          const snippet = `ช่วยตรวจสอบและอัปเดต Skill thai-mutual-fund-advisor จากประกาศเชิงโครงสร้างนี้ครับ:\n- หัวข้อ: ${item.title}\n- แหล่งที่มา: ${item.source} (${item.date})\n- สรุป: ${item.summary}\n- ลิงก์ทางการ: ${item.url}`;
+          copyTextSafe(snippet);
+        }
+        return;
+      }
+
+      const pbTrigger = e.target.closest(".playbook-trigger");
+      if (pbTrigger) {
+        openPlaybookModal(pbTrigger.dataset.openPlaybook);
+        return;
+      }
+
+      if (e.target.id === "closeModalBtn" || e.target.id === "closeModalFooterBtn" || e.target.id === "auditModal") {
+        document.getElementById("auditModal").classList.add("hidden");
+      }
+      if (e.target.id === "closePlaybookBtn" || e.target.id === "closePlaybookFooterBtn" || e.target.id === "playbookModal") {
+        document.getElementById("playbookModal").classList.add("hidden");
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.classList.contains("holding-input")) {
+        const idx = Number(e.target.dataset.holdingIdx);
+        state.holdings[idx].amount = Math.max(0, Number(e.target.value) || 0);
+        safeSetStorage("tf12g_holdings_v31", state.holdings);
+        updatePortfolioCalculations();
+      } else if (e.target.id === "dcaBudgetInput") {
+        state.dcaBudget = Math.max(0, Number(e.target.value) || 0);
+        safeSetStorage("tf12g_dca_v3", state.dcaBudget);
+        updatePortfolioCalculations();
+      } else if (e.target.id === "screenerSearch") {
+        renderScreener();
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target.id === "flowTypeFilter") {
+        state.flowFilter = e.target.value;
+        renderFlowFeed();
+      } else if (e.target.id === "toggleGoldSatellite") {
+        state.goldEnabled = e.target.checked;
+        renderAll();
+        showToast(state.goldEnabled ? "เปิดเรดาร์ Gold Satellite (ไม่เกิน 5–10%) แล้ว" : "ซ่อนเรดาร์ Gold Satellite แล้ว");
+      } else if (["screenerCategory", "screenerClass", "screenerVerdict"].includes(e.target.id)) {
+        renderScreener();
+      } else if (e.target.classList.contains("fact-check")) {
+        const code = e.target.dataset.checkFund;
+        const idx = e.target.dataset.checkIdx;
+        if (!state.checklistDone[code]) state.checklistDone[code] = {};
+        state.checklistDone[code][idx] = e.target.checked;
+        safeSetStorage("tf12g_checks_v3", state.checklistDone);
+      } else if (e.target.classList.contains("setup-check")) {
+        const idx = e.target.dataset.setupIdx;
+        state.setupDone[idx] = e.target.checked;
+        safeSetStorage("tf12g_setup_v3", state.setupDone);
+        renderSetupChecklist();
+      } else if (e.target.classList.contains("playbook-step-check")) {
+        const pbType = e.target.dataset.pbType;
+        const idx = e.target.dataset.pbIdx;
+        if (!state.playbookDone[pbType]) state.playbookDone[pbType] = {};
+        state.playbookDone[pbType][idx] = e.target.checked;
+        safeSetStorage("tf12g_playbook_v3", state.playbookDone);
+        openPlaybookModal(pbType);
+      } else if (e.target.id === "jsonImportInput") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.funds)) {
+              state.universe = { ...parsed, funds: parsed.funds.map(scoreFundClient) };
+              document.getElementById("syncStatusBadge").textContent = `Imported JSON (${parsed.funds.length} กอง)`;
+              renderAll();
+              showToast(`นำเข้าไฟล์ universe.json สำเร็จ (${parsed.funds.length} กองทุน)`);
+            } else if (Array.isArray(parsed)) {
+              state.changelog = parsed;
+              renderAll();
+              showToast(`นำเข้าไฟล์ changelog.json สำเร็จ (${parsed.length} รายการ)`);
+            } else {
+              showToast("รูปแบบไฟล์ JSON ไม่ตรงกับ universe.json หรือ changelog.json");
+            }
+          } catch (err) {
+            showToast("ไม่สามารถอ่านไฟล์ JSON ได้ กรุณาตรวจสอบไฟล์");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("simulateSweepBtn").addEventListener("click", simulateDiscoverySweep);
+    document.getElementById("pulseScanBtn").addEventListener("click", () => {
+      triggerAtomPulse("MANUAL PULSE • SCANNING UNIVERSE...");
+      triggerRadarScanBeam();
+      showToast("ปล่อยคลื่นเรดาร์สแกนหาข้อมูลอัปเดตล่าสุดแล้ว");
+    });
+    document.getElementById("quantumCanvasWrap").addEventListener("click", () => {
+      triggerAtomPulse("QUANTUM PULSE • ACTIVE SEARCH");
+    });
+    document.getElementById("openEClassPlaybookBtn").addEventListener("click", () => openPlaybookModal("eclass"));
+    document.getElementById("openHardFailPlaybookBtn").addEventListener("click", () => openPlaybookModal("hardfail"));
+    document.getElementById("toggleSimHardFailBtn").addEventListener("click", () => {
+      state.simHardFailActive = !state.simHardFailActive;
+      renderHardFailSentinel();
+      if (state.simHardFailActive) {
+        showToast("เปิดโหมดทดสอบ Hard-Fail แล้ว — กด 'ทำตามแผน 1-2-3' เพื่อดูขั้นตอนรับมือ");
+      } else {
+        showToast("ปิดโหมดทดสอบ Hard-Fail กลับสู่สถานะปกติแล้ว");
+      }
+    });
+    document.getElementById("addCustomNewsBtn").addEventListener("click", () => {
+      const titleEl = document.getElementById("customNewsTitle");
+      const catEl = document.getElementById("customNewsCat");
+      const urlEl = document.getElementById("customNewsUrl");
+      const title = (titleEl.value || "").trim();
+      const url = (urlEl.value || "").trim() || "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx";
+      if (!title) {
+        showToast("กรุณากรอกหัวข้อประกาศก่อนบันทึก");
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      state.customNews.unshift({
+        id: `custom-news-${Date.now()}`,
+        date: today,
+        category: catEl.value,
+        source: "บันทึกโดยผู้ใช้ (Custom Note)",
+        title,
+        summary: "บันทึกประกาศเชิงโครงสร้างด้วยตนเองสำหรับนำไปอัปเดตเกณฑ์ 12-Gate / Skill",
+        impact: "รอตรวจสอบและอัปเดตเข้า Skill",
+        url
+      });
+      safeSetStorage("tf12g_custom_news_v3", state.customNews);
+      titleEl.value = "";
+      urlEl.value = "";
+      renderStructuralNews();
+      showToast("บันทึกประกาศเข้า Structural News แล้ว");
+    });
+
+    document.getElementById("resetPlaybookStepsBtn").addEventListener("click", () => {
+      state.playbookDone[state.activePlaybookKey] = {};
+      safeSetStorage("tf12g_playbook_v3", state.playbookDone);
+      openPlaybookModal(state.activePlaybookKey);
+      showToast("ล้างเช็กลิสต์แผนเรียบร้อย");
+    });
+    document.getElementById("resetPortfolioBtn").addEventListener("click", () => {
+      state.holdings = DEFAULT_HOLDINGS.map(x => ({ ...x }));
+      state.dcaBudget = 0;
+      document.getElementById("dcaBudgetInput").value = 0;
+      safeSetStorage("tf12g_holdings_v31", state.holdings);
+      safeSetStorage("tf12g_dca_v3", state.dcaBudget);
+      renderPortfolio();
+      showToast("รีเซ็ตพอร์ตกลับเป็นค่าตั้งต้นเรียบร้อย");
+    });
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+  "version": "3.1-autoflow",
+  "framework": "v2.8 Apple-to-Apple 12-Gate",
+  "scope": {
+    "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
+    "included_categories": [
+      "GLOBAL_US_INDEX",
+      "THAI_GLOBAL_BOND",
+      "BALANCED",
+      "RMF",
+      "THAI_ESG_ESGX"
+    ],
+    "optional_satellites": {
+      "GOLD": {
+        "enabled": false,
+        "max_portfolio_weight_pct": 10,
+        "keywords": [
+          "GOLD",
+          "ทองคำ"
+        ]
+      }
+    },
+    "preferred_share_classes": [
+      "E-Class",
+      "A-Class",
+      "General",
+      "RMF",
+      "ThaiESG",
+      "ThaiESGX"
+    ],
+    "exclude_share_classes": [
+      "D-Class",
+      "R-Class",
+      "SSF"
+    ],
+    "exclude_keywords": [
+      "TRIGGER",
+      "TERM FUND",
+      "AI6M",
+      "AI1Y",
+      "FIXED TERM",
+      "COMPLEX",
+      "LTF",
+      "SSF",
+      "PROP",
+      "REIT",
+      "INFRA",
+      "OIL",
+      "CRUDE"
+    ],
+    "sec_filters": {
+      "_note": "ใช้ฟิลด์จาก SEC API v2 (ถ้ามี) กรองก่อน keyword",
+      "allowed_fund_status": [
+        "Registered"
+      ],
+      "allowed_retail_type": [
+        "R"
+      ],
+      "exclude_term_funds": true,
+      "global_index_requires_foreign_flag": true,
+      "global_index_requires_passive": true
+    },
+    "category_keywords": {
+      "GLOBAL_US_INDEX": [
+        "WORLD",
+        "GLOBAL",
+        "S&P500",
+        "S&P 500",
+        "US500",
+        "NDQ",
+        "NASDAQ",
+        "MSCI",
+        "ACWI",
+        "INDEX"
+      ],
+      "THAI_GLOBAL_BOND": [
+        "BOND",
+        "FIXED",
+        "INCOME",
+        "GB ",
+        "GOV",
+        "TREASURY",
+        "DEBT",
+        "ตราสารหนี้",
+        "พันธบัตร"
+      ],
+      "BALANCED": [
+        "BALANCED",
+        "BL30",
+        "MIXED",
+        "ALLOCATION",
+        "ผสม"
+      ],
+      "RMF": [
+        "RMF",
+        "เพื่อการเลี้ยงชีพ"
+      ],
+      "THAI_ESG_ESGX": [
+        "THAIESG",
+        "THAI ESG",
+        "THAIESGX",
+        "THAI ESGX",
+        "เพื่อความยั่งยืน"
+      ]
+    },
+    "_class_note": "กองที่มีหลายคลาส: รับเฉพาะคลาสใน preferred_share_classes (ตัดคลาสกลุ่ม/บุคคล (P), ควบประกัน (IN), -F/-M/-ES ฯลฯ) — กองในพอร์ตไม่โดนตัด"
+  },
+  "amc_short_names": {
+    "_note": "แปลงชื่อ บลจ. จาก SEC (comp_name_en) เป็นชื่อย่อ ใช้กับเพดาน E-Class (keyword ตัวพิมพ์ใหญ่)",
+    "SCB ASSET": "SCBAM",
+    "KIATNAKIN": "KKPAM",
+    "KASIKORN": "KAsset",
+    "KRUNG THAI ASSET": "KTAM",
+    "KRUNGSRI ASSET": "KSAM",
+    "BBL ASSET": "BBLAM",
+    "BUALUANG": "BBLAM",
+    "TISCO": "TISCOAM",
+    "UOB ASSET": "UOBAM",
+    "PRINCIPAL": "PRINCIPAL",
+    "ASSET PLUS": "ASSETPLUS",
+    "LAND AND HOUSES": "LHFUND",
+    "MFC": "MFC",
+    "EASTSPRING": "EASTSPRING",
+    "KRUNGTHAI": "KTAM",
+    "ONE ASSET": "ONEAM",
+    "TALIS": "TALIS",
+    "DAOL": "DAOL",
+    "INNOTECH": "INNOTECH"
+  },
+  "gates_v2_8": {
+    "ter_max_pct": {
+      "GLOBAL_US_INDEX_E": 0.25,
+      "GLOBAL_US_INDEX": 0.4,
+      "THAI_GLOBAL_BOND": 0.8,
+      "BALANCED": 0.8,
+      "RMF": 0.8,
+      "THAI_ESG_ESGX": 0.8
+    },
+    "aum_thb_million": {
+      "pass_min": 500,
+      "watch_min": 300,
+      "sec_hard_fail_floor": 50
+    },
+    "max_drawdown_5y_pass_pct": {
+      "GLOBAL_US_INDEX": -25.0,
+      "BALANCED": -15.0,
+      "THAI_GLOBAL_BOND": -10.0,
+      "RMF": -15.0,
+      "THAI_ESG_ESGX": -15.0,
+      "GOLD_SATELLITE": -20.0
+    },
+    "fx_bond_min_hedge_pct": 90,
+    "td_pass_min_pct": -1.0,
+    "td_caution_min_pct": -2.5,
+    "tracking_error_pass_max_pct": 2.0,
+    "verdict_pass_min_gates": 9,
+    "verdict_pass_max_caution_or_nodata": 2,
+    "e_class_cap_is_info_badge_only": true,
+    "e_class_caps_thb": {
+      "SCBAM": 1000000,
+      "KKPAM": 2000000
+    }
+  },
+  "sec_api": {
+    "_note": "SEC Open Data API v2 — สมัคร key ที่ https://secopendata.sec.or.th (พอร์ทัลเก่า api-portal.sec.or.th เลิกใช้แล้ว)",
+    "base_url": "https://api.sec.or.th",
+    "endpoints": {
+      "amcs": "/v2/fund/general-info/amcs",
+      "profiles": "/v2/fund/general-info/profiles",
+      "nav": "/v2/fund/daily-info/nav",
+      "factsheet_fees": "/v2/fund/factsheet/fees",
+      "statistics": "/v2/fund/factsheet/statistics",
+      "urls": "/v2/fund/factsheet/urls",
+      "risk_spectrum": "/v2/fund/factsheet/risk-spectrum",
+      "dividend_policy": "/v2/fund/factsheet/dividend-policy",
+      "performance": "/v2/fund/factsheet/performance"
+    },
+    "page_size": 100,
+    "request_delay_sec": 0.35,
+    "max_retries": 4,
+    "nav_lookback_days": [
+      10,
+      40
+    ],
+    "max_funds_per_discovery_run": 300,
+    "_cap_note": "จำนวนคลาสที่ดึงรายละเอียดต่อรอบ discover (หมุนเวียน): กองในพอร์ตดึงเสมอ → กองใหม่ → กองเดิมที่ข้อมูลเก่าสุด ที่เหลือใช้ข้อมูลรอบก่อน ตลาดจริง ~900 คลาสในขอบเขต จะครบภายใน ~3–4 สัปดาห์",
+    "guards": {
+      "_note": "ถ้าข้อมูลรอบนี้ผิดปกติ สคริปต์จะ exit != 0 และไม่เขียนไฟล์ (workflow จะ fail ไม่ push)",
+      "min_keep_ratio_vs_previous": 0.6,
+      "max_project_error_ratio": 0.2,
+      "require_all_portfolio_funds": true
+    }
+  }
+}

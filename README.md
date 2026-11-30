@@ -1,0 +1,91 @@
+# Thai Fund 12-Gate Monitor & Auto-Radar (v3.1)
+
+เว็บแอปติดตามพอร์ตและสแกนกองทุนรวมไทยอัตโนมัติด้วยเกณฑ์ **v2.8 Apple-to-Apple 12-Gate**
+ทำงานแบบ Self-Updating ผ่าน GitHub Actions + **SEC Open Data API v2** + GitHub Pages (ฟรี ไม่มีค่าเซิร์ฟเวอร์)
+
+## มีอะไรใหม่ใน v3.1
+
+| เรื่อง | v3.0 | v3.1 |
+|---|---|---|
+| SEC API | `api.sec.or.th/FundFactsheet` (พอร์ทัลเก่า เลิกใช้แล้ว) | `api.sec.or.th/v2/fund/...` key เดียวใช้ได้ทุก endpoint |
+| ข้อมูลคลาส (E)/(A) | ดึงระดับโครงการ จับคู่ SCBWORLD(E) ไม่เจอ | ดึงระดับคลาส (`fund_class_name`) + ใช้ชนิดหน่วย/นโยบายปันผลจาก SEC |
+| API ล่ม / key ผิด | เขียนทับด้วยข้อมูลว่างแล้ว push | exit ≠ 0 → workflow fail ไม่ push, ข้อมูลเดิมอยู่ครบ |
+| ข้อมูลที่กรอกเอง | หายตอนสลับเป็น API | แยกอยู่ใน `config/manual_overrides.json` ไม่หาย |
+| เพดาน 300 กอง | อาจตัดกองในพอร์ตทิ้ง และกองที่เกิน 300 ไม่เคยถูกสแกน | กองในพอร์ตดึงเสมอ ที่เหลือหมุนเวียนรอบละ 300 (ใหม่ก่อน → ข้อมูลเก่าสุด) ครบทั้งตลาด (~900 คลาส) ใน ~3–4 สัปดาห์ |
+| Gate 6/7/8/10/11 | PASS ไว้ก่อนแม้ไม่มีข้อมูล | ไม่มีข้อมูล = `NO_DATA` (สีเทา) คำนวณจาก SEC ถ้ามี |
+| ยอดเงินในพอร์ต | อยู่ใน `portfolio.json` / `index.html` (เปิดเผยใน repo) | ไม่อยู่ใน repo — กรอกในหน้าเว็บ เก็บใน localStorage เท่านั้น |
+
+> หมายเหตุ: repo สาธารณะยังเห็น **รายชื่อกอง** ที่ติดตาม (ไม่เห็นยอดเงิน) ถ้าไม่อยากให้เห็นแม้แต่รายชื่อ ต้องใช้ private repo (GitHub Pages บน private repo ต้องใช้แพ็กเกจเสียเงิน)
+
+## ขั้นตอนติดตั้ง
+
+### 1) ขึ้น GitHub (ยังไม่ต้องมี key)
+1. สร้าง repo ใหม่ (Public) แล้วอัปโหลดทุกไฟล์ในโฟลเดอร์นี้ **รวมโฟลเดอร์ `.github/`**
+   - แนะนำใช้ `git` หรือ GitHub Desktop: `git init && git add . && git commit -m "init" && git branch -M main && git remote add origin <url> && git push -u origin main`
+   - ถ้าลากไฟล์ผ่านเว็บ ให้ตรวจว่ามีไฟล์ `.github/workflows/auto_radar.yml` ขึ้นไปด้วย
+2. `Settings → Pages → Source: Deploy from a branch → main / (root)` → Save
+3. `Actions → Auto-Radar & Daily 12-Gate Sync → Run workflow → mode: demo` เพื่อทดสอบ pipeline
+
+### 2) สมัคร SEC API Key (ฟรี)
+1. เข้า **https://secopendata.sec.or.th** → สมัครสมาชิก / เข้าสู่ระบบ (อย่าใช้ `api-portal.sec.or.th` ซึ่งเป็นพอร์ทัลเก่า)
+2. มุมขวาบน → **Profile (View profile)** → หัวข้อ **Subscriptions** → กด **Subscribe** ที่ **Fund API** (product `sec-openapi-normal`)
+3. คัดลอก **Primary key** (มี Secondary key สำรองด้วย ใช้โควตาร่วมกัน)
+
+### 3) ทดสอบ key ในเครื่องก่อน (สำคัญ)
+```powershell
+# Windows PowerShell (ที่โฟลเดอร์โปรเจกต์)
+$env:SEC_API_KEY = "<primary key>"
+python scripts\probe_sec_api.py
+```
+```bash
+# macOS / Linux
+SEC_API_KEY="<primary key>" python3 scripts/probe_sec_api.py
+```
+หรือคัดลอก `.env.example` เป็น `.env` แล้วใส่ key (ไฟล์ `.env` ถูก .gitignore ไว้แล้ว)
+
+สคริปต์จะ: ตรวจ key → ค้นกองในพอร์ตจาก SEC → แสดง `proj_id` / `fund_class_name` จริง → ลองเรียกทุก endpoint
+แล้วบันทึกผลที่ `probe_output/probe_report.txt` (ไม่ขึ้น GitHub, ไม่มี key อยู่ในไฟล์)
+
+นำบรรทัด `=> แนะนำใส่ใน manual_overrides.json ...` ไปใส่ใน `config/manual_overrides.json` ของแต่ละกอง เช่น
+```json
+"SCBWORLD(E)": { "sec_proj_id": "M0xxx_25xx", "sec_fund_class_name": "SCBWORLD(E)", ... }
+```
+
+ลองรันจริงแบบไม่เขียนไฟล์: `python scripts/discover_and_sync.py --mode discover --dry-run --limit 20`
+
+### 4) เปิดใช้งานอัตโนมัติ
+1. `Settings → Secrets and variables → Actions → New repository secret` ชื่อ `SEC_API_KEY` (ใส่ `SEC_API_KEY_SECONDARY` เพิ่มได้)
+2. `Actions → Run workflow → mode: discover`
+3. หลังจากนั้นทำงานเอง: **จ.–ศ. 20:30 น.** อัปเดต NAV/AUM + คะแนน, **อา. 09:00 น.** กวาดหากองใหม่ทั้งตลาด
+
+## เมื่อ workflow fail (ตั้งใจให้ fail แทนการเขียนข้อมูลผิด)
+
+| exit | ความหมาย | ทำอย่างไร |
+|---|---|---|
+| 2 | key ผิด / หมดอายุ / ยังไม่ Subscribe | ตรวจที่ secopendata.sec.or.th แล้วอัปเดต Secret |
+| 3 | API ล่ม หรือข้อมูลผิดปกติ (กองในพอร์ตหาย, จำนวนกองลดฮวบ, error > 20%) | ดู log บรรทัด `[GUARD]` — ถ้า API ล่มรอรอบถัดไป, ถ้ากองในพอร์ตหาไม่เจอให้เพิ่ม `aliases`/`sec_proj_id` |
+| 4 | ไม่มี key แต่ข้อมูลเดิมเป็นข้อมูลจริง | ตรวจว่า Secret ยังอยู่ (จะไม่เขียนทับด้วย demo) |
+
+ถ้าตรวจแล้วว่าข้อมูลถูกจริง กด Run workflow แล้วติ๊ก **force**
+
+## ไฟล์สำคัญ
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `config/radar_rules.json` | ขอบเขตการกวาด, เกณฑ์ 12-Gate, endpoint ของ SEC API, sanity guard |
+| `config/portfolio.json` | รหัสกองในพอร์ต (ไม่มียอดเงิน) |
+| `config/manual_overrides.json` | ข้อมูลที่ตรวจเองจาก Fact Sheet + การจับคู่รหัสกองกับ SEC |
+| `scripts/discover_and_sync.py` | ตัวกวาด/ให้คะแนนหลัก (`--mode discover|daily|demo`, `--dry-run`, `--force`, `--limit`) |
+| `scripts/sec_api.py` | client ของ SEC API v2 (retry, pagination, แยก error key ผิด) |
+| `scripts/probe_sec_api.py` | ตรวจ key + ดูโครงสร้าง JSON จริง (รันในเครื่อง) |
+| `data/*.json` | ผลลัพธ์ที่หน้าเว็บอ่าน (bot อัปเดตเอง) |
+
+### manual_overrides.json ใช้อย่างไร
+- ฟิลด์ตัวเลขจาก SEC (NAV, AUM, TER, ค่าธรรมเนียม, Drawdown, ระดับความเสี่ยง) **SEC ชนะ** ค่าในไฟล์เป็นแค่ค่าสำรอง
+- ฟิลด์ดุลยพินิจ (`fx_status`, `domicile_status`, `td_status`, `aimc_status`, `overlap_status`, `ops_status`, `*_note`, `category`, `share_class`) **ไฟล์นี้ชนะ** — ลบฟิลด์ออกถ้าอยากให้ระบบคำนวณจาก SEC เอง
+- Gate 10 (Look-Through Overlap) SEC ไม่มีข้อมูลโดยตรง ระบบเตือนเองเฉพาะกรณี master fund ซ้ำกับกองในพอร์ต ที่เหลือกรอก `overlap_status` เอง
+
+## ทดสอบในเครื่อง
+```bash
+python3 scripts/discover_and_sync.py --mode demo     # ไม่ต้องมี key
+```

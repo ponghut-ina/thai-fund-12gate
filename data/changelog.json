@@ -1,0 +1,62 @@
+[
+  {
+    "id": "evt-system_sync-schema-v31-20261130",
+    "timestamp": "2026-11-30 11:52 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
+    "detail": "Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — 9/9 กองมี Gate รอข้อมูล คะแนนจึงลดลงจากเดิม (ไม่ใช่กองแย่ลง)"
+  },
+  {
+    "id": "evt-init-SCBS&P500E",
+    "timestamp": "2026-11-30 08:33 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBS&P500E",
+    "amc": "SCBAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: SCBS&P500E",
+    "detail": "หมวด GLOBAL_US_INDEX (E-Class) — คะแนนเบื้องต้น 6/11 (CAUTION)"
+  },
+  {
+    "id": "evt-init-K-US500X-A(A)",
+    "timestamp": "2026-11-30 08:33 ICT",
+    "type": "NEW_FUND",
+    "code": "K-US500X-A(A)",
+    "amc": "KAsset",
+    "category": "GLOBAL_US_INDEX",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-US500X-A(A)",
+    "detail": "หมวด GLOBAL_US_INDEX (A-Class) — คะแนนเบื้องต้น 7/11 (CAUTION)"
+  },
+  {
+    "id": "evt-init-K-FIXEDPLUS-A",
+    "timestamp": "2026-11-30 08:33 ICT",
+    "type": "NEW_FUND",
+    "code": "K-FIXEDPLUS-A",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPLUS-A",
+    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนนเบื้องต้น 9/11 (PASS)"
+  },
+  {
+    "id": "evt-init-KKP ACT FIXED",
+    "timestamp": "2026-11-30 08:33 ICT",
+    "type": "NEW_FUND",
+    "code": "KKP ACT FIXED",
+    "amc": "KKPAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: KKP ACT FIXED",
+    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนนเบื้องต้น 8/11 (CAUTION)"
+  },
+  {
+    "id": "evt-sync-demo",
+    "timestamp": "2026-11-30 08:33 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "เริ่มต้นระบบ Auto-Discovery (DEMO)",
+    "detail": "โหลดข้อมูลตั้งต้น 9 กองทุนพร้อมโครงสร้างเกณฑ์ v2.8 Apple-to-Apple เรียบร้อย"
+  }
+]

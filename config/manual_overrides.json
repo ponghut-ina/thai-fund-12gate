@@ -1,0 +1,216 @@
+{
+  "_readme": [
+    "ข้อมูลที่กรอกเอง (ตรวจจาก Fact Sheet) แยกไว้ที่นี่เพื่อไม่ให้หายเมื่อสลับไปใช้ SEC API",
+    "คีย์ = รหัสกอง/คลาสตามที่แสดงในหน้าเว็บ  |  aliases = ชื่ออื่นที่ SEC อาจใช้ (ใช้จับคู่)",
+    "sec_proj_id / sec_fund_class_name = ใส่เมื่อรู้ค่าจริงจาก probe_sec_api.py (จับคู่แม่นที่สุด)",
+    "ลำดับความสำคัญ: ฟิลด์ตัวเลขจาก SEC (nav, aum, ter, fee, drawdown, risk) ชนะค่าในไฟล์นี้ ถ้า SEC มีค่า",
+    "ฟิลด์ดุลยพินิจ (*_status, *_note, fx_policy, category, share_class, amc) ในไฟล์นี้ชนะเสมอ",
+    "status ที่ใช้ได้: PASS | CAUTION | HARD_FAIL | NO_DATA   (ลบฟิลด์ออก = ให้ระบบคำนวณจากข้อมูล SEC)",
+    "_as_of / _source = บันทึกว่าตรวจจากเอกสารไหนเมื่อไร (ไม่ถูกใช้คำนวณ)"
+  ],
+  "funds": {
+    "SCBWORLD(E)": {
+      "aliases": [
+        "SCBWORLDE",
+        "SCBWORLD-E"
+      ],
+      "sec_proj_id": "M0465_2564",
+      "sec_fund_class_name": "SCBWORLD(E)",
+      "name_th": "กองทุนเปิดไทยพาณิชย์ ดัชนีหุ้นโลก (ชนิดช่องทางอิเล็กทรอนิกส์)",
+      "amc": "SCBAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares MSCI World ETF (URTH)",
+      "risk_level": 6,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยน (ตรวจสัดส่วนล่าสุดใน Fact Sheet)",
+      "fx_status": "PASS",
+      "domicile_note": "Feeder ลง iShares MSCI World ETF (URTH, US-domiciled 30% WHT)",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+      "official_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "factsheet_url": "https://www.robowealth.co.th/funds/scbworld-e",
+      "first_seen": "2026-11-01",
+      "_source": "baseline v3.0",
+      "_sec_verified": "probe 2026-11-30"
+    },
+    "KKP US500-UH-E": {
+      "aliases": [
+        "KKPUS500-UH-E",
+        "KKP US500-UH(E)"
+      ],
+      "sec_proj_id": "M0301_2567",
+      "sec_fund_class_name": "KKP US500-UH-E",
+      "name_th": "กองทุนเปิดเคเคพี US500 - UNHEDGED ชนิด E",
+      "amc": "KKPAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "Unhedged (ไม่ป้องกันความเสี่ยงค่าเงิน ประหยัดต้นทุน Hedge ~2%/ปี)",
+      "fx_status": "PASS",
+      "domicile_note": "Feeder ลง S&P 500 ETF (ตรวจสัดส่วน WHT ใน Fact Sheet)",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน KKPAM E-Class รวม 2,000,000 บาท",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-us500-uh-e",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-us500-uh-e",
+      "first_seen": "2026-11-01",
+      "_source": "baseline v3.0",
+      "_sec_verified": "probe 2026-11-30"
+    },
+    "KKP INRMF": {
+      "aliases": [
+        "KKPINRMF"
+      ],
+      "sec_proj_id": "M0414_2547",
+      "sec_fund_class_name": "KKP INRMF",
+      "name_th": "กองทุนเปิดเคเคพี อินคัมเพื่อการเลี้ยงชีพ ชนิดทั่วไป",
+      "amc": "KKPAM",
+      "category": "RMF",
+      "share_class": "RMF",
+      "master_fund": "Thai/Global Fixed Income (RMF)",
+      "risk_level": 4,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "ตราสารหนี้ไทย/ป้องกันความเสี่ยงค่าเงินตามนโยบายกองทุน",
+      "fx_status": "PASS",
+      "domicile_note": "กองทุน RMF ในประเทศ ได้สิทธิ์ลดหย่อนภาษีสูงสุด 30% (ไม่เกิน 500,000 บาท)",
+      "domicile_status": "PASS",
+      "official_url": "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+      "factsheet_url": "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+      "first_seen": "2026-11-01",
+      "_source": "baseline v3.0",
+      "_sec_verified": "probe 2026-11-30"
+    },
+    "KKP GB THAI ESG": {
+      "aliases": [
+        "KKP GB THAIESG",
+        "KKPGBTHAIESG"
+      ],
+      "sec_proj_id": "M0840_2566",
+      "sec_fund_class_name": "main",
+      "name_th": "กองทุนเปิดเคเคพี พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน",
+      "amc": "KKPAM",
+      "category": "THAI_ESG_ESGX",
+      "share_class": "ThaiESG",
+      "master_fund": "Thai Government ESG Bonds (Direct)",
+      "risk_level": 3,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "สกุลเงินบาท 100% (ไม่มีความเสี่ยงอัตราแลกเปลี่ยน)",
+      "fx_status": "PASS",
+      "domicile_note": "พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน ลดหย่อนภาษี Thai ESG (30% / 300,000 บาท ถือ 5 ปี)",
+      "domicile_status": "PASS",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-gb-thai-esg",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-gb-thai-esg",
+      "first_seen": "2026-11-01",
+      "_source": "baseline v3.0",
+      "_sec_verified": "probe 2026-11-30"
+    },
+    "K-BL30-ThaiESG": {
+      "aliases": [
+        "K-BL30-THAIESG",
+        "KBL30THAIESG"
+      ],
+      "name_th": "กองทุนเปิดเค บาลานซ์ 30 ESG ชนิดไทยเพื่อความยั่งยืน",
+      "amc": "KAsset",
+      "category": "BALANCED",
+      "share_class": "ThaiESG",
+      "master_fund": "Thai ESG Balanced (~30% Equity / 70% Bond)",
+      "risk_level": 5,
+      "nav": 11.3226,
+      "nav_date": "2026-11-27",
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "สกุลเงินบาท 100% (สินทรัพย์ไทยเพื่อความยั่งยืน)",
+      "fx_status": "PASS",
+      "domicile_note": "กองทุนผสม Thai ESG ลดหย่อนภาษี 30% / 300,000 บาท",
+      "domicile_status": "PASS",
+      "official_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/K-BL30-ThaiESG.aspx",
+      "factsheet_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-BL30-ThaiESG_ENG.pdf",
+      "first_seen": "2026-11-01",
+      "_as_of": "NAV ยืนยันจาก KAsset 27 พ.ย. 2569",
+      "_source": "baseline v3.0"
+    },
+    "SCBS&P500E": {
+      "aliases": [
+        "SCBS&P500(E)",
+        "SCBSP500E"
+      ],
+      "name_th": "กองทุนเปิดไทยพาณิชย์หุ้นยูเอส (ชนิดช่องทางอิเล็กทรอนิกส์)",
+      "amc": "SCBAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "ป้องกันความเสี่ยงค่าเงิน (เทียบกับ KKP US500-UH-E ที่ไม่ Hedge)",
+      "fx_status": "CAUTION",
+      "domicile_note": "Same Master Fund Twin ของ KKP US500-UH-E",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+      "official_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "factsheet_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "_source": "baseline v3.0 (radar)"
+    },
+    "K-US500X-A(A)": {
+      "aliases": [
+        "K-US500X-A",
+        "KUS500XAA"
+      ],
+      "name_th": "กองทุนเปิดเค หุ้นยูเอส พาสซีฟ-A ชนิดสะสมมูลค่า",
+      "amc": "KAsset",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "A-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "ป้องกันความเสี่ยงค่าเงินตามดุลยพินิจ (ตรวจ Fact Sheet)",
+      "fx_status": "PASS",
+      "domicile_note": "คลาส -A(A) ไม่มีเพดานวงเงิน E-Class (เหมาะเมื่อวงเงิน E-Class เต็ม)",
+      "domicile_status": "CAUTION",
+      "official_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+      "factsheet_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+      "_source": "baseline v3.0 (radar)"
+    },
+    "K-FIXEDPLUS-A": {
+      "aliases": [
+        "K-FIXEDPLUS-A(A)",
+        "KFIXEDPLUSA"
+      ],
+      "name_th": "กองทุนเปิดเค ตราสารหนี้ พลัส ชนิดสะสมมูลค่า",
+      "amc": "KAsset",
+      "category": "THAI_GLOBAL_BOND",
+      "share_class": "A-Class",
+      "master_fund": "Thai/Foreign Investment Grade Bonds",
+      "risk_level": 4,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": -3.35,
+      "fx_policy": "FX Hedging 95.61% | Duration 2Y 1.92M | YTM 1.39% p.a. (Fact Sheet 30 ต.ค. 2569)",
+      "fx_status": "PASS",
+      "domicile_note": "ตราสารหนี้ใน/ต่างประเทศ สะสมมูลค่า (คลาส -A)",
+      "domicile_status": "PASS",
+      "official_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+      "factsheet_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+      "_as_of": "Fact Sheet 30 ต.ค. 2569",
+      "_source": "baseline v3.0 (radar)"
+    },
+    "KKP ACT FIXED": {
+      "aliases": [
+        "KKPACTFIXED"
+      ],
+      "name_th": "กองทุนเปิดเคเคพี แอ็กทิฟ ฟิกซ์ อินคัม ชนิดทั่วไป",
+      "amc": "KKPAM",
+      "category": "THAI_GLOBAL_BOND",
+      "share_class": "A-Class",
+      "master_fund": "Thai/Global Active Fixed Income",
+      "risk_level": 4,
+      "frontend_fee_pct": 0.0,
+      "fx_policy": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยนทั้งหมดหรือเกือบทั้งหมด",
+      "fx_status": "PASS",
+      "domicile_note": "ตราสารหนี้ไทยและต่างประเทศ สะสมมูลค่า (ตัวเทียบ Bond Buffer นอกโควตาภาษี)",
+      "domicile_status": "PASS",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-act-fixed",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-act-fixed",
+      "_source": "baseline v3.0 (radar)"
+    }
+  }
+}

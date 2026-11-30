@@ -1,0 +1,1296 @@
+{
+  "schema_version": "3.1-autoflow",
+  "framework": "v2.8 Apple-to-Apple 12-Gate",
+  "last_sync": "2026-11-30 12:35 ICT",
+  "sync_mode": "demo",
+  "data_source": "manual_overrides.json (demo)",
+  "scope_categories": [
+    "GLOBAL_US_INDEX",
+    "THAI_GLOBAL_BOND",
+    "BALANCED",
+    "RMF",
+    "THAI_ESG_ESGX"
+  ],
+  "total_funds": 9,
+  "stats": null,
+  "funds": [
+    {
+      "uid": "M0301_2567|KKP US500-UH-E",
+      "proj_id": "M0301_2567",
+      "sec_fund_class_name": "KKP US500-UH-E",
+      "code": "KKP US500-UH-E",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-01",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "e_class_cap_note": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเคเคพี US500 - UNHEDGED ชนิด E",
+      "amc": "KKPAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "fx_policy": "Unhedged (ไม่ป้องกันความเสี่ยงค่าเงิน ประหยัดต้นทุน Hedge ~2%/ปี)",
+      "fx_status": "PASS",
+      "domicile_note": "Feeder ลง S&P 500 ETF (ตรวจสัดส่วน WHT ใน Fact Sheet)",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน KKPAM E-Class รวม 2,000,000 บาท",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-us500-uh-e",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-us500-uh-e",
+      "override_key": "KKP US500-UH-E",
+      "in_portfolio": true,
+      "pinned_as": "KKP US500-UH-E",
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 3,
+      "score_total": 11,
+      "score_caution": 1,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส E-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "CAUTION",
+          "detail": "Feeder ลง S&P 500 ETF (ตรวจสัดส่วน WHT ใน Fact Sheet)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "Unhedged (ไม่ป้องกันความเสี่ยงค่าเงิน ประหยัดต้นทุน Hedge ~2%/ปี)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -25%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "Info Badge (ไม่หักคะแนน): เพดาน KKPAM E-Class รวม 2,000,000 บาท",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "M0465_2564|SCBWORLD(E)",
+      "proj_id": "M0465_2564",
+      "sec_fund_class_name": "SCBWORLD(E)",
+      "code": "SCBWORLD(E)",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-01",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "e_class_cap_note": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดไทยพาณิชย์ ดัชนีหุ้นโลก (ชนิดช่องทางอิเล็กทรอนิกส์)",
+      "amc": "SCBAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares MSCI World ETF (URTH)",
+      "risk_level": 6,
+      "fx_policy": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยน (ตรวจสัดส่วนล่าสุดใน Fact Sheet)",
+      "fx_status": "PASS",
+      "domicile_note": "Feeder ลง iShares MSCI World ETF (URTH, US-domiciled 30% WHT)",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+      "official_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "factsheet_url": "https://www.robowealth.co.th/funds/scbworld-e",
+      "override_key": "SCBWORLD(E)",
+      "in_portfolio": true,
+      "pinned_as": "SCBWORLD(E)",
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 3,
+      "score_total": 11,
+      "score_caution": 1,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส E-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "CAUTION",
+          "detail": "Feeder ลง iShares MSCI World ETF (URTH, US-domiciled 30% WHT)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยน (ตรวจสัดส่วนล่าสุดใน Fact Sheet)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -25%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "M0414_2547|KKP INRMF",
+      "proj_id": "M0414_2547",
+      "sec_fund_class_name": "KKP INRMF",
+      "code": "KKP INRMF",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-01",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเคเคพี อินคัมเพื่อการเลี้ยงชีพ ชนิดทั่วไป",
+      "amc": "KKPAM",
+      "category": "RMF",
+      "share_class": "RMF",
+      "master_fund": "Thai/Global Fixed Income (RMF)",
+      "risk_level": 4,
+      "fx_policy": "ตราสารหนี้ไทย/ป้องกันความเสี่ยงค่าเงินตามนโยบายกองทุน",
+      "fx_status": "PASS",
+      "domicile_note": "กองทุน RMF ในประเทศ ได้สิทธิ์ลดหย่อนภาษีสูงสุด 30% (ไม่เกิน 500,000 บาท)",
+      "domicile_status": "PASS",
+      "official_url": "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+      "factsheet_url": "https://bank.kkpfg.com/th/personal-banking/investment/fund/kkp-inrmf",
+      "override_key": "KKP INRMF",
+      "in_portfolio": true,
+      "pinned_as": "KKP INRMF",
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 4,
+      "score_total": 11,
+      "score_caution": 0,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส RMF (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "PASS",
+          "detail": "กองทุน RMF ในประเทศ ได้สิทธิ์ลดหย่อนภาษีสูงสุด 30% (ไม่เกิน 500,000 บาท)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "ตราสารหนี้ไทย/ป้องกันความเสี่ยงค่าเงินตามนโยบายกองทุน",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -15%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "M0840_2566|main",
+      "proj_id": "M0840_2566",
+      "sec_fund_class_name": "main",
+      "code": "KKP GB THAI ESG",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-01",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเคเคพี พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน",
+      "amc": "KKPAM",
+      "category": "THAI_ESG_ESGX",
+      "share_class": "ThaiESG",
+      "master_fund": "Thai Government ESG Bonds (Direct)",
+      "risk_level": 3,
+      "fx_policy": "สกุลเงินบาท 100% (ไม่มีความเสี่ยงอัตราแลกเปลี่ยน)",
+      "fx_status": "PASS",
+      "domicile_note": "พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน ลดหย่อนภาษี Thai ESG (30% / 300,000 บาท ถือ 5 ปี)",
+      "domicile_status": "PASS",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-gb-thai-esg",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-gb-thai-esg",
+      "override_key": "KKP GB THAI ESG",
+      "in_portfolio": true,
+      "pinned_as": "KKP GB THAI ESG",
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 4,
+      "score_total": 11,
+      "score_caution": 0,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส ThaiESG (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "PASS",
+          "detail": "พันธบัตรรัฐบาลไทยเพื่อความยั่งยืน ลดหย่อนภาษี Thai ESG (30% / 300,000 บาท ถือ 5 ปี)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "สกุลเงินบาท 100% (ไม่มีความเสี่ยงอัตราแลกเปลี่ยน)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -15%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "BASELINE_KUS500XAA|K-US500X-A(A)",
+      "proj_id": "BASELINE_KUS500XAA",
+      "sec_fund_class_name": null,
+      "code": "K-US500X-A(A)",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-30",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเค หุ้นยูเอส พาสซีฟ-A ชนิดสะสมมูลค่า",
+      "amc": "KAsset",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "A-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "fx_policy": "ป้องกันความเสี่ยงค่าเงินตามดุลยพินิจ (ตรวจ Fact Sheet)",
+      "fx_status": "PASS",
+      "domicile_note": "คลาส -A(A) ไม่มีเพดานวงเงิน E-Class (เหมาะเมื่อวงเงิน E-Class เต็ม)",
+      "domicile_status": "CAUTION",
+      "official_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+      "factsheet_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/k-us500x-a(a).aspx",
+      "override_key": "K-US500X-A(A)",
+      "in_portfolio": false,
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": [
+        "KKP US500-UH-E"
+      ],
+      "score_passed": 3,
+      "score_total": 11,
+      "score_caution": 2,
+      "score_nodata": 6,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส A-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "CAUTION",
+          "detail": "คลาส -A(A) ไม่มีเพดานวงเงิน E-Class (เหมาะเมื่อวงเงิน E-Class เต็ม)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "ป้องกันความเสี่ยงค่าเงินตามดุลยพินิจ (ตรวจ Fact Sheet)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -25%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "CAUTION",
+          "detail": "Master fund เดียวกับ KKP US500-UH-E ในพอร์ต (ซ้ำซ้อน — ใช้แทนกันได้ แต่ไม่ควรถือคู่)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "BASELINE_SCBSP500E|SCBS&P500E",
+      "proj_id": "BASELINE_SCBSP500E",
+      "sec_fund_class_name": null,
+      "code": "SCBS&P500E",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-30",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "e_class_cap_note": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดไทยพาณิชย์หุ้นยูเอส (ชนิดช่องทางอิเล็กทรอนิกส์)",
+      "amc": "SCBAM",
+      "category": "GLOBAL_US_INDEX",
+      "share_class": "E-Class",
+      "master_fund": "iShares Core S&P 500 ETF (IVV)",
+      "risk_level": 6,
+      "fx_policy": "ป้องกันความเสี่ยงค่าเงิน (เทียบกับ KKP US500-UH-E ที่ไม่ Hedge)",
+      "fx_status": "CAUTION",
+      "domicile_note": "Same Master Fund Twin ของ KKP US500-UH-E",
+      "domicile_status": "CAUTION",
+      "e_class_cap_note": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+      "official_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "factsheet_url": "https://www.scbam.com/th/page/scbam-fund-click",
+      "override_key": "SCBS&P500E",
+      "in_portfolio": false,
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": [
+        "KKP US500-UH-E"
+      ],
+      "score_passed": 2,
+      "score_total": 11,
+      "score_caution": 3,
+      "score_nodata": 6,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส E-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "CAUTION",
+          "detail": "Same Master Fund Twin ของ KKP US500-UH-E",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "CAUTION",
+          "detail": "ป้องกันความเสี่ยงค่าเงิน (เทียบกับ KKP US500-UH-E ที่ไม่ Hedge)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -25%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "CAUTION",
+          "detail": "Master fund เดียวกับ KKP US500-UH-E ในพอร์ต (ซ้ำซ้อน — ใช้แทนกันได้ แต่ไม่ควรถือคู่)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "Info Badge (ไม่หักคะแนน): เพดาน SCBAM e-Class รวม 1,000,000 บาท",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "BASELINE_KFIXEDPLUSA|K-FIXEDPLUS-A",
+      "proj_id": "BASELINE_KFIXEDPLUSA",
+      "sec_fund_class_name": null,
+      "code": "K-FIXEDPLUS-A",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": -3.35,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-30",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "max_dd_5y_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเค ตราสารหนี้ พลัส ชนิดสะสมมูลค่า",
+      "amc": "KAsset",
+      "category": "THAI_GLOBAL_BOND",
+      "share_class": "A-Class",
+      "master_fund": "Thai/Foreign Investment Grade Bonds",
+      "risk_level": 4,
+      "fx_policy": "FX Hedging 95.61% | Duration 2Y 1.92M | YTM 1.39% p.a. (Fact Sheet 30 ต.ค. 2569)",
+      "fx_status": "PASS",
+      "domicile_note": "ตราสารหนี้ใน/ต่างประเทศ สะสมมูลค่า (คลาส -A)",
+      "domicile_status": "PASS",
+      "official_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+      "factsheet_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-FIXEDPLUS-A_ENG.pdf",
+      "override_key": "K-FIXEDPLUS-A",
+      "in_portfolio": false,
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 5,
+      "score_total": 11,
+      "score_caution": 0,
+      "score_nodata": 6,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส A-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "PASS",
+          "detail": "ตราสารหนี้ใน/ต่างประเทศ สะสมมูลค่า (คลาส -A)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "FX Hedging 95.61% | Duration 2Y 1.92M | YTM 1.39% p.a. (Fact Sheet 30 ต.ค. 2569)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "PASS",
+          "detail": "-3.35% อยู่ในเพดานหมวด (-10%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "BASELINE_KKPACTFIXED|KKP ACT FIXED",
+      "proj_id": "BASELINE_KKPACTFIXED",
+      "sec_fund_class_name": null,
+      "code": "KKP ACT FIXED",
+      "nav": null,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-30",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเคเคพี แอ็กทิฟ ฟิกซ์ อินคัม ชนิดทั่วไป",
+      "amc": "KKPAM",
+      "category": "THAI_GLOBAL_BOND",
+      "share_class": "A-Class",
+      "master_fund": "Thai/Global Active Fixed Income",
+      "risk_level": 4,
+      "fx_policy": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยนทั้งหมดหรือเกือบทั้งหมด",
+      "fx_status": "PASS",
+      "domicile_note": "ตราสารหนี้ไทยและต่างประเทศ สะสมมูลค่า (ตัวเทียบ Bond Buffer นอกโควตาภาษี)",
+      "domicile_status": "PASS",
+      "official_url": "https://am.kkpfg.com/th/mutual-fund/kkp-act-fixed",
+      "factsheet_url": "https://am.kkpfg.com/en/mutual-fund/kkp-act-fixed",
+      "override_key": "KKP ACT FIXED",
+      "in_portfolio": false,
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 4,
+      "score_total": 11,
+      "score_caution": 0,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส A-Class (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "PASS",
+          "detail": "ตราสารหนี้ไทยและต่างประเทศ สะสมมูลค่า (ตัวเทียบ Bond Buffer นอกโควตาภาษี)",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "ป้องกันความเสี่ยงอัตราแลกเปลี่ยนทั้งหมดหรือเกือบทั้งหมด",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -10%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    },
+    {
+      "uid": "BASELINE_KBL30THAIESG|K-BL30-THAIESG",
+      "proj_id": "BASELINE_KBL30THAIESG",
+      "sec_fund_class_name": null,
+      "code": "K-BL30-ThaiESG",
+      "nav": 11.3226,
+      "aum_thb_m": null,
+      "ter_pct": null,
+      "frontend_fee_pct": 0.0,
+      "max_dd_5y_pct": null,
+      "data_sources": [
+        "manual_overrides.json"
+      ],
+      "first_seen": "2026-11-01",
+      "_pre_override": {
+        "name_th": null,
+        "amc": null,
+        "category": null,
+        "share_class": null,
+        "master_fund": null,
+        "risk_level": null,
+        "nav": null,
+        "nav_date": null,
+        "frontend_fee_pct": null,
+        "fx_policy": null,
+        "fx_status": null,
+        "domicile_note": null,
+        "domicile_status": null,
+        "official_url": null,
+        "factsheet_url": null
+      },
+      "name_th": "กองทุนเปิดเค บาลานซ์ 30 ESG ชนิดไทยเพื่อความยั่งยืน",
+      "amc": "KAsset",
+      "category": "BALANCED",
+      "share_class": "ThaiESG",
+      "master_fund": "Thai ESG Balanced (~30% Equity / 70% Bond)",
+      "risk_level": 5,
+      "nav_date": "2026-11-27",
+      "fx_policy": "สกุลเงินบาท 100% (สินทรัพย์ไทยเพื่อความยั่งยืน)",
+      "fx_status": "PASS",
+      "domicile_note": "กองทุนผสม Thai ESG ลดหย่อนภาษี 30% / 300,000 บาท",
+      "domicile_status": "PASS",
+      "official_url": "https://www.kasikornasset.com/kasset/th/mutual-fund/fund-template/Pages/K-BL30-ThaiESG.aspx",
+      "factsheet_url": "https://www.kasikornasset.com/FundDocument/Fund_Fact_Sheet/K-BL30-ThaiESG_ENG.pdf",
+      "override_key": "K-BL30-ThaiESG",
+      "in_portfolio": false,
+      "sync_mode_src": "demo",
+      "last_updated": "2026-11-30",
+      "data_status": "Baseline กรอกเอง (manual_overrides.json) — รอซิงก์ SEC API",
+      "overlap_twins": null,
+      "score_passed": 4,
+      "score_total": 11,
+      "score_caution": 0,
+      "score_nodata": 7,
+      "score_fail": 0,
+      "verdict": "CAUTION",
+      "gates": [
+        {
+          "gate": 1,
+          "name": "Total Expense Ratio (TER)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet",
+          "source_tag": "[Empirical/Law: Morningstar 2026]"
+        },
+        {
+          "gate": 2,
+          "name": "Front-End & Brokerage Fee",
+          "status": "PASS",
+          "detail": "Front-end 0.00% (ประหยัดต้นทุน DCA)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 3,
+          "name": "Share Class (Accumulation / Tax)",
+          "status": "PASS",
+          "detail": "คลาส ThaiESG (อนุมานจากชื่อคลาส) ไม่หักภาษีปันผล 10%",
+          "source_tag": "[Empirical/Law: Thai Tax Code]"
+        },
+        {
+          "gate": 4,
+          "name": "AUM & Liquidity Floor",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีขนาดกองทุน (SEC daily NAV)",
+          "source_tag": "[Empirical/Law: SEC TN. 11/2564]"
+        },
+        {
+          "gate": 5,
+          "name": "Domicile & WHT Efficiency",
+          "status": "PASS",
+          "detail": "กองทุนผสม Thai ESG ลดหย่อนภาษี 30% / 300,000 บาท",
+          "source_tag": "[Empirical/Law: US 30% vs UCITS 15%]"
+        },
+        {
+          "gate": 6,
+          "name": "FX Hedging Policy",
+          "status": "PASS",
+          "detail": "สกุลเงินบาท 100% (สินทรัพย์ไทยเพื่อความยั่งยืน)",
+          "source_tag": "[Empirical/Law: Vanguard 2025]"
+        },
+        {
+          "gate": 7,
+          "name": "Tracking Difference vs TRI",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีผลตอบแทนเทียบดัชนีชี้วัด",
+          "source_tag": "[Empirical/Law: SPIVA 2026]"
+        },
+        {
+          "gate": 8,
+          "name": "AIMC Quartile Consistency",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 9,
+          "name": "5Y Max Drawdown (Apple-to-Apple)",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูล Drawdown (เพดานหมวด -15%)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 10,
+          "name": "Look-Through Overlap",
+          "status": "NO_DATA",
+          "detail": "ยังไม่ได้ตรวจ look-through (กรอกผลใน manual_overrides.json)",
+          "source_tag": "[Thai Market Heuristic]"
+        },
+        {
+          "gate": 11,
+          "name": "Operational Integrity",
+          "status": "NO_DATA",
+          "detail": "ยังไม่มีข้อมูลสถานะโครงการจาก SEC",
+          "source_tag": "[Empirical/Law: SEC Rules]"
+        },
+        {
+          "gate": 12,
+          "name": "E-Class Cap / Special Conditions",
+          "status": "INFO",
+          "detail": "ไม่มีเพดานวงเงินพิเศษ",
+          "source_tag": "[AMC Prospectus Rule]"
+        }
+      ]
+    }
+  ]
+}
