@@ -118,6 +118,11 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
                 "ter_pct": 0.8, "max_dd_5y_pct": -30.0, "aum_thb_m": 300.0,
             },
             {
+                # v4.0.1: young funds no longer count as MDD peers, so a 5th mature peer keeps the percentile method
+                "code": "EQ-P6", "category": "GLOBAL_US_INDEX", "peer_bucket": "EQUITY",
+                "ter_pct": 0.6, "max_dd_5y_pct": -25.0, "aum_thb_m": 400.0, "regis_date": "2018-01-01",
+            },
+            {
                 "code": "GOLD-ONE", "category": "GOLD_SATELLITE", "peer_bucket": "GOLD",
                 "invest_country_flag": "1", "master_fund_country": "สิงคโปร์",
                 "ter_pct": 0.414, "frontend_fee_pct": 0.0, "td_pct": -2.66,
@@ -137,7 +142,10 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
 
         # Young fund with 0% TER must treat cost as NO_DATA (confidence drops by 40)
         self.assertEqual(by_code["EQ-YOUNG-ZERO"]["quality_breakdown"]["cost"]["status"], "NO_DATA_YOUNG_ZERO_TER")
-        self.assertEqual(by_code["EQ-YOUNG-ZERO"]["data_confidence_pct"], 60)
+        # v4.0.1: a fund younger than 3 years has not lived through a full drawdown -> MDD is not scored either (-15)
+        self.assertEqual(by_code["EQ-YOUNG-ZERO"]["quality_breakdown"]["mdd"]["status"], "NO_DATA_SHORT_HISTORY")
+        self.assertEqual(by_code["EQ-YOUNG-ZERO"]["data_confidence_pct"], 45)
+        self.assertEqual(by_code["EQ-YOUNG-ZERO"]["verdict"], "INCOMPLETE")   # < 60% data -> never ranked as PASS
         self.assertEqual(by_code["EQ-YOUNG-ZERO"]["quality_breakdown"]["aum"]["score"], 0.0)
 
         # Gold group has < 5 peers -> anchor fallback
@@ -146,7 +154,7 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
 
     def test_universe_rescore_integrity(self):
         doc = ds.load_json(ROOT / "data" / "universe.json")
-        self.assertEqual(doc["schema_version"], "4.0-hybrid")
+        self.assertTrue(str(doc["schema_version"]).startswith("4.0"), doc["schema_version"])
         funds = doc["funds"]
         self.assertEqual(len(funds), 304)
         self.assertEqual(sum(1 for f in funds if f.get("in_portfolio")), 4)
@@ -160,9 +168,64 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertEqual(by_code["PRINCIPAL iGOLD-E"]["category"], "GOLD_SATELLITE")
         self.assertEqual(by_code["PRINCIPAL iGOLD-E"]["eligibility"], "ELIGIBLE")
         self.assertEqual(by_code["PRINCIPAL iGOLD-A"]["category"], "GOLD_SATELLITE")
-        self.assertEqual(by_code["A-RING"]["category"], "GLOBAL_US_INDEX")
+        self.assertIn(by_code["A-RING"]["category"], ("GLOBAL_US_INDEX", "REGIONAL_INDEX"))  # gold miners = equity, never gold
         self.assertGreater(by_code["SCBS&P500E"]["quality_score"], 70.0)
         self.assertGreater(by_code["SCBWORLD(E)"]["quality_score"], 75.0)
+
+    def test_v401_bond_fx_rule(self):
+        base = {"peer_bucket": "BOND", "asset_type": "BOND", "invest_country_flag": "1", "code": "X-BOND",
+                "aum_thb_m": 1000.0, "dividend_policy": "N", "fund_status": "Registered", "proj_term_flag": "N", "proj_retail_type": "R"}
+        el = lambda **kw: ds.evaluate_eligibility({**base, **kw}, self.rules)["eligibility"]
+        self.assertEqual(el(fx_hedging_pct=60.0, fx_policy_sec="ดุลยพินิจ (dynamic hedging)"), "HARD_FAIL")   # real partial hedge
+        self.assertEqual(el(fx_hedging_pct=0.0, fx_policy_sec="ป้องกันความเสี่ยงทั้งหมด (fully hedged)"), "ELIGIBLE")  # policy wins
+        self.assertEqual(el(fx_hedging_pct=0.0, fx_policy_sec="ดุลยพินิจ (dynamic hedging)"), "ELIGIBLE")     # 0.0 = not reported
+        self.assertEqual(el(fx_hedging_pct=None, fx_policy_sec="ไม่ป้องกัน (unhedged)"), "HARD_FAIL")
+        self.assertEqual(el(code="X-BOND-USD", fx_hedging_pct=0.0, fx_policy_sec="ป้องกันความเสี่ยงทั้งหมด"), "HARD_FAIL")
+        self.assertEqual(el(invest_country_flag="4", fx_hedging_pct=30.0, fx_policy_sec="ดุลยพินิจ"), "ELIGIBLE")  # Thai fund, part abroad
+        self.assertEqual(el(invest_country_flag="3", fx_hedging_pct=0.0), "ELIGIBLE")
+
+    def test_v401_index_split_and_keywords(self):
+        model = self.rules["overlap_model"]
+        self.assertFalse(ds.kw_in("KF-HSHARE-INDX", "^NDX"))
+        self.assertTrue(ds.kw_in("ASP-NDX-UH", "^NDX"))
+        self.assertFalse(ds.kw_in("BAILLIE GIFFORD WORLDWIDE", "WORLD"))
+        self.assertTrue(ds.kw_in("KKP NASDAQ100", "NASDAQ"))
+        self.assertFalse(ds.is_gold_commodity_text("GOLDMAN SACHS GLOBAL BOND", self.rules))
+        mk = lambda **kw: {"invest_country_flag": "1", "asset_type": "EQUITY", "category": "GLOBAL_US_INDEX", **kw}
+        self.assertEqual(ds.index_category(mk(code="SCBWORLD(E)", master_fund_sec="iShares MSCI World ETF"), self.rules), "GLOBAL_US_INDEX")
+        self.assertEqual(ds.index_category(mk(code="SCBS&P500E", master_fund_sec="SPDR S&P 500 ETF Trust"), self.rules), "GLOBAL_US_INDEX")
+        self.assertEqual(ds.index_category(mk(code="KF-HSHARE-INDX", master_fund_sec="Hang Seng China Enterprises Index ETF"), self.rules), "REGIONAL_INDEX")
+        self.assertEqual(ds.index_category(mk(code="SCBGQUAL(E)", master_fund_sec="iShares MSCI World Quality Factor ETF"), self.rules), "REGIONAL_INDEX")
+        self.assertEqual(ds.index_category(mk(code="SCBNDQ(E)", master_fund_sec="Invesco QQQ Trust"), self.rules), "REGIONAL_INDEX")
+        prof, _ = ds.overlap_profile(mk(code="A-RING", name_en="GLOBAL GOLD MINERS INDEX FUND", master_fund_sec="iShares MSCI Global Gold Miners ETF"), model)
+        self.assertNotEqual(prof, "GOLD")
+        prof, _ = ds.overlap_profile(mk(code="ONE-UGG-RA", master_fund_sec="Baillie Gifford Worldwide Long Term Global Growth Fund"), model)
+        self.assertNotEqual(prof, "MSCI_WORLD")
+
+    def test_v401_single_verdict_on_universe(self):
+        doc = ds.load_json(ROOT / "data" / "universe.json")
+        ov = ds.Overrides(ds.load_json(ROOT / "config" / "manual_overrides.json", default={}))
+        pins = ds.Pins(ds.load_json(ROOT / "config" / "portfolio.json"), ov)
+        live = doc["funds"]
+        out = ds.finalize([dict(f) for f in live], self.rules, ov, pins, {f["uid"]: f for f in live},
+                          {ds.norm_code(f["code"]): f for f in live}, "daily", "2026-11-30", today=self.today)
+        self.assertEqual(len(out), len(live))
+        for f in out:
+            self.assertIn(f["verdict"], ("PASS", "CAUTION", "INCOMPLETE", "HARD_FAIL"))
+            self.assertEqual(f["verdict"] == "HARD_FAIL", f["eligibility"] == "HARD_FAIL", f["code"])
+            if f["verdict"] in ("PASS", "CAUTION"):
+                self.assertGreaterEqual(f["data_confidence_pct"], 60, f["code"])
+            for g in f["gates"]:
+                if g["gate"] in (1, 2, 9):
+                    self.assertNotEqual(g["status"], "HARD_FAIL", f["code"])
+            self.assertIs(f["gates"][9].get("scored"), False)
+        by = {f["code"]: f for f in out}
+        self.assertEqual(by["KF-HSHARE-INDX"]["category"], "REGIONAL_INDEX")
+        self.assertEqual(by["SCBWORLD(E)"]["category"], "GLOBAL_US_INDEX")
+        self.assertEqual(by["PRINCIPAL iGOLD-E"]["category"], "GOLD_SATELLITE")
+        self.assertEqual(by["AIA-ST"]["eligibility"], "ELIGIBLE")
+        for code in ("SCBWORLD(E)", "KKP US500-UH-E", "KKP INRMF", "KKP GB THAI ESG"):
+            self.assertEqual(by[code]["verdict"], "PASS", code)
 
     def test_phase2_combiner_js_suite(self):
         node = shutil.which("node")

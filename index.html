@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.1</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -190,7 +190,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.1 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -354,7 +354,8 @@
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5" id="radarScopeButtons">
           <button type="button" data-scope="ALL" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">ทั้งหมด</button>
-          <button type="button" data-scope="GLOBAL_US_INDEX" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">หุ้นโลก / US Index</button>
+          <button type="button" data-scope="GLOBAL_US_INDEX" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ดัชนีหลัก: หุ้นโลก / US</button>
+          <button type="button" data-scope="REGIONAL_INDEX" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ดัชนีภูมิภาค / ธีม</button>
           <button type="button" data-scope="THAI_GLOBAL_BOND" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ตราสารหนี้ไทย / โลก</button>
           <button type="button" data-scope="BALANCED" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">กองผสม (Balanced)</button>
           <button type="button" data-scope="RMF" class="scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">RMF</button>
@@ -612,7 +613,8 @@
         <input id="screenerSearch" type="text" placeholder="ค้นหารหัสกองทุน, บลจ., หรือ Master Fund..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <select id="screenerCategory" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
           <option value="ALL">ทุกหมวด</option>
-          <option value="GLOBAL_US_INDEX">หุ้นโลก / US Index</option>
+          <option value="GLOBAL_US_INDEX">ดัชนีหลัก: หุ้นโลก / US</option>
+          <option value="REGIONAL_INDEX">ดัชนีภูมิภาค / ธีม</option>
           <option value="THAI_GLOBAL_BOND">ตราสารหนี้ไทย / โลก</option>
           <option value="BALANCED">กองผสม (Balanced)</option>
           <option value="RMF">RMF</option>
@@ -626,14 +628,15 @@
           <option value="RMF">RMF</option>
           <option value="ThaiESG">ThaiESG</option>
           <option value="General">General (ชนิดทั่วไป)</option>
-          <option value="OTHER">OTHER (คลาสอื่น ๆ)</option>
+          <option value="OTHER">OTHER (กองไม่แบ่งคลาส / อื่น ๆ)</option>
         </select>
         <select id="screenerVerdict" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
           <option value="ALL">ทุกผลประเมิน</option>
           <option value="ELIGIBLE">ELIGIBLE (ผ่านโครงสร้าง)</option>
-          <option value="PASS">PASS (12-Gate)</option>
-          <option value="CAUTION">CAUTION (12-Gate)</option>
-          <option value="HARD_FAIL">HARD FAIL (โครงสร้าง/12-Gate)</option>
+          <option value="PASS">PASS (คะแนน ≥ 70)</option>
+          <option value="CAUTION">CAUTION (คะแนน &lt; 70)</option>
+          <option value="INCOMPLETE">ข้อมูลไม่พอ (&lt; 60%)</option>
+          <option value="HARD_FAIL">HARD FAIL (ด่านโครงสร้าง)</option>
         </select>
         <select id="screenerSort" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
           <option value="quality_desc">เรียง: Quality Score สูงสุด</option>
@@ -667,12 +670,8 @@
           <h2 class="text-base font-bold text-slate-900">Same Master Fund &amp; Category Twin Compare</h2>
           <p class="text-xs text-slate-500">เปรียบเทียบกองทุนที่ลงสินทรัพย์เดียวกันข้าม บลจ. (ดู FX Hedge, คลาส, เพดาน E-Class และลิงก์ Fact Sheet)</p>
         </div>
-        <div class="flex flex-wrap gap-1.5" id="compareGroupButtons">
-          <button type="button" data-group="sp500" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">S&amp;P 500 Index (ทุก บลจ.)</button>
-          <button type="button" data-group="global" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Global / MSCI World (ทุก บลจ.)</button>
-          <button type="button" data-group="bond" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Bond Buffer (ทุก บลจ.)</button>
-          <button type="button" data-group="thaiesg" class="cmp-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Thai ESG / RMF (ทุก บลจ.)</button>
-        </div>
+        <div class="flex flex-wrap gap-1.5" id="compareGroupButtons"></div>
+      </div>
       </div>
 
       <div id="compareCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -1190,7 +1189,8 @@
     ];
 
     const CAT_LABELS = {
-      GLOBAL_US_INDEX: "หุ้นโลก / US Index",
+      GLOBAL_US_INDEX: "ดัชนีหลัก: หุ้นโลก / US",
+      REGIONAL_INDEX: "ดัชนีภูมิภาค / ธีม",
       THAI_GLOBAL_BOND: "ตราสารหนี้ไทย / โลก",
       BALANCED: "กองผสม (Balanced)",
       RMF: "RMF",
@@ -1204,7 +1204,18 @@
       THAI_GLOBAL_BOND: -10.0,
       RMF: -15.0,
       THAI_ESG_ESGX: -15.0,
-      GOLD_SATELLITE: -20.0
+      GOLD_SATELLITE: -20.0,
+      REGIONAL_INDEX: -35.0
+    };
+    // v4.0.1 single verdict (overwritten from config/radar_rules.json → quality_score_v4)
+    const V401 = { passMin: 70, minConf: 60 };
+    const VERDICT_TH = { PASS: "PASS", CAUTION: "CAUTION", INCOMPLETE: "ข้อมูลไม่พอ", HARD_FAIL: "HARD FAIL" };
+    const PROFILE_LABELS = {
+      SP500: "S&P 500", NASDAQ100: "Nasdaq-100", US_TOTAL: "หุ้นสหรัฐทั้งตลาด", MSCI_WORLD: "MSCI World (หุ้นโลก)",
+      MSCI_ACWI: "MSCI ACWI (หุ้นโลก+EM)", MSCI_EM: "ตลาดเกิดใหม่ (EM)", CHINA: "หุ้นจีน", INDIA: "หุ้นอินเดีย", JAPAN: "หุ้นญี่ปุ่น",
+      EUROPE: "หุ้นยุโรป", VIETNAM: "หุ้นเวียดนาม", THAI_EQUITY: "หุ้นไทย", TH_GOV_BOND: "พันธบัตรรัฐบาลไทย", TH_BOND: "ตราสารหนี้ไทย",
+      TH_BOND_PLUS_GLOBAL: "ตราสารหนี้ไทย+ต่างประเทศ", GLOBAL_BOND: "ตราสารหนี้ต่างประเทศ", MONEY_MARKET: "ตลาดเงิน",
+      TH_BALANCED: "กองผสมไทย", GOLD: "ทองคำ"
     };
 
     // State
@@ -1214,7 +1225,7 @@
       radarPage: 1,
       flowFilter: "ALL",
       goldEnabled: false,
-      compareGroup: "sp500",
+      compareGroup: null,
       universe: null,
       changelog: [],
       holdings: [],
@@ -1271,8 +1282,9 @@
       const q = f.quality_score;
       const conf = f.data_confidence_pct ?? 0;
       const elig = f.eligibility || (f.verdict === "HARD_FAIL" ? "HARD_FAIL" : "ELIGIBLE");
-      const qCls = q == null ? "badge-nodata" : (q >= 75 ? "badge-pass" : (q >= 55 ? "badge-caution" : "badge-fail"));
-      const qLabel = q != null ? `Q ${Number(q).toFixed(1)}` : "Q -";
+      const thin = f.verdict === "INCOMPLETE";
+      const qCls = (q == null || thin) ? "badge-nodata" : (q >= V401.passMin ? "badge-pass" : "badge-caution");
+      const qLabel = q == null ? "Q -" : (thin ? `Q ${Number(q).toFixed(0)}?` : `Q ${Number(q).toFixed(1)}`);
       const confChip = conf > 0 && conf < 100
         ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ความครบถ้วนของข้อมูลที่ใช้คำนวณ Quality Score">${conf}%</span>`
         : "";
@@ -1324,7 +1336,41 @@
 
     // Client-side scorer — used only for data without precomputed gates (embedded baseline / imported JSON).
     // Mirrors scripts/discover_and_sync.py v4.0: missing data => NO_DATA (never a free PASS).
+    const verdictRank = v => ({ PASS: 0, CAUTION: 1, INCOMPLETE: 2, HARD_FAIL: 3 }[v] ?? 4);
+    const verdictText = f => VERDICT_TH[f?.verdict] || f?.verdict || "-";
+    const isUsdClass = f => /(^|[^A-Z])USD([^A-Z]|$)/.test(String(f?.code || "").toUpperCase());
+    const byQuality = (a, b) => verdictRank(a.verdict) - verdictRank(b.verdict)
+      || ((b.quality_score ?? -1) - (a.quality_score ?? -1)) || ((a.all_in_cost_pct ?? 99) - (b.all_in_cost_pct ?? 99));
+
+    // v4.0.1: G1/G2/G9 never fail a fund on their own (they feed the quality score), G10 is Portfolio Fit (not scored),
+    // and the verdict is: structure → data completeness → quality score. Idempotent, so it is safe on new and old data.
+    function normalizeV401(f) {
+      if (!f) return f;
+      let gates = Array.isArray(f.gates) ? f.gates : null;
+      const out = { ...f };
+      if (gates) {
+        gates = gates.map(g => {
+          if ([1, 2, 9].includes(g.gate) && g.status === "HARD_FAIL") return { ...g, status: "CAUTION", detail: `${g.detail} — หักในคะแนนคุณภาพ ไม่ตกทันที` };
+          if (g.gate === 10 && g.scored !== false) return { ...g, scored: false };
+          return g;
+        });
+        const sc = gates.filter(g => !["INFO", "NA"].includes(g.status) && g.scored !== false);
+        const cnt = st => sc.filter(g => g.status === st).length;
+        Object.assign(out, { gates, score_passed: cnt("PASS"), score_caution: cnt("CAUTION"), score_nodata: cnt("NO_DATA"), score_fail: cnt("HARD_FAIL"), score_total: sc.length });
+      }
+      if (out.gate_verdict === undefined) out.gate_verdict = f.verdict;
+      const q = out.quality_score, conf = out.data_confidence_pct ?? 0;
+      out.verdict = out.eligibility === "HARD_FAIL" ? "HARD_FAIL"
+        : (q == null || conf < V401.minConf) ? "INCOMPLETE"
+        : (q >= V401.passMin ? "PASS" : "CAUTION");
+      return out;
+    }
+
     function ensureV4ClientFields(f) {
+      return normalizeV401(ensureV4ClientFieldsBase(f));
+    }
+
+    function ensureV4ClientFieldsBase(f) {
       if (f.peer_bucket && f.eligibility && f.quality_breakdown) return f;
       const hay = `${f.code || ""} ${f.name_en || ""} ${f.name_th || ""} ${f.master_fund || ""}`.toUpperCase();
       const isGold = f.category === "GOLD_SATELLITE" || (f.asset_type !== "EQUITY" && (hay.includes("GOLD") || hay.includes("ทองคำ")) && !hay.includes("MINER") && !hay.includes("เหมือง"));
@@ -1461,7 +1507,7 @@
       if (v === "PASS") return "badge-pass";
       if (v === "HARD_FAIL") return "badge-fail";
       if (v === "INFO") return "badge-info";
-      if (v === "NO_DATA") return "badge-nodata";
+      if (v === "NO_DATA" || v === "INCOMPLETE" || v === "NA") return "badge-nodata";
       return "badge-caution";
     }
 
@@ -1590,8 +1636,8 @@
               </div>
               <div class="flex flex-col items-end gap-1">
                 <div class="flex items-center gap-1 flex-wrap justify-end">${qualityBadgeHtml(f)}</div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(f.verdict)}">
-                  ${f.score_passed}/${f.score_total} ${f.verdict}${f.score_nodata ? ` · รอข้อมูล ${f.score_nodata}` : ""}
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(f.verdict)}" title="${escapeHtml((f.hard_fail_reasons || []).join(" · ") || `ด่านผ่าน ${f.score_passed}/${f.score_total}`)}">
+                  ${verdictText(f)}${f.verdict === "INCOMPLETE" ? ` · ข้อมูล ${f.data_confidence_pct ?? 0}%` : ""}
                 </span>
               </div>
             </div>
@@ -1628,7 +1674,7 @@
       const bucketOpt = (b, cur) => `<option value="${b}" ${b === cur ? "selected" : ""}>${b}</option>`;
       list.innerHTML = state.holdings.map((h, idx) => {
         const f = fundByCode(h.code);
-        const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total}</span>`
+        const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.quality_score != null && f.verdict !== "INCOMPLETE" ? `Q ${Math.round(f.quality_score)}` : verdictText(f)}</span>`
                            : `<span class="text-[10px] px-1.5 py-0.5 rounded-full badge-nodata">นอกเรดาร์</span>`;
         const codeCell = state.editingIdx === idx
           ? `<div class="flex flex-wrap items-center gap-1.5">
@@ -1785,7 +1831,7 @@
         if (vrd === "ELIGIBLE") {
           if (f.eligibility !== "ELIGIBLE") return false;
         } else if (vrd === "HARD_FAIL") {
-          if (f.eligibility !== "HARD_FAIL" && f.verdict !== "HARD_FAIL") return false;
+          if (f.verdict !== "HARD_FAIL") return false;
         } else if (vrd !== "ALL" && f.verdict !== vrd) {
           return false;
         }
@@ -1800,8 +1846,7 @@
         if (sortBy === "cost_asc") return (a.all_in_cost_pct ?? 99) - (b.all_in_cost_pct ?? 99) || (b.quality_score ?? -1) - (a.quality_score ?? -1);
         if (sortBy === "gates_desc") return (b.score_passed - a.score_passed) || (b.quality_score ?? -1) - (a.quality_score ?? -1);
         if (sortBy === "aum_desc") return (b.aum_thb_m ?? -1) - (a.aum_thb_m ?? -1);
-        const hfDiff = (a.eligibility === "HARD_FAIL") - (b.eligibility === "HARD_FAIL");
-        return hfDiff || ((b.quality_score ?? -1) - (a.quality_score ?? -1)) || (b.score_passed - a.score_passed);
+        return byQuality(a, b) || (b.score_passed - a.score_passed);
       });
 
       const tbody = document.getElementById("screenerTableBody");
@@ -1813,7 +1858,7 @@
       tbody.innerHTML = funds.map(f => {
         const eligBadge = f.eligibility === "HARD_FAIL"
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail">โครงสร้าง HARD_FAIL</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total} ${f.verdict}</span>`;
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>`;
         return `
         <tr class="hover:bg-slate-50 transition">
           <td class="py-3 px-4">
@@ -1834,7 +1879,7 @@
           </td>
           <td class="py-3 px-3 text-center">
             <div>${eligBadge}</div>
-            ${f.score_nodata ? `<div class="text-[10px] font-medium text-slate-400 mt-0.5">รอข้อมูล ${f.score_nodata} Gate</div>` : ""}
+            <div class="text-[10px] font-medium text-slate-400 mt-0.5">ข้อมูล ${f.data_confidence_pct ?? 0}% · ด่านผ่าน ${f.score_passed}/${f.score_total}</div>
           </td>
           <td class="py-3 px-4 text-right">
             <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">Audit</button>
@@ -1845,18 +1890,20 @@
     }
 
     function renderCompare() {
-      const allFunds = state.universe.funds || [];
-      const matchGroup = (f, grp) => {
-        const hay = `${f.code} ${f.name_th || ""} ${f.master_fund || ""}`.toUpperCase();
-        if (grp === "sp500") return hay.includes("S&P 500") || hay.includes("S&P500") || hay.includes("US500");
-        if (grp === "global") return (hay.includes("WORLD") || hay.includes("GLOBAL") || hay.includes("MSCI") || hay.includes("ACWI")) && f.category === "GLOBAL_US_INDEX";
-        if (grp === "bond") return f.category === "THAI_GLOBAL_BOND" || hay.includes("BOND") || hay.includes("FIXED") || hay.includes("INRMF");
-        if (grp === "thaiesg") return f.category === "THAI_ESG_ESGX" || f.category === "RMF" || f.share_class === "ThaiESG" || f.share_class === "ThaiESGX" || f.share_class === "RMF";
-        return false;
-      };
-      const funds = allFunds
-        .filter(f => matchGroup(f, state.compareGroup))
-        .sort((a, b) => ((a.eligibility === "HARD_FAIL") - (b.eligibility === "HARD_FAIL")) || ((b.quality_score ?? -1) - (a.quality_score ?? -1)) || (b.score_passed - a.score_passed) || ((a.ter_pct ?? 99) - (b.ter_pct ?? 99)));
+      const allFunds = (state.universe.funds || []).filter(f => f.overlap_profile && (state.goldEnabled || f.category !== "GOLD_SATELLITE" || state.compareGroup === "GOLD"));
+      const groups = {};
+      allFunds.forEach(f => { (groups[f.overlap_profile] = groups[f.overlap_profile] || []).push(f); });
+      const keys = Object.keys(groups).filter(k => groups[k].length >= 2)
+        .sort((a, b) => (groups[b].some(f => f.in_portfolio) - groups[a].some(f => f.in_portfolio)) || (groups[b].length - groups[a].length));
+      if (!keys.includes(state.compareGroup)) state.compareGroup = keys[0] || null;
+      const btnBox = document.getElementById("compareGroupButtons");
+      if (btnBox) btnBox.innerHTML = keys.map(k => {
+        const active = k === state.compareGroup;
+        const mine = groups[k].some(f => f.in_portfolio) ? " ★" : "";
+        return `<button type="button" data-group="${escapeHtml(k)}" class="cmp-btn px-3 py-1.5 rounded-lg text-xs ${active ? "font-semibold bg-slate-900 text-white" : "font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(PROFILE_LABELS[k] || k)} (${groups[k].length})${mine}</button>`;
+      }).join("");
+      const funds = (groups[state.compareGroup] || []).slice()
+        .sort((a, b) => (b.in_portfolio - a.in_portfolio) || byQuality(a, b));
 
       const grid = document.getElementById("compareCardsGrid");
       if (!funds.length) {
@@ -1876,17 +1923,20 @@
               </div>
               <div class="flex flex-col items-end gap-1">
                 <div class="flex items-center gap-1 flex-wrap justify-end">${qualityBadgeHtml(f)}</div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total} ${f.verdict}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
               </div>
             </div>
 
             <div class="space-y-2 text-xs border-t border-slate-100 pt-3">
+              <div><span class="text-slate-500">หมวด:</span> <span class="text-slate-800">${escapeHtml(CAT_LABELS[f.category] || f.category)}${f.in_portfolio ? ` · <strong class="text-emerald-700">อยู่ในพอร์ต</strong>` : ""}</span></div>
               <div><span class="text-slate-500">Master / สินทรัพย์:</span> <strong class="text-slate-800">${safeText(f.master_fund || f.name_th)}</strong></div>
               <div><span class="text-slate-500">ต้นทุนรวม (All-in):</span> <strong class="text-emerald-700">${f.all_in_cost_pct != null ? `${Number(f.all_in_cost_pct).toFixed(2)}%/ปี` : "-"}</strong>${f.ter_pct != null ? ` <span class="text-slate-400">(TER ${Number(f.ter_pct).toFixed(2)}%)</span>` : ""}</div>
               <div><span class="text-slate-500">นโยบายค่าเงิน:</span> <span class="text-slate-800">${fxTxt}</span></div>
               <div><span class="text-slate-500">โครงสร้างภาษี/คลาส:</span> <span class="text-slate-800">${taxTxt}</span></div>
               <div><span class="text-slate-500">เพดานพิเศษ:</span> <span class="text-indigo-700 font-medium">${safeText(f.e_class_cap_note, "ไม่มีเพดาน E-Class")}</span></div>
-              ${f.max_dd_5y_pct != null ? `<div><span class="text-slate-500">Max Drawdown 5 ปี:</span> <strong class="text-emerald-700">${Number(f.max_dd_5y_pct).toFixed(2)}%</strong></div>` : ""}
+              ${f.max_dd_5y_pct != null ? `<div><span class="text-slate-500">Max Drawdown 5 ปี:</span> <strong class="text-emerald-700">${Number(f.max_dd_5y_pct).toFixed(2)}%</strong>${f.mdd_short_history ? ` <span class="text-slate-400">(กองอายุ &lt; 3 ปี)</span>` : (f.mdd_peer_median != null ? ` <span class="text-slate-400">(ค่ากลางกลุ่ม ${Number(f.mdd_peer_median).toFixed(1)}%)</span>` : "")}</div>` : ""}
+              ${f.td_pct != null ? `<div><span class="text-slate-500">Tracking Difference:</span> <span class="text-slate-800">${f.td_pct > 0 ? "+" : ""}${Number(f.td_pct).toFixed(2)}%/ปี</span></div>` : ""}
+              ${f.aum_thb_m != null ? `<div><span class="text-slate-500">AUM:</span> <span class="text-slate-800">${Math.round(f.aum_thb_m).toLocaleString("th-TH")} ลบ.</span></div>` : ""}
             </div>
           </div>
 
@@ -1918,7 +1968,7 @@
 
       document.getElementById("modalFundCode").textContent = f.code;
       const vb = document.getElementById("modalVerdictBadge");
-      vb.textContent = `${f.score_passed}/${f.score_total} ${f.verdict}${f.score_nodata ? ` · รอข้อมูล ${f.score_nodata}` : ""}`;
+      vb.textContent = `${verdictText(f)} · ด่านผ่าน ${f.score_passed}/${f.score_total}${f.score_nodata ? ` · รอข้อมูล ${f.score_nodata}` : ""}`;
       vb.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${verdictClass(f.verdict)}`;
       document.getElementById("modalFundSub").textContent = `${f.name_th || f.code} • ${f.amc || "-"} (${CAT_LABELS[f.category] || f.category})`;
 
@@ -1934,7 +1984,10 @@
         const dims = [
           ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี` : "รอข้อมูล"],
           ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล (Renormalized)"],
-          ["mdd", "MDD เทียบเพื่อนในกลุ่ม", d => d.raw != null ? `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับกลุ่ม n=${d.peer_n}` : "Anchor"})` : "รอข้อมูล"],
+          ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
+            : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
+              : d.method === "short_history" ? "กองอายุ < 3 ปี — ไม่นับ (ถ่วงน้ำหนักใหม่)"
+              : d.method === "anomaly" ? "ค่าผิดปกติ — ไม่นับ" : "เทียบเกณฑ์หมวด (กลุ่มเทียบไม่พอ)"})`],
           ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล"],
           ["aum", "AUM / สภาพคล่อง", d => d.raw != null ? `${Number(d.raw).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ลบ.` : "รอข้อมูล"]
         ];
@@ -1947,6 +2000,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">${qualityBadgeHtml(f)}<span class="text-[11px] text-slate-500">ความครบถ้วน ${f.data_confidence_pct ?? 0}%</span></div>
           </div>
           ${hfList}
+          ${f.verdict === "INCOMPLETE" ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600"><strong>ข้อมูลไม่พอ:</strong> ข้อมูลครบ ${f.data_confidence_pct ?? 0}% (ต้อง ≥ ${V401.minConf}%) — คะแนนนี้ยังไม่ใช้จัดอันดับ ส่วนใหญ่เป็นกองใหม่ หรือ SEC ยังไม่มี TER</div>` : ""}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             ${dims.map(([k, label, fmt]) => {
               const d = qb[k] || { score: null, weight: 0, status: "NO_DATA" };
@@ -1981,13 +2035,13 @@
       `).join("");
 
       document.getElementById("modalGatesList").innerHTML = f.gates.map(g => `
-        <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-3">
+        <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-3 ${g.scored === false || g.status === "NA" ? "opacity-80" : ""}">
           <div>
-            <div class="text-xs font-bold text-slate-900">Gate ${g.gate}: ${escapeHtml(g.name)}</div>
+            <div class="text-xs font-bold text-slate-900">Gate ${g.gate}: ${escapeHtml(g.name)}${g.scored === false ? ` <span class="font-medium text-slate-400">(ไม่นับคะแนน — ขึ้นกับพอร์ตของคุณ)</span>` : ""}${[3, 4, 11].includes(g.gate) || (g.gate === 6 && g.status === "HARD_FAIL") ? ` <span class="font-medium text-rose-500">· ด่านโครงสร้าง</span>` : ""}</div>
             <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(g.detail)}</div>
             <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(g.source_tag)}</div>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(g.status)}">${g.status}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(g.status)}">${g.status === "NA" ? "ไม่เกี่ยว" : g.status}</span>
         </div>
       `).join("");
 
@@ -2412,7 +2466,7 @@
         amc: simFund.amc,
         category: simFund.category,
         title: `[จำลอง] พบกองทุนใหม่เข้าขอบเขต: ${simFund.code}`,
-        detail: `ระบบจัดหมวด ${CAT_LABELS[simFund.category]} และคำนวณคะแนน 12-Gate ได้ ${simFund.score_passed}/${simFund.score_total} (${simFund.verdict}) อัตโนมัติ`
+        detail: `ระบบจัดหมวด ${CAT_LABELS[simFund.category]} และประเมินได้ ${verdictText(simFund)}${simFund.quality_score != null ? ` (Q ${simFund.quality_score})` : ""} อัตโนมัติ`
       });
 
       renderAll();
@@ -2483,11 +2537,11 @@
       // suggested overflow: for each E-Class fund, the best non-E fund tracking the same index (not already held)
       const overflowFor = g => {
         const held = new Set(state.holdings.map(h => normCode(h.code)));
-        const rank = v => (v === "PASS" ? 0 : v === "CAUTION" ? 1 : 2);
         const picks = g.funds.map(src => {
           const best = (state.universe.funds || [])
-            .filter(f => f.overlap_profile && f.overlap_profile === src.overlap_profile && f.share_class !== "E-Class" && !held.has(normCode(f.code)))
-            .sort((a, b) => rank(a.verdict) - rank(b.verdict) || b.score_passed - a.score_passed || (a.ter_pct ?? 9) - (b.ter_pct ?? 9))[0];
+            .filter(f => f.overlap_profile && f.overlap_profile === src.overlap_profile && f.category === src.category && f.share_class !== "E-Class"
+              && !held.has(normCode(f.code)) && f.verdict !== "HARD_FAIL" && !isUsdClass(f))
+            .sort(byQuality)[0];
           return best ? (g.funds.length > 1 ? `${best.code} (แทน ${src.code})` : best.code) : null;
         }).filter(Boolean);
         return picks.length ? picks.join(" / ") : "คลาส A ของกองเดิม หรือกองดัชนีเดียวกันของ บลจ.อื่น";
@@ -2701,20 +2755,13 @@
           } else {
             status = "PASS"; detail = `ไม่ซ้อนกับกองในพอร์ต (ต่างสินทรัพย์/ภูมิภาค, ดัชนี ${prof})`;
           }
-          f.gates = f.gates.map(g => g.gate === 10 ? { ...g, status, detail, source_tag: "[Index-level estimate · พอร์ตในเบราว์เซอร์นี้]" } : g);
-          const scored = f.gates.filter(g => g.status !== "INFO");
-          f.score_passed = scored.filter(g => g.status === "PASS").length;
-          f.score_caution = scored.filter(g => g.status === "CAUTION").length;
-          f.score_nodata = scored.filter(g => g.status === "NO_DATA").length;
-          f.score_fail = scored.filter(g => g.status === "HARD_FAIL").length;
-          f.score_total = scored.length;
-          f.verdict = f.score_fail > 0 ? "HARD_FAIL"
-            : (f.score_passed >= state.passMinGates && (f.score_caution + f.score_nodata) <= state.passMaxCautionOrNodata ? "PASS" : "CAUTION");
+          // Portfolio Fit only: the fund's own verdict / quality score never depend on what you hold
+          f.gates = f.gates.map(g => g.gate === 10 ? { ...g, status, detail, scored: false, source_tag: "[Index-level estimate · พอร์ตในเบราว์เซอร์นี้ · ไม่นับคะแนน]" } : g);
         });
       }
-      // portfolio funds first, keep the rest in server order
-      const order = new Map(funds.map((f, i) => [f, i]));
-      funds.sort((a, b) => (b.in_portfolio - a.in_portfolio) || (order.get(a) - order.get(b)));
+      // portfolio first, then category order, then the single verdict and quality score
+      const catOrder = new Map((state.universe.scope_categories || Object.keys(CAT_LABELS)).map((c, i) => [c, i]));
+      funds.sort((a, b) => (b.in_portfolio - a.in_portfolio) || ((catOrder.get(a.category) ?? 99) - (catOrder.get(b.category) ?? 99)) || byQuality(a, b));
       const note = document.getElementById("kpiRadarNote");
       if (note) note.textContent = `นอกเหนือจากพอร์ตหลัก ${state.holdings.length} กอง`;
     }
@@ -2723,7 +2770,7 @@
       const dl = document.getElementById("fundCodeList");
       if (!dl) return;
       dl.innerHTML = (state.universe?.funds || []).map(f =>
-        `<option value="${escapeHtml(f.code)}">${escapeHtml((f.name_th || "").slice(0, 60))} · ${escapeHtml(CAT_LABELS[f.category] || f.category)} · ${f.score_passed}/${f.score_total} ${f.verdict}</option>`
+        `<option value="${escapeHtml(f.code)}">${escapeHtml((f.name_th || "").slice(0, 60))} · ${escapeHtml(CAT_LABELS[f.category] || f.category)} · ${f.quality_score != null ? `Q ${Math.round(f.quality_score)} ` : ""}${verdictText(f)}</option>`
       ).join("");
     }
 
@@ -2859,7 +2906,7 @@
 
     function scoreSortKey(f, slot, p, full) {
       const fx = slot.equity && p.fx !== "ANY" ? (fxClass(f) === p.fx ? 0 : (fxClass(f) ? 2 : 1)) : 0;
-      const confRank = (f.data_confidence_pct ?? 100) >= 60 ? 0 : 1;
+      const confRank = (f.data_confidence_pct ?? 100) >= V401.minConf ? 0 : 1;
       const isE = f.share_class === "E-Class";
       const eRank = p.preferE ? (isE && !full.has(f.amc) ? 0 : (isE ? 2 : 1)) : (isE && full.has(f.amc) ? 2 : 0);
       const qScore = f.quality_score != null ? -f.quality_score : 999;
@@ -2890,7 +2937,7 @@
         // Pick largest weight slots first so dominant slots govern AMC/overlap decisions
         const orderedSlots = [...slots].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1));
         orderedSlots.forEach(slot => {
-          const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f))
+          const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f) && !isUsdClass(f))
             .filter(f => !picked.some(q => pairOverlapPct(f, q, model) >= thrPct));
           let pool = basePool;
           let amcFallback = false;
@@ -2909,7 +2956,7 @@
       };
 
       if (p.amcMode === "SINGLE_AMC") {
-        const candidateAmcs = [...new Set(slots.flatMap(s => funds.filter(f => s.filter(f) && isFundEligible(f)).map(f => f.amc)).filter(Boolean))];
+        const candidateAmcs = [...new Set(slots.flatMap(s => funds.filter(f => s.filter(f) && isFundEligible(f) && !isUsdClass(f)).map(f => f.amc)).filter(Boolean))];
         let bestOut = null, bestRank = null;
         candidateAmcs.forEach(amc => {
           const res = evaluateOrder(new Set([amc]));
@@ -2928,7 +2975,7 @@
         const picked = [], pickedAmcs = new Set(), byKey = {};
         const orderedSlots = [...slots].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1));
         orderedSlots.forEach(slot => {
-          const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f))
+          const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f) && !isUsdClass(f))
             .filter(f => !picked.some(q => pairOverlapPct(f, q, model) >= thrPct));
           let pool = basePool, amcFallback = false;
           if (pickedAmcs.size >= 2) {
@@ -3055,6 +3102,8 @@
 
           const sameProfile = funds.filter(cand =>
             isFundEligible(cand) &&
+            !isUsdClass(cand) &&
+            cand.category === f.category &&
             cand.share_class !== "E-Class" &&
             !pickedCodes.has(normCode(cand.code)) &&
             ((f.overlap_profile && cand.overlap_profile === f.overlap_profile) || (!f.overlap_profile && cand.category === f.category && cand.peer_bucket === f.peer_bucket))
@@ -3247,13 +3296,13 @@
           : (others.length ? `<span class="text-[11px] font-semibold text-amber-700">↔ ต่างจากที่ถือ (${escapeHtml(others.join(", "))})</span>`
                            : `<span class="text-[11px] font-semibold text-indigo-700">＋ ยังไม่มีในพอร์ต</span>`);
         const alts = r.alts.map(a => `<button type="button" class="builder-alt text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${a.quality_score.toFixed(1)}` : `${a.score_passed}/${a.score_total}`}</span></button>`).join("");
+            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${a.quality_score.toFixed(1)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span></button>`).join("");
         return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">${head}
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-bold text-emerald-700">${escapeHtml(f.code)}</span>
             <span class="text-[10px] font-semibold text-slate-500">(${escapeHtml(f.amc)})</span>
             ${qualityBadgeHtml(f)}
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.score_passed}/${f.score_total} ${f.verdict}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
             ${status}
             <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12-Gate</button>
           </div>
@@ -3879,6 +3928,10 @@
         if (rRes.ok) {
           const rules = await rRes.json();
           state.overlapModel = rules.overlap_model || null;
+          const qv = rules.quality_score_v4 || {};
+          V401.passMin = Number(qv.verdict_pass_min_quality ?? V401.passMin);
+          V401.minConf = Number(qv.min_confidence_pct ?? V401.minConf);
+          if (state.universe?.funds) state.universe.funds = state.universe.funds.map(normalizeV401);
           const g = rules.gates_v2_8 || {};
           state.passMinGates = g.verdict_pass_min_gates ?? 9;
           state.passMaxCautionOrNodata = g.verdict_pass_max_caution_or_nodata ?? 2;
@@ -4177,7 +4230,7 @@
         const hint = document.getElementById("addFundHint");
         if (f) {
           document.getElementById("addFundBucket").value = suggestBucket(f);
-          hint.textContent = `${f.name_th || f.code} · ${CAT_LABELS[f.category] || f.category} · ${f.share_class} · ${f.score_passed}/${f.score_total} ${f.verdict}`;
+          hint.textContent = `${f.name_th || f.code} · ${CAT_LABELS[f.category] || f.category} · ${f.share_class} · ${f.quality_score != null ? `Q ${Math.round(f.quality_score)} ` : ""}${verdictText(f)}`;
         } else {
           hint.textContent = "เลือกจากรายชื่อกองในเรดาร์ ระบบเลือกประเภทสินทรัพย์ให้อัตโนมัติ (แก้ได้) — กองนอกเรดาร์ก็พิมพ์รหัสเพิ่มได้";
         }
@@ -4349,6 +4402,8 @@
       pairOverlapPct,
       scoreFundClient,
       ensureV4ClientFields,
+      normalizeV401,
+      V401,
       computePairwiseCorrelation,
       computePortfolioXray,
       itemsFromBuilderResult

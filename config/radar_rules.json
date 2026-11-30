@@ -1,16 +1,40 @@
 {
-  "version": "4.0-hybrid",
-  "framework": "v4.0 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.0.1-hybrid",
+  "framework": "v4.0.1 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
       "GLOBAL_US_INDEX",
+      "REGIONAL_INDEX",
       "THAI_GLOBAL_BOND",
       "BALANCED",
       "RMF",
       "THAI_ESG_ESGX",
       "GOLD_SATELLITE"
     ],
+    "_category_note": "GLOBAL_US_INDEX = กองดัชนีหลักถ่วงตามมูลค่าตลาด (MSCI World/ACWI, S&P 500, US Total) · REGIONAL_INDEX = ดัชนีต่างประเทศอื่น (Nasdaq-100, ญี่ปุ่น, จีน, EM, ยุโรป, เวียดนาม, factor/ธีม) — ระบบแยกให้อัตโนมัติทุกรอบ",
+    "core_index_exclude_keywords": [
+      "QUALITY",
+      "MOMENTUM",
+      "VALUE",
+      "GROWTH",
+      "MIN VOL",
+      "MINIMUM VOL",
+      "LOW VOL",
+      "DIVIDEND",
+      "EQUAL WEIGHT",
+      "EQUAL-WEIGHT",
+      "EQUALWEIGHT",
+      "SMALL CAP",
+      "SMALLCAP",
+      "MID CAP",
+      "FACTOR",
+      "ISLAMIC",
+      "SHARIAH",
+      "COVERED CALL",
+      "LEVERAGED"
+    ],
+    "_core_note": "ถ้าชื่อ/Master มีคำเหล่านี้ (factor/ธีม) จะไปหมวด REGIONAL_INDEX แทนดัชนีหลัก (ยังใช้คำนวณการซ้อนกับพอร์ตตามปกติ)",
     "optional_satellites": {
       "GOLD": {
         "enabled": true,
@@ -140,7 +164,8 @@
       "THAI_GLOBAL_BOND": 0.8,
       "BALANCED": 0.8,
       "RMF": 0.8,
-      "THAI_ESG_ESGX": 0.8
+      "THAI_ESG_ESGX": 0.8,
+      "REGIONAL_INDEX": 0.6
     },
     "aum_thb_million": {
       "pass_min": 500,
@@ -153,7 +178,8 @@
       "THAI_GLOBAL_BOND": -10.0,
       "RMF": -15.0,
       "THAI_ESG_ESGX": -15.0,
-      "GOLD_SATELLITE": -20.0
+      "GOLD_SATELLITE": -20.0,
+      "REGIONAL_INDEX": -35.0
     },
     "fx_bond_min_hedge_pct": 90,
     "td_pass_min_pct": -1.0,
@@ -165,7 +191,8 @@
     "e_class_caps_thb": {
       "SCBAM": 1000000,
       "KKPAM": 2000000
-    }
+    },
+    "_v401_note": "เกณฑ์ในส่วนนี้ใช้แสดงสถานะรายด่าน (PASS/CAUTION) — ด่านที่ตกทันทีมีแค่ด่านโครงสร้าง (ปันผล, AUM < 50 ลบ., สถานะ SEC/Term, ตราสารหนี้ต่างประเทศ: คลาส USD / นโยบายไม่ hedge / hedge จริงต่ำกว่า fx_bond_min_hedge_pct)"
   },
   "sec_api": {
     "_note": "SEC Open Data API v2 — สมัคร key ที่ https://secopendata.sec.or.th (พอร์ทัลเก่า api-portal.sec.or.th เลิกใช้แล้ว)",
@@ -207,8 +234,10 @@
         "NASDAQ100",
         [
           "NASDAQ",
-          "NDX",
-          "NDQ"
+          "NASDAQ100",
+          "NASDAQ 100",
+          "NDQ",
+          "^NDX"
         ]
       ],
       [
@@ -264,10 +293,13 @@
         "CHINA",
         [
           "CHINA",
+          "CHINESE",
           "CSI 300",
           "CSI300",
+          "H-SHARE",
           "HANG SENG",
           "HSCEI",
+          "HSHARE",
           "จีน"
         ]
       ],
@@ -275,6 +307,7 @@
         "INDIA",
         [
           "INDIA",
+          "INDIAN",
           "NIFTY",
           "อินเดีย"
         ]
@@ -283,8 +316,10 @@
         "JAPAN",
         [
           "JAPAN",
-          "TOPIX",
+          "JAPANESE",
+          "JPX",
           "NIKKEI",
+          "TOPIX",
           "ญี่ปุ่น"
         ]
       ],
@@ -292,6 +327,7 @@
         "EUROPE",
         [
           "EUROPE",
+          "EUROPEAN",
           "STOXX",
           "ยุโรป"
         ]
@@ -300,6 +336,7 @@
         "VIETNAM",
         [
           "VIETNAM",
+          "VIETNAMESE",
           "VN30",
           "เวียดนาม"
         ]
@@ -398,7 +435,8 @@
       "GOLD": {
         "GOLD": 1.0
       }
-    }
+    },
+    "_detect_note": "คำอังกฤษต้องไม่ติดตัวอักษรต่อท้าย ('WORLD' ไม่จับ 'WORLDWIDE') · ขึ้นต้นด้วย ^ = ห้ามติดตัวอักษรด้านหน้าด้วย ('^NDX' ไม่จับ 'INDX')"
   },
   "quality_score_v4": {
     "weights": {
@@ -413,21 +451,48 @@
       "domestic_or_non_equity": 0.0,
       "ucits": 0.22,
       "us": 0.45,
-      "other_foreign": 0.30
+      "other_foreign": 0.3
     },
     "cost_anchors_pct": {
-      "EQUITY": [0.15, 1.50],
-      "BOND": [0.15, 1.20],
-      "BALANCED": [0.30, 1.80],
-      "GOLD": [0.25, 1.50]
+      "EQUITY": [
+        0.15,
+        1.5
+      ],
+      "BOND": [
+        0.15,
+        1.2
+      ],
+      "BALANCED": [
+        0.3,
+        1.8
+      ],
+      "GOLD": [
+        0.25,
+        1.5
+      ]
     },
-    "td_anchors_pct": [0.0, -2.5],
+    "td_anchors_pct": [
+      0.0,
+      -2.5
+    ],
     "mdd_min_peer_n": 5,
     "mdd_fallback_anchors_pct": {
-      "EQUITY": [-10.0, -40.0],
-      "BOND": [-1.0, -15.0],
-      "BALANCED": [-8.0, -25.0],
-      "GOLD": [-12.0, -35.0]
+      "EQUITY": [
+        -10.0,
+        -40.0
+      ],
+      "BOND": [
+        -1.0,
+        -15.0
+      ],
+      "BALANCED": [
+        -8.0,
+        -25.0
+      ],
+      "GOLD": [
+        -12.0,
+        -35.0
+      ]
     },
     "peer_diff_span_pct": {
       "BOND": 2.0,
@@ -440,7 +505,11 @@
       "cap": 1000.0
     },
     "young_fund_zero_ter_days": 365,
-    "min_confidence_pct": 60
+    "min_confidence_pct": 60,
+    "verdict_pass_min_quality": 70,
+    "mdd_min_history_years": 3,
+    "mdd_anomaly_pct": -70.0,
+    "_verdict_note": "ผลประเมินชุดเดียว: ไม่ผ่านด่านโครงสร้าง = HARD_FAIL → ข้อมูลครบ < min_confidence_pct = INCOMPLETE (ข้อมูลไม่พอ) → คะแนน ≥ verdict_pass_min_quality = PASS → ต่ำกว่า = CAUTION · MDD เทียบเฉพาะกองดัชนี/กลุ่มเดียวกันที่อายุ ≥ mdd_min_history_years ปี"
   },
   "quant_pipeline": {
     "lookback_months": 60,

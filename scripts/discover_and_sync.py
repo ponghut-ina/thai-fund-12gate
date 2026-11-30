@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0-hybrid"
+SCHEMA_VERSION = "4.0.1-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -55,6 +55,10 @@ UPGRADE_NOTES = {
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
                      "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
                      "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "4.0.1-hybrid": ("อัปเดต v4.0.1: ผลประเมินชุดเดียว + หมวดดัชนีภูมิภาค/ธีม",
+                     "ผลประเมิน = ด่านโครงสร้าง → ความครบถ้วนข้อมูล ≥ 60% → คะแนนคุณภาพ ≥ 70 · G1/G2/G9 ไม่ตกทันทีแล้ว · "
+                     "G10 ไม่นับคะแนน · MDD เทียบกองดัชนีเดียวกันที่อายุ ≥ 3 ปี · ตราสารหนี้ hedge ตัดสินจากนโยบาย · "
+                     "แยก Nasdaq/ญี่ปุ่น/จีน/EM/factor ไปหมวด REGIONAL_INDEX"),
     "4.0-hybrid": ("อัปเกรดเป็น v4.0 Hybrid Quality Score (40/25/15/10/10)",
                    "แยก Eligibility / Hard-Fail ออกจากคะแนนคุณภาพ 100 คะแนน พร้อมแก้หมวดทองคำ (GOLD_SATELLITE) และ Renormalize เมื่อ NO_DATA"),
 }
@@ -144,6 +148,7 @@ def is_gold_commodity_text(hay_upper: str, rules: dict) -> bool:
     gold_cfg = (rules.get("scope") or {}).get("optional_satellites", {}).get("GOLD", {})
     kws = [str(k).upper() for k in gold_cfg.get("keywords", ["GOLD", "ทองคำ"]) if k]
     excl = [str(k).upper() for k in gold_cfg.get("exclude_keywords", ["MINER", "MINERS", "เหมือง"]) if k]
+    hay_upper = re.sub(r"GOLDMAN|GOLDEN", " ", hay_upper or "")   # Goldman Sachs feeders are not gold funds
     if not any(k in hay_upper for k in kws):
         return False
     if any(k in hay_upper for k in excl):
@@ -424,6 +429,25 @@ GOV_HINT = ("GOVERNMENT", "GOV ", "GOVT", "TREASURY", "พันธบัตร�
 MM_HINT = ("MONEY MARKET", "ตลาดเงิน", "CASH")
 
 
+def kw_in(hay_upper, kw):
+    """ASCII keyword must not run into a following letter ('WORLD' != 'WORLDWIDE', 'NASDAQ100' still OK).
+    Prefix '^' also blocks a preceding letter/digit ('^NDX' != 'INDX'). Thai keywords = plain substring."""
+    k = str(kw or "").upper().strip()
+    left = k.startswith("^")
+    k = k.lstrip("^")
+    if not k:
+        return False
+    if re.fullmatch(r"[A-Z0-9 &\-\.]+", k):
+        pat = (r"(?<![A-Z0-9])" if left else "") + re.escape(k) + r"(?![A-Z])"
+        return re.search(pat, hay_upper) is not None
+    return k in hay_upper
+
+
+def _gold_text(hay_upper):
+    h = re.sub(r"GOLDMAN|GOLDEN", " ", hay_upper or "")
+    return ("GOLD" in h or "ทองคำ" in h) and "MINER" not in h and "เหมือง" not in h
+
+
 def overlap_profile(fund, model):
     """Return (profile_key, weight_vector) or (None, None) when the exposure can't be identified."""
     profiles = model.get("profiles", {})
@@ -439,7 +463,7 @@ def overlap_profile(fund, model):
     def pick(key):
         return (key, profiles[key]) if key in profiles else (None, None)
 
-    if cat == "GOLD_SATELLITE" or "GOLD" in hay or "ทองคำ" in hay:
+    if cat == "GOLD_SATELLITE" or (asset != "EQUITY" and _gold_text(hay)):
         return pick("GOLD")
     is_bond = asset == "BOND" or (asset is None and cat in ("THAI_GLOBAL_BOND",)) or \
         (asset is None and any(k in hay for k in BOND_HINT) and cat != "GLOBAL_US_INDEX")
@@ -449,19 +473,33 @@ def overlap_profile(fund, model):
         if flag == "3":
             gov = any(k in hay for k in GOV_HINT) or re.search(r"(?<![A-Z])GB(?![A-Z])", hay)
             return pick("TH_GOV_BOND" if gov else "TH_BOND")
-        if flag == "2":
+        if flag in ("2", "4"):      # Thai bond fund that may hold part abroad (SEC flag 2/4)
             return pick("TH_BOND_PLUS_GLOBAL")
-        if flag in ("1", "4"):
+        if flag == "1":
             return pick("GLOBAL_BOND")
         return None, None
     if asset == "MIXED" or cat == "BALANCED":
         return pick("TH_BALANCED") if flag == "3" else (None, None)
     for key, kws in model.get("detect", []):
-        if any(str(k).upper() in hay for k in kws):
+        if any(kw_in(hay, k) for k in kws):
             return pick(key)
     if flag == "3" and asset in (None, "EQUITY"):
         return pick("THAI_EQUITY")
     return None, None
+
+
+CORE_PROFILES = {"MSCI_WORLD", "MSCI_ACWI", "SP500", "US_TOTAL"}
+
+
+def index_category(fund, rules):
+    """GLOBAL_US_INDEX keeps only cap-weighted core indices; everything else foreign-index goes to REGIONAL_INDEX."""
+    scope = rules.get("scope") or {}
+    if "REGIONAL_INDEX" not in scope.get("included_categories", []):
+        return "GLOBAL_US_INDEX"
+    prof, _ = overlap_profile({**fund, "category": "GLOBAL_US_INDEX"}, rules.get("overlap_model") or {})
+    hay = " ".join(str(fund.get(k) or "") for k in ("code", "proj_abbr_name", "name_en", "master_fund_sec", "master_fund")).upper()
+    tilted = any(kw_in(hay, k) for k in scope.get("core_index_exclude_keywords", []))
+    return "GLOBAL_US_INDEX" if (prof in CORE_PROFILES and not tilted) else "REGIONAL_INDEX"
 
 
 def vec_overlap(a, b):
@@ -507,6 +545,43 @@ UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "ไอร์แลนด์", "ล�
 US_COUNTRIES = ("UNITED STATES", "USA", "U.S.", "สหรัฐ")
 
 
+def bond_fx_check(fund, rules):
+    """Foreign-bond currency check. Returns (status, detail) or None when not a bond fund / Thai-only.
+    Structural (HARD_FAIL) only for funds investing abroad (SEC flag 1): USD class, unhedged policy, or a reported
+    hedge ratio that is clearly partial. A 'hedge everything' policy passes even if the month-end ratio dips;
+    a ratio of exactly 0.0 is treated as 'not reported' unless the policy itself says unhedged."""
+    gcfg = rules.get("gates_v2_8", {})
+    min_hedge = float(gcfg.get("fx_bond_min_hedge_pct", 90))
+    pb = fund.get("peer_bucket")
+    asset = fund.get("asset_type")
+    is_bond = pb == "BOND" or asset == "BOND" or (asset is None and fund.get("category") == "THAI_GLOBAL_BOND")
+    flag = str(fund.get("invest_country_flag") or "")
+    if not is_bond or flag == "3":
+        return None
+    hedge = fund.get("fx_hedging_pct")
+    pol = fund.get("fx_policy_sec") or ""
+    pol_l = pol.lower()
+    pol_un = ("ไม่ป้องกัน" in pol_l or "unhedged" in pol_l) and "ทั้งหมด" not in pol_l
+    pol_full = (not pol_un) and bool(re.search(r"ทั้งหมด|ทั้งจำนวน|เต็มจำนวน|fully hedged|full hedge", pol_l))
+    usd = re.search(r"(?<![A-Z])USD(?![A-Z])", (fund.get("code") or "").upper()) is not None
+    foreign = flag == "1"
+    tail = f" | {pol}" if pol else ""
+    if foreign and usd:
+        return "HARD_FAIL", "คลาสสกุลเงิน USD — ผู้ลงทุนรับความเสี่ยงค่าเงิน USD/THB เต็มจำนวน"
+    if foreign and pol_un:
+        return "HARD_FAIL", f"ตราสารหนี้ต่างประเทศไม่ป้องกันความเสี่ยงค่าเงิน{tail}"
+    if pol_full:
+        snap = f" (สถิติ SEC ณ สิ้นเดือน {hedge:.0f}%)" if hedge is not None and hedge < min_hedge else ""
+        return "PASS", f"นโยบาย hedge ทั้งหมด{snap}{tail}"
+    if hedge is not None and hedge >= min_hedge:
+        return "PASS", f"hedge {hedge:.0f}% (≥ {min_hedge:.0f}%){tail}"
+    if hedge is not None and hedge > 0 and foreign:
+        return "HARD_FAIL", f"ตราสารหนี้ต่างประเทศ hedge {hedge:.0f}% < {min_hedge:.0f}%{tail}"
+    if hedge is not None and hedge > 0:
+        return "CAUTION", f"ลงต่างประเทศบางส่วน hedge {hedge:.0f}% (ไม่ใช่ด่านโครงสร้างสำหรับกองไทย+ต่างประเทศ){tail}"
+    return "CAUTION", f"ยังไม่ทราบสัดส่วน hedge ที่ชัดเจน (SEC รายงาน {'0' if hedge == 0 else '-'}){tail}"
+
+
 def _ov_status(fund, key):
     v = fund.get(key)
     return v if v in VALID_STATUS else None
@@ -530,7 +605,10 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
     gates = []
 
     def add(num, name, status, detail, tag):
-        gates.append({"gate": num, "name": name, "status": status, "detail": detail, "source_tag": tag})
+        g = {"gate": num, "name": name, "status": status, "detail": detail, "source_tag": tag}
+        if num == 10:
+            g["scored"] = False   # Portfolio Fit depends on each user's holdings, not on fund quality
+        gates.append(g)
 
     # Gate 1: TER
     T1, N1 = "[Empirical/Law: Morningstar 2026]", "Total Expense Ratio (TER)"
@@ -539,10 +617,8 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
         add(1, N1, "NO_DATA", "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet", T1)
     elif ter <= ter_limit:
         add(1, N1, "PASS", f"{ter:.2f}% <= เกณฑ์ {ter_limit:.2f}%", T1)
-    elif ter <= ter_limit + 0.35:
-        add(1, N1, "CAUTION", f"{ter:.2f}% สูงกว่าเกณฑ์ {ter_limit:.2f}% เล็กน้อย", T1)
     else:
-        add(1, N1, "HARD_FAIL", f"{ter:.2f}% เกินเพดานหมวด ({ter_limit:.2f}%)", T1)
+        add(1, N1, "CAUTION", f"{ter:.2f}% สูงกว่าเกณฑ์หมวด {ter_limit:.2f}% (หักในคะแนนต้นทุนรวม ไม่ตกทันที)", T1)
 
     # Gate 2: Front-end fee
     T2, N2 = "[Thai Market Heuristic]", "Front-End & Brokerage Fee"
@@ -551,10 +627,9 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
         add(2, N2, "NO_DATA", "ยังไม่มีข้อมูลค่าธรรมเนียมขาย — ตรวจใน Fact Sheet", T2)
     elif fe <= 0.10:
         add(2, N2, "PASS", f"Front-end {fe:.2f}% (ประหยัดต้นทุน DCA)", T2)
-    elif fe <= 0.50:
-        add(2, N2, "CAUTION", f"Front-end {fe:.2f}% ควรคำนวณจุดคุ้มทุน <= 2 ปี", T2)
     else:
-        add(2, N2, "HARD_FAIL", f"Front-end {fe:.2f}% สูงเกินไปสำหรับ DCA", T2)
+        yrs = float((rules.get("quality_score_v4") or {}).get("holding_horizon_years", 5))
+        add(2, N2, "CAUTION", f"Front-end {fe:.2f}% ≈ {fe / yrs:.2f}%/ปี เมื่อถือ {yrs:.0f} ปี (หักในคะแนนต้นทุนรวม)", T2)
 
     # Gate 3: Share class / dividend policy
     T3, N3 = "[Empirical/Law: Thai Tax Code]", "Share Class (Accumulation / Tax)"
@@ -598,6 +673,8 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
         add(5, N5, ov, detail, T5)
     elif cat == "THAI_ESG_ESGX" or flag == "3":
         add(5, N5, "PASS", "ลงทุนในไทยเป็นหลัก ไม่มีภาษีหัก ณ ที่จ่ายต่างประเทศ (ข้อมูล SEC)", T5)
+    elif asset == "BOND" or cat in ("THAI_GLOBAL_BOND", "GOLD_SATELLITE") or fund.get("peer_bucket") in ("BOND", "GOLD"):
+        add(5, N5, "NA", "ไม่เกี่ยวกับกองนี้ (ภาษีหักปันผลหุ้นต่างประเทศใช้กับกองหุ้น)", T5)
     elif country and any(k in cu or k in country for k in UCITS_COUNTRIES):
         add(5, N5, "PASS", f"Master fund จดทะเบียนที่ {country} (UCITS: WHT ปันผลหุ้น US 15%)", T5)
     elif country and any(k in cu or k in country for k in US_COUNTRIES):
@@ -625,11 +702,9 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
         add(6, N6, "PASS", "ไม่มีความเสี่ยงอัตราแลกเปลี่ยน (ลงทุนในไทย — ข้อมูล SEC)", T6)
     elif hedge is None and not pol:
         add(6, N6, "NO_DATA", "ยังไม่มีข้อมูลนโยบายค่าเงิน / สัดส่วน hedge", T6)
-    elif asset == "BOND" or cat == "THAI_GLOBAL_BOND":
-        if hedge is not None and hedge >= min_hedge:
-            add(6, N6, "PASS", f"ตราสารหนี้ hedge >= {min_hedge}%{hedge_txt}", T6)
-        else:
-            add(6, N6, "CAUTION", f"ตราสารหนี้ต่างประเทศ ควร hedge >= {min_hedge}%{hedge_txt} | {pol or '-'}", T6)
+    elif bond_fx_check(fund, rules):
+        st6, d6 = bond_fx_check(fund, rules)
+        add(6, N6, st6, d6, T6)
     elif asset == "EQUITY" or cat == "GLOBAL_US_INDEX":
         add(6, N6, "PASS", f"มีนโยบายชัดเจน: {pol or '-'}{hedge_txt}", T6)
     else:
@@ -676,20 +751,30 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
     else:
         add(8, N8, "NO_DATA", "ยังไม่มีข้อมูลเทียบกลุ่ม AIMC", T8)
 
-    # Gate 9: 5Y max drawdown
-    T9, N9 = "[Thai Market Heuristic]", "5Y Max Drawdown (Apple-to-Apple)"
+    # Gate 9: max drawdown vs funds tracking the same index (peer median from compute_mdd_peers)
+    T9, N9 = "[Apple-to-Apple: same index peers]", "5Y Max Drawdown vs Peers"
     dd = fund.get("max_dd_5y_pct")
+    med, n_peers, grp = fund.get("mdd_peer_median"), fund.get("mdd_peer_n") or 0, fund.get("mdd_peer_group") or ""
+    qv4 = rules.get("quality_score_v4") or {}
+    anomaly = float(qv4.get("mdd_anomaly_pct", -70.0))
+    min_n = int(qv4.get("mdd_min_peer_n", 5))
     if dd is None:
-        add(9, N9, "NO_DATA", f"ยังไม่มีข้อมูล Drawdown (เพดานหมวด {dd_limit:.0f}%)", T9)
-    elif dd >= dd_limit:
-        add(9, N9, "PASS", f"{dd:.2f}% อยู่ในเพดานหมวด ({dd_limit:.0f}%)", T9)
-    elif dd >= dd_limit - 8.0:
-        add(9, N9, "CAUTION", f"{dd:.2f}% ลึกกว่าเพดานหมวด ({dd_limit:.0f}%) เล็กน้อย", T9)
+        add(9, N9, "NO_DATA", "ยังไม่มีข้อมูล Drawdown", T9)
+    elif dd <= anomaly:
+        add(9, N9, "NO_DATA", f"ค่า {dd:.1f}% ผิดปกติ (ต่ำกว่า {anomaly:.0f}%) — ไม่นำมาตัดสิน รอตรวจข้อมูล", T9)
+    elif fund.get("mdd_short_history"):
+        add(9, N9, "PASS" if dd >= dd_limit else "CAUTION",
+            f"{dd:.1f}% — กองอายุยังไม่ถึง {qv4.get('mdd_min_history_years', 3)} ปี ไม่เทียบกับกองรุ่นพี่ (เทียบเพดานหมวด {dd_limit:.0f}%)", T9)
+    elif med is not None and n_peers >= min_n:
+        diff = dd - med
+        add(9, N9, "PASS" if diff >= -5.0 else "CAUTION",
+            f"{dd:.1f}% vs ค่ากลาง{grp} {med:.1f}% (n={n_peers}) → {diff:+.1f} จุด", T9)
     else:
-        add(9, N9, "HARD_FAIL", f"{dd:.2f}% ลึกเกินเพดานหมวด ({dd_limit:.0f}%)", T9)
+        add(9, N9, "PASS" if dd >= dd_limit else "CAUTION",
+            f"{dd:.1f}% (กลุ่มเทียบมีไม่ถึง {min_n} กอง ใช้เพดานหมวด {dd_limit:.0f}%)", T9)
 
     # Gate 10: Look-through overlap
-    T10, N10 = "[Index-level estimate]", "Look-Through Overlap"
+    T10, N10 = "[Index-level estimate · ไม่นับคะแนน]", "Look-Through Overlap (Portfolio Fit)"
     ov = _ov_status(fund, "overlap_status")
     twins = fund.get("overlap_twins") or []
     mx = fund.get("overlap_max_pct")
@@ -739,7 +824,7 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
                     if cap_val else "Info Badge (ไม่หักคะแนน): ตรวจสอบเพดานวงเงิน E-Class ของ บลจ.")
     add(12, "E-Class Cap / Special Conditions", "INFO", cap_note or "ไม่มีเพดานวงเงินพิเศษ", "[AMC Prospectus Rule]")
 
-    scored = [g for g in gates if g["status"] != "INFO"]
+    scored = [g for g in gates if g["status"] not in ("INFO", "NA") and g.get("scored", True)]
     passed = sum(1 for g in scored if g["status"] == "PASS")
     caution = sum(1 for g in scored if g["status"] == "CAUTION")
     nodata = sum(1 for g in scored if g["status"] == "NO_DATA")
@@ -834,11 +919,9 @@ def evaluate_eligibility(fund: dict, rules: dict) -> dict:
     if retail not in (None, "", "R"):
         reasons.append(f"ไม่ใช่กองทุนผู้ลงทุนทั่วไป (retail_type={retail})")
 
-    pb = fund.get("peer_bucket")
-    flag = str(fund.get("invest_country_flag") or "")
-    hedge = fund.get("fx_hedging_pct")
-    if pb == "BOND" and flag in ("1", "4") and hedge is not None and hedge < min_hedge:
-        reasons.append(f"ตราสารหนี้ต่างประเทศ hedge {hedge:.1f}% < {min_hedge:.0f}%")
+    fx = bond_fx_check(fund, rules)
+    if fx and fx[0] == "HARD_FAIL" and _ov_status(fund, "fx_status") is None:
+        reasons.append(f"ค่าเงิน: {fx[1]}")
 
     fund["eligibility"] = "HARD_FAIL" if reasons else "ELIGIBLE"
     fund["hard_fail_reasons"] = reasons
@@ -879,9 +962,59 @@ def estimate_wht_drag(fund: dict, peer_bucket: str, wht_cfg: dict) -> float:
         return float(wht_cfg.get("ucits", 0.22))
     if any(k in cu or k in country for k in US_COUNTRIES):
         return float(wht_cfg.get("us", 0.45))
-    if country:
-        return float(wht_cfg.get("other_foreign", 0.30))
+    other = float(wht_cfg.get("other_foreign", 0.30))
+    flag = str(fund.get("invest_country_flag") or "")
+    if country or flag == "1":
+        return other            # unknown domicile of a foreign equity fund is not "tax free"
+    if flag in ("2", "4"):
+        return round(other / 2, 4)
     return dom_0
+
+
+EQUITY_PROFILES = {"SP500", "NASDAQ100", "US_TOTAL", "MSCI_WORLD", "MSCI_ACWI", "MSCI_EM", "CHINA", "INDIA", "JAPAN",
+                   "EUROPE", "VIETNAM", "THAI_EQUITY", "GOLD"}
+
+
+def mdd_peer_key(f):
+    """Apple-to-apple drawdown group: equity = same index; bonds/mixed = same profile + SEC risk level."""
+    prof = f.get("overlap_profile")
+    if prof in EQUITY_PROFILES:
+        return f"ดัชนี {prof}"
+    rl = f" ความเสี่ยง {f.get('risk_level')}" if f.get("risk_level") else ""
+    if prof:
+        return f"กลุ่ม {prof}{rl}"
+    return f"กลุ่ม {f.get('peer_bucket') or '-'}/{f.get('category') or '-'}{rl}"
+
+
+def history_years(f, today):
+    rd = f.get("regis_date") or f.get("inception_date")
+    try:
+        d0 = datetime.date.fromisoformat(str(rd)[:10])
+    except (TypeError, ValueError):
+        return None
+    return (today - d0).days / 365.25
+
+
+def compute_mdd_peers(funds, rules, today=None):
+    """Median 5Y-MDD per peer group, using only funds with >= N years of history (young funds saw no full drawdown)."""
+    import statistics
+    today = today or today_ict()
+    q = rules.get("quality_score_v4") or {}
+    min_yrs = float(q.get("mdd_min_history_years", 3))
+    anomaly = float(q.get("mdd_anomaly_pct", -70.0))
+    groups = {}
+    for f in funds:
+        yrs = history_years(f, today)
+        f["mdd_short_history"] = yrs is not None and yrs < min_yrs
+        dd = f.get("max_dd_5y_pct")
+        f["mdd_peer_group"] = mdd_peer_key(f)
+        if dd is not None and dd > anomaly and not f["mdd_short_history"]:
+            groups.setdefault(f["mdd_peer_group"], []).append(dd)
+    for f in funds:
+        vals = sorted(groups.get(f["mdd_peer_group"], []))
+        f["mdd_peer_n"] = len(vals)
+        f["mdd_peer_median"] = round(statistics.median(vals), 2) if vals else None
+        f["_mdd_peer_vals"] = vals
 
 
 def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None):
@@ -902,13 +1035,9 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
     young_days = int(qcfg.get("young_fund_zero_ter_days", 365))
     e_caps = (rules.get("gates_v2_8") or {}).get("e_class_caps_thb", {})
 
-    peer_mdds = {}
-    for b in ("EQUITY", "BOND", "BALANCED", "GOLD"):
-        peer_mdds[b] = sorted(
-            f["max_dd_5y_pct"]
-            for f in funds
-            if f.get("peer_bucket") == b and f.get("max_dd_5y_pct") is not None
-        )
+    if any("mdd_peer_group" not in f for f in funds):
+        compute_mdd_peers(funds, rules, today)
+    anomaly = float(qcfg.get("mdd_anomaly_pct", -70.0))
 
     for f in funds:
         pb = f.get("peer_bucket") or compute_peer_bucket(f, rules)
@@ -944,9 +1073,13 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
 
         # 3. Peer-Relative MDD (weight 15)
         dd = f.get("max_dd_5y_pct")
-        arr = peer_mdds.get(pb, [])
+        arr = f.pop("_mdd_peer_vals", None) or []
         if dd is None:
             mdd_score, mdd_method = None, "no_data"
+        elif dd <= anomaly:
+            mdd_score, mdd_method = None, "anomaly"
+        elif f.get("mdd_short_history"):
+            mdd_score, mdd_method = None, "short_history"
         elif len(arr) >= min_peer_n:
             lt = sum(1 for x in arr if x < dd)
             eq = sum(1 for x in arr if x == dd)
@@ -960,9 +1093,11 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
             "raw": dd,
             "score": mdd_score,
             "weight": weights["mdd"],
-            "status": "OK" if mdd_score is not None else "NO_DATA",
+            "status": "OK" if mdd_score is not None else ("NO_DATA_SHORT_HISTORY" if mdd_method == "short_history" else "NO_DATA"),
             "method": mdd_method,
             "peer_n": len(arr),
+            "peer_group": f.get("mdd_peer_group"),
+            "peer_median": f.get("mdd_peer_median"),
         }
 
         # 4. Return vs AIMC Peers (weight 10)
@@ -1021,6 +1156,32 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
             f["e_class_cap_thb"] = e_caps[f["amc"]]
         else:
             f["e_class_cap_thb"] = None
+        apply_final_verdict(f, rules)
+
+
+VERDICT_ORDER = {"PASS": 0, "CAUTION": 1, "INCOMPLETE": 2, "HARD_FAIL": 3}
+
+
+def apply_final_verdict(f, rules):
+    """Single verdict shown everywhere: HARD_FAIL (structure) / INCOMPLETE (data < min) / PASS (quality >= pass) / CAUTION.
+    The old gate-count verdict stays available as gate_verdict for the 12-Gate audit view."""
+    q = rules.get("quality_score_v4") or {}
+    min_conf = float(q.get("min_confidence_pct", 60))
+    pass_min = float(q.get("verdict_pass_min_quality", 70))
+    if "gate_verdict" not in f:
+        f["gate_verdict"] = f.get("verdict")
+    qs, conf = f.get("quality_score"), f.get("data_confidence_pct") or 0
+    if f.get("eligibility") == "HARD_FAIL":
+        v = "HARD_FAIL"
+    elif qs is None or conf < min_conf:
+        v = "INCOMPLETE"
+    elif qs >= pass_min:
+        v = "PASS"
+    else:
+        v = "CAUTION"
+    f["verdict"] = v
+    f["quality_status"] = "INCOMPLETE" if (qs is None or conf < min_conf) else "OK"
+    return f
 
 
 # ---------------------------------------------------------------------------
@@ -1037,6 +1198,15 @@ def rows_for_class(rows, fund_class_name, n_classes):
         normed = [r for r in rows if norm_code(r.get("fund_class_name")) == nk]
         if normed:
             return normed
+    if nk and len(nk) >= 4:
+        # e.g. profile class "KKP US500-H-E" vs factsheet class "US500-H-E" — accept only one unambiguous class
+        cands = {}
+        for r in rows:
+            rk = norm_code(r.get("fund_class_name"))
+            if len(rk) >= 4 and rk != "MAIN" and (nk.endswith(rk) or rk.endswith(nk)):
+                cands.setdefault(rk, []).append(r)
+        if len(cands) == 1:
+            return next(iter(cands.values()))
     mains = [r for r in rows if class_key(r.get("fund_class_name")) == "main"]
     if mains:
         return mains  # project-level rows apply to every class
@@ -1291,6 +1461,13 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
 
     fees = rows_for_class(proj_data.get("factsheet_fees", []), cls, n_classes)
     fund["ter_pct"], fund["frontend_fee_pct"] = fee_values(fees)
+    if fund.get("ter_pct") is None:   # diagnostics for "TER missing although sibling classes have it"
+        all_fee = proj_data.get("factsheet_fees") or []
+        fund["diag_fee"] = {
+            "rows_project": len(all_fee), "rows_class": len(fees),
+            "classes_seen": sorted({str(r.get("fund_class_name")) for r in all_fee})[:12],
+            "fee_types_seen": sorted({str(r.get("fee_type_desc"))[:40] for r in fees})[:12],
+        }
 
     st = latest_row(rows_for_class(proj_data.get("statistics", []), cls, n_classes))
     if st:
@@ -1518,6 +1695,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict",
         "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
+        "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history",
     )
     for f in funds:
         f = undo_override(dict(f))
@@ -1544,6 +1722,8 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         if gold_enabled and not has_manual_cat and f.get("asset_type") != "EQUITY":
             if is_gold_commodity_text(_fund_haystack(f), rules):
                 f["category"] = "GOLD_SATELLITE"
+        if not has_manual_cat and f.get("category") in ("GLOBAL_US_INDEX", "REGIONAL_INDEX"):
+            f["category"] = index_category(f, rules)
 
         pin = f.get("pinned_as") or pins.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
         if not pin and f.get("override_key") in pins.codes:
@@ -1577,6 +1757,9 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
     compute_overlaps(out, rules)  # Gate 10
 
     for f in out:
+        f["peer_bucket"] = compute_peer_bucket(f, rules)
+    compute_mdd_peers(out, rules, today or today_ict())
+    for f in out:
         score_12_gates(f, rules)
         evaluate_eligibility(f, rules)
 
@@ -1586,7 +1769,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
     out.sort(key=lambda f: (
         not f["in_portfolio"],
         cat_order.get(f["category"], 99),
-        f["eligibility"] != "ELIGIBLE",
+        VERDICT_ORDER.get(f.get("verdict"), 9),
         -(f["quality_score"] if f["quality_score"] is not None else -1),
         f["code"],
     ))
@@ -1622,6 +1805,13 @@ def check_sanity(funds, stats, prev_funds, prev_mode, pins, rules):
 # ---------------------------------------------------------------------------
 # Changelog (daily flow)
 # ---------------------------------------------------------------------------
+def quality_text(f):
+    q, conf = f.get("quality_score"), f.get("data_confidence_pct")
+    if q is None:
+        return f"ยังไม่มีคะแนน ({f.get('verdict')})"
+    return f"คุณภาพ {q:.0f}/100 (ข้อมูล {conf or 0}%) {f.get('verdict')}"
+
+
 def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mode, stats=None,
                        schema_changed=False):
     now_s = now_ict_str()
@@ -1643,22 +1833,23 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
 
     if schema_changed and prev_funds and not switching_to_live:
         title, detail = UPGRADE_NOTES.get(SCHEMA_VERSION, (f"อัปเกรดระบบเป็น {SCHEMA_VERSION}", "คะแนนอาจเปลี่ยนจากการอัปเกรดเกณฑ์"))
-        n_nd = sum(1 for f in new_funds if f.get("score_nodata"))
-        ev("SYSTEM_SYNC", None, title, f"{detail} | กองที่ยังมี Gate รอข้อมูล {n_nd}/{len(new_funds)}",
+        vc = {v: sum(1 for f in new_funds if f.get("verdict") == v) for v in VERDICT_ORDER}
+        ev("SYSTEM_SYNC", None, title,
+           f"{detail} | ผ่าน {vc['PASS']} · เฝ้าระวัง {vc['CAUTION']} · ข้อมูลไม่พอ {vc['INCOMPLETE']} · "
+           f"ไม่ผ่านด่านโครงสร้าง {vc['HARD_FAIL']} (จาก {len(new_funds)} กอง)",
            key=f"schema-{norm_code(SCHEMA_VERSION)}")
     elif bootstrap:
         radar = sorted([f for f in new_funds if not f.get("in_portfolio")],
-                       key=lambda f: (-f["score_passed"], f["code"]))
+                       key=lambda f: (VERDICT_ORDER.get(f.get("verdict"), 9), -(f.get("quality_score") or -1), f["code"]))
         for f in radar[:15]:
             ev("NEW_FUND", f, f"พบกองทุนในขอบเขต Auto-Radar: {f['code']}",
-               f"หมวด {f['category']} ({f['share_class']}) — คะแนน {f['score_passed']}/{f['score_total']} "
-               f"(รอข้อมูล {f.get('score_nodata', 0)}) {f['verdict']}")
+               f"หมวด {f['category']} ({f['share_class']}) — {quality_text(f)}")
         n_port = sum(1 for f in new_funds if f.get("in_portfolio"))
         title = ("สลับเป็นข้อมูลจริงจาก SEC API v2" if switching_to_live
                  else f"เริ่มต้นระบบ Auto-Discovery ({run_mode.upper()})")
         extra = f" | สแกน {stats.get('profiles_seen')} คลาส" if stats and stats.get("profiles_seen") else ""
         ev("SYSTEM_SYNC", None, title,
-           f"โหลด {len(new_funds)} กองทุน (ในพอร์ต {n_port}){extra} — เกณฑ์ v2.8 Apple-to-Apple", key=run_mode)
+           f"โหลด {len(new_funds)} กองทุน (ในพอร์ต {n_port}){extra} — เกณฑ์ v4.0.1 (ด่านโครงสร้าง + คะแนนคุณภาพ)", key=run_mode)
     else:
         def key_of(f):
             return f.get("uid") or norm_code(f.get("code"))
@@ -1678,17 +1869,14 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
                     recent = bool(rd) and rd >= (now_ict().date() - datetime.timedelta(days=120)).isoformat()
                     title = (f"กองทุนเปิดใหม่ (จดทะเบียน {rd}): {code}" if recent
                              else f"เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): {code}")
-                    ev("NEW_FUND", f, title,
-                       f"{f['category']} / {f['share_class']} — คะแนน {f['score_passed']}/{f['score_total']} "
-                       f"(รอข้อมูล {f.get('score_nodata', 0)}) {f['verdict']}")
+                    ev("NEW_FUND", f, title, f"{f['category']} / {f['share_class']} — {quality_text(f)}")
                 continue
-            if f["score_passed"] != old.get("score_passed"):
-                etype = "SCORE_UP" if f["score_passed"] > (old.get("score_passed") or 0) else "WATCH"
-                ev(etype, f, f"คะแนน 12-Gate เปลี่ยนแปลง: {code}",
-                   f"เปลี่ยนจาก {old.get('score_passed')}/{old.get('score_total')} เป็น "
-                   f"{f['score_passed']}/{f['score_total']} ({f['verdict']})")
+            q_new, q_old = f.get("quality_score"), old.get("quality_score")
+            if q_new is not None and q_old is not None and abs(q_new - q_old) >= 10:
+                etype = "SCORE_UP" if q_new > q_old else "WATCH"
+                ev(etype, f, f"คะแนนคุณภาพเปลี่ยน: {code}", f"จาก {q_old:.0f} เป็น {q_new:.0f} ({f['verdict']})")
             if f["verdict"] == "HARD_FAIL" and old.get("verdict") != "HARD_FAIL":
-                reasons = [g["name"] for g in f["gates"] if g["status"] == "HARD_FAIL"]
+                reasons = f.get("hard_fail_reasons") or [g["name"] for g in f["gates"] if g["status"] == "HARD_FAIL"]
                 ev("WATCH", f, f"[HARD-FAIL] {code}", f"ไม่ผ่าน: {', '.join(reasons)} — เปิดแผน 1-2-3", key=f"hf-{norm_code(code)}")
             aum, old_aum = f.get("aum_thb_m"), old.get("aum_thb_m")
             if aum is not None and aum < 50 and (old_aum is None or old_aum >= 50):
