@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-system_sync-schema-401HYBRID-20261130",
+    "timestamp": "2026-11-30 21:45 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเดต v4.0.1: ผลประเมินชุดเดียว + หมวดดัชนีภูมิภาค/ธีม",
+    "detail": "ผลประเมิน = ด่านโครงสร้าง → ความครบถ้วนข้อมูล ≥ 60% → คะแนนคุณภาพ ≥ 70 · G1/G2/G9 ไม่ตกทันทีแล้ว · G10 ไม่นับคะแนน · MDD เทียบกองดัชนีเดียวกันที่อายุ ≥ 3 ปี · ตราสารหนี้ hedge ตัดสินจากนโยบาย · แยก Nasdaq/ญี่ปุ่น/จีน/EM/factor ไปหมวด REGIONAL_INDEX | ผ่าน 67 · เฝ้าระวัง 97 · ข้อมูลไม่พอ 69 · ไม่ผ่านด่านโครงสร้าง 71 (จาก 304 กอง)"
+  },
+  {
     "id": "evt-system_sync-schema-40HYBRID-20261130",
     "timestamp": "2026-11-30 15:14 ICT",
     "type": "SYSTEM_SYNC",
