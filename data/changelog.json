@@ -1,5 +1,165 @@
 [
   {
+    "id": "evt-new_fund-KCBONDA-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "K-CBOND-A",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-CBOND-A",
+    "detail": "หมวด THAI_GLOBAL_BOND (General) — คะแนน 10/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-KKPACTFIXED-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "KKP ACT FIXED",
+    "amc": "KKPAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: KKP ACT FIXED",
+    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 10/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-KTFIX1Y3Y-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "KTFIX-1Y3Y",
+    "amc": "KTAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: KTFIX-1Y3Y",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 10/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-LHTREASURYA-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "LHTREASURY-A",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: LHTREASURY-A",
+    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 10/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-ONEFAR-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "ONE-FAR",
+    "amc": "ONEAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: ONE-FAR",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 10/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-1AMTG-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "1AM-TG",
+    "amc": "ONEAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: 1AM-TG",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-AIAIC-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "AIA-IC",
+    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: AIA-IC",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
+  },
+  {
+    "id": "evt-new_fund-BTNTV-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "B-TNTV",
+    "amc": "BBLAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: B-TNTV",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-BTREASURY-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "B-TREASURY",
+    "amc": "BBLAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: B-TREASURY",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-BCAPMFIX-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "BCAP-MFIX",
+    "amc": "BBLAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: BCAP-MFIX",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESAPLUS-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-APLUS",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: ES-APLUS",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESTM-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-TM",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: ES-TM",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFIXEDA-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "K-FIXED-A",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXED-A",
+    "detail": "หมวด THAI_GLOBAL_BOND (General) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFIXEDPLUSA-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "K-FIXEDPLUS-A",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPLUS-A",
+    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 9/11 (รอข้อมูล 1) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFIXEDPRO-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "NEW_FUND",
+    "code": "K-FIXEDPRO",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPRO",
+    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
+  },
+  {
+    "id": "evt-system_sync-discover-20261130",
+    "timestamp": "2026-11-30 13:25 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "สลับเป็นข้อมูลจริงจาก SEC API v2",
+    "detail": "โหลด 304 กองทุน (ในพอร์ต 4) | สแกน 5035 คลาส — เกณฑ์ v2.8 Apple-to-Apple"
+  },
+  {
     "id": "evt-system_sync-schema-v31-20261130",
     "timestamp": "2026-11-30 11:52 ICT",
     "type": "SYSTEM_SYNC",
