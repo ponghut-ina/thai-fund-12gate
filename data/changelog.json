@@ -1,5 +1,345 @@
 [
   {
+    "id": "evt-watch-LHTREASURYA-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "WATCH",
+    "code": "LHTREASURY-A",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: LHTREASURY-A",
+    "detail": "จาก 95 เป็น 84 (PASS)"
+  },
+  {
+    "id": "evt-watch-TISCOSTF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "WATCH",
+    "code": "TISCOSTF",
+    "amc": "TISCOAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: TISCOSTF",
+    "detail": "จาก 80 เป็น 66 (CAUTION)"
+  },
+  {
+    "id": "evt-new_fund-KBL30THAIESG-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "K-BL30-ThaiESG",
+    "amc": "KAsset",
+    "category": "BALANCED",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-BL30-ThaiESG",
+    "detail": "BALANCED / ThaiESG — คุณภาพ 55/100 (ข้อมูล 75%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-CPRMF3-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "CPRMF3",
+    "amc": "UOBAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): CPRMF3",
+    "detail": "RMF / RMF — คุณภาพ 99/100 (ข้อมูล 80%) PASS"
+  },
+  {
+    "id": "evt-new_fund-PRINCIPALMMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "PRINCIPAL MMRMF",
+    "amc": "PRINCIPAL",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL MMRMF",
+    "detail": "RMF / RMF — คุณภาพ 90/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KKPMMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KKP MMRMF",
+    "amc": "KKPAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP MMRMF",
+    "detail": "RMF / RMF — คุณภาพ 87/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-PRINCIPALPRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "PRINCIPAL PRMF",
+    "amc": "PRINCIPAL",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL PRMF",
+    "detail": "RMF / RMF — คุณภาพ 86/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-MRMF",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-MRMF",
+    "detail": "RMF / RMF — คุณภาพ 86/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-CPRMF4-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "CPRMF4",
+    "amc": "UOBAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): CPRMF4",
+    "detail": "RMF / RMF — คุณภาพ 83/100 (ข้อมูล 80%) PASS"
+  },
+  {
+    "id": "evt-new_fund-SVRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "SVRMF",
+    "amc": "UOBAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SVRMF",
+    "detail": "RMF / RMF — คุณภาพ 82/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-TLMMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "TLMMRMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): TLMMRMF",
+    "detail": "RMF / RMF — คุณภาพ 80/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFCASHRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFCASHRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFCASHRMF",
+    "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFMTFIRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFMTFIRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFMTFIRMF",
+    "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESMMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-MMRMF",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-MMRMF",
+    "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESSET50RMF2-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-SET50RMF2",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-SET50RMF2",
+    "detail": "RMF / RMF — คุณภาพ 76/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESABRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-ABRMF",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-ABRMF",
+    "detail": "RMF / RMF — คุณภาพ 75/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-LHGOVRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "LHGOVRMF",
+    "amc": "LHFUND",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): LHGOVRMF",
+    "detail": "RMF / RMF — คุณภาพ 75/100 (ข้อมูล 90%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFS100RMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFS100RMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFS100RMF",
+    "detail": "RMF / RMF — คุณภาพ 74/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESGOVRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-GOVRMF",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOVRMF",
+    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFAFIXRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFAFIXRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFAFIXRMF",
+    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ESBRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-BRMF",
+    "amc": "EASTSPRING",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-BRMF",
+    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFGOVRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFGOVRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFGOVRMF",
+    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFHAPPYRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFHAPPYRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFHAPPYRMF",
+    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-KFLTGOVRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFLTGOVRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFLTGOVRMF",
+    "detail": "RMF / RMF — คุณภาพ 71/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-LHMMRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "LHMMRMF",
+    "amc": "LHFUND",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): LHMMRMF",
+    "detail": "RMF / RMF — คุณภาพ 71/100 (ข้อมูล 65%) PASS"
+  },
+  {
+    "id": "evt-new_fund-ASPFRF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "ASP-FRF",
+    "amc": "ASSETPLUS",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ASP-FRF",
+    "detail": "RMF / RMF — คุณภาพ 69/100 (ข้อมูล 90%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KKPCOREPATHBALANCEDRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KKP CorePath Balanced RMF",
+    "amc": "KKPAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP CorePath Balanced RMF",
+    "detail": "RMF / RMF — คุณภาพ 63/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-PRINCIPALFIRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "PRINCIPAL FIRMF",
+    "amc": "PRINCIPAL",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL FIRMF",
+    "detail": "RMF / RMF — คุณภาพ 60/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-watch-MMFRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "WATCH",
+    "code": "MMF-RMF",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "คะแนนคุณภาพเปลี่ยน: MMF-RMF",
+    "detail": "จาก 72 เป็น 58 (CAUTION)"
+  },
+  {
+    "id": "evt-new_fund-PRINCIPALSET100RMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "PRINCIPAL SET100RMF",
+    "amc": "PRINCIPAL",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL SET100RMF",
+    "detail": "RMF / RMF — คุณภาพ 56/100 (ข้อมูล 90%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KKPTECHRMFH-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KKP TECH RMF-H",
+    "amc": "KKPAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP TECH RMF-H",
+    "detail": "RMF / RMF — คุณภาพ 53/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KF1MILDRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KF1MILDRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KF1MILDRMF",
+    "detail": "RMF / RMF — คุณภาพ 52/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KFSTARRMF-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "KFSTARRMF",
+    "amc": "KSAM",
+    "category": "RMF",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFSTARRMF",
+    "detail": "RMF / RMF — คุณภาพ 51/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-more-new-20261130",
+    "timestamp": "2026-11-30 23:48 ICT",
+    "type": "NEW_FUND",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "และกองทุนใหม่อีก 270 กอง",
+    "detail": "ดูทั้งหมดในแท็บ Screener"
+  },
+  {
     "id": "evt-score_up-ESCHEQ-20261130",
     "timestamp": "2026-11-30 22:49 ICT",
     "type": "SCORE_UP",
@@ -320,16 +660,6 @@
     "detail": "BALANCED / OTHER — คุณภาพ 21/100 (ข้อมูล 100%) CAUTION"
   },
   {
-    "id": "evt-new_fund-more-new-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "และกองทุนใหม่อีก 270 กอง",
-    "detail": "ดูทั้งหมดในแท็บ Screener"
-  },
-  {
     "id": "evt-system_sync-schema-401HYBRID-20261130",
     "timestamp": "2026-11-30 21:45 ICT",
     "type": "SYSTEM_SYNC",
@@ -468,115 +798,5 @@
     "category": "THAI_GLOBAL_BOND",
     "title": "พบกองทุนในขอบเขต Auto-Radar: ES-APLUS",
     "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESTM-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-TM",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: ES-TM",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFIXEDA-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FIXED-A",
-    "amc": "KAsset",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXED-A",
-    "detail": "หมวด THAI_GLOBAL_BOND (General) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFIXEDPLUSA-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FIXEDPLUS-A",
-    "amc": "KAsset",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPLUS-A",
-    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFIXEDPRO-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FIXEDPRO",
-    "amc": "KAsset",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPRO",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
-  },
-  {
-    "id": "evt-system_sync-discover-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "สลับเป็นข้อมูลจริงจาก SEC API v2",
-    "detail": "โหลด 304 กองทุน (ในพอร์ต 4) | สแกน 5035 คลาส — เกณฑ์ v2.8 Apple-to-Apple"
-  },
-  {
-    "id": "evt-system_sync-schema-v31-20261130",
-    "timestamp": "2026-11-30 11:52 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
-    "detail": "Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — 9/9 กองมี Gate รอข้อมูล คะแนนจึงลดลงจากเดิม (ไม่ใช่กองแย่ลง)"
-  },
-  {
-    "id": "evt-init-SCBS&P500E",
-    "timestamp": "2026-11-30 08:33 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBS&P500E",
-    "amc": "SCBAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: SCBS&P500E",
-    "detail": "หมวด GLOBAL_US_INDEX (E-Class) — คะแนนเบื้องต้น 6/11 (CAUTION)"
-  },
-  {
-    "id": "evt-init-K-US500X-A(A)",
-    "timestamp": "2026-11-30 08:33 ICT",
-    "type": "NEW_FUND",
-    "code": "K-US500X-A(A)",
-    "amc": "KAsset",
-    "category": "GLOBAL_US_INDEX",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-US500X-A(A)",
-    "detail": "หมวด GLOBAL_US_INDEX (A-Class) — คะแนนเบื้องต้น 7/11 (CAUTION)"
-  },
-  {
-    "id": "evt-init-K-FIXEDPLUS-A",
-    "timestamp": "2026-11-30 08:33 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FIXEDPLUS-A",
-    "amc": "KAsset",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-FIXEDPLUS-A",
-    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนนเบื้องต้น 9/11 (PASS)"
-  },
-  {
-    "id": "evt-init-KKP ACT FIXED",
-    "timestamp": "2026-11-30 08:33 ICT",
-    "type": "NEW_FUND",
-    "code": "KKP ACT FIXED",
-    "amc": "KKPAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: KKP ACT FIXED",
-    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนนเบื้องต้น 8/11 (CAUTION)"
-  },
-  {
-    "id": "evt-sync-demo",
-    "timestamp": "2026-11-30 08:33 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "เริ่มต้นระบบ Auto-Discovery (DEMO)",
-    "detail": "โหลดข้อมูลตั้งต้น 9 กองทุนพร้อมโครงสร้างเกณฑ์ v2.8 Apple-to-Apple เรียบร้อย"
   }
 ]
