@@ -72,27 +72,34 @@ const prefsGold = api.normalizeBuilderPrefs({
 const resGold = api.runBuilder(prefsGold, {});
 const byKeyGold = Object.fromEntries(resGold.map(r => [r.slot.key, r.pick]));
 
-assert.strictEqual(byKeyGold.GOLD?.code, "PRINCIPAL iGOLD-E", "GOLD slot should pick PRINCIPAL iGOLD-E");
+// Data grows with every discover run, so assert properties instead of fixed fund codes.
+assert(byKeyGold.GOLD && byKeyGold.GOLD.category === "GOLD_SATELLITE" && byKeyGold.GOLD.eligibility === "ELIGIBLE", "GOLD slot should pick an eligible gold fund");
+assert.notStrictEqual(byKeyGold.GOLD.verdict, "INCOMPLETE", "GOLD pick must have enough data");
 assert(byKeyGold.GLOBAL && byKeyGold.GLOBAL.eligibility === "ELIGIBLE" && byKeyGold.GLOBAL.share_class === "E-Class", "GLOBAL slot should pick an ELIGIBLE E-Class fund");
 assert(["MSCI_WORLD", "MSCI_ACWI"].includes(byKeyGold.GLOBAL.overlap_profile), "GLOBAL slot must be MSCI_WORLD or MSCI_ACWI");
 assert(byKeyGold.GLOBAL.quality_score >= 80, "GLOBAL pick should have Quality Score >= 80");
 assert(byKeyGold.US && byKeyGold.US.eligibility === "ELIGIBLE", "US slot must pick an ELIGIBLE fund");
-assert.strictEqual(byKeyGold.BUFFER?.code, "KKP INRMF", "BUFFER RMF slot should pick KKP INRMF");
-assert.strictEqual(byKeyGold.ESG?.code, "KKP GB THAI ESG", "ESG BOND slot should pick KKP GB THAI ESG");
+assert(byKeyGold.BUFFER && byKeyGold.BUFFER.category === "RMF" && byKeyGold.BUFFER.peer_bucket === "BOND" && byKeyGold.BUFFER.verdict === "PASS", "BUFFER must be a PASS RMF bond fund");
+// v4.0.2 regression: bond slots may overlap each other (RMF gov-bond buffer + Thai ESG gov bond) — ESG must not fall to a weak fund
+assert(byKeyGold.ESG && byKeyGold.ESG.verdict === "PASS" && byKeyGold.ESG.quality_score >= 80, `ESG BOND pick too weak: ${byKeyGold.ESG?.code} Q${byKeyGold.ESG?.quality_score}`);
 
 const sumGold = api.computeBundleSummary(resGold, prefsGold, 20000);
 assert.strictEqual(sumGold.eqPct + sumGold.bondPct + sumGold.goldPct, 100, "Asset weights must sum to 100%");
 assert.strictEqual(sumGold.goldPct, 5);
 assert(sumGold.maxOverlapPct < 80, `Overlap ${sumGold.maxOverlapPct}% must stay below 80%`);
 
-// 2. Test Overlap Guard (< 80%) on 100% US/Global twins
+// 2. Test Overlap Guard (< 80%) on 100% US/Global twins — risk assets only (bond x bond may overlap)
 const pickedPicks = resGold.filter(r => r.pick).map(r => r.pick);
 for (let i = 0; i < pickedPicks.length; i++) {
   for (let j = i + 1; j < pickedPicks.length; j++) {
-    const ov = api.pairOverlapPct(pickedPicks[i], pickedPicks[j], rules.overlap_model);
-    assert(ov < 80, `Pair ${pickedPicks[i].code} x ${pickedPicks[j].code} overlapped ${ov}% >= 80%`);
+    assert(!api.overlapBlocks(pickedPicks[i], pickedPicks[j], rules.overlap_model, 80),
+      `Pair ${pickedPicks[i].code} x ${pickedPicks[j].code} overlapped >= 80% on the equity/gold side`);
   }
 }
+const twinA = { peer_bucket: "EQUITY", overlap_profile: "SP500", master_fund_sec: "SPDR S&P 500 ETF" };
+const twinB = { peer_bucket: "EQUITY", overlap_profile: "SP500", master_fund_sec: "iShares Core S&P 500" };
+assert(api.overlapBlocks(twinA, twinB, rules.overlap_model, 80), "two S&P 500 funds must block each other");
+assert(!api.overlapBlocks({ ...twinA, peer_bucket: "BOND", overlap_profile: "TH_GOV_BOND" }, { ...twinB, peer_bucket: "BOND", overlap_profile: "TH_GOV_BOND" }, rules.overlap_model, 80), "bond x bond never blocks");
 
 // 3. Test AMC Modes (ANY_BEST vs SINGLE_AMC)
 const pAny = api.normalizeBuilderPrefs({ eq: 70, gold: 0, world: 60, amcMode: "ANY_BEST", bondWrap: "RMF", esg: "BOND" });
@@ -124,6 +131,8 @@ assert(scbSpill.overflowPicks[0].overflow, "Overflow fund must be suggested for 
 assert.notStrictEqual(scbSpill.overflowPicks[0].overflow.share_class, "E-Class", "Overflow fund must not be E-Class");
 assert.strictEqual(scbSpill.overflowPicks[0].overflow.eligibility, "ELIGIBLE");
 assert(scbSpill.overflowPicks[0].overflow.data_confidence_pct >= 60, "Overflow fund must prioritize >= 60% data confidence");
+assert.notStrictEqual(scbSpill.overflowPicks[0].overflow.verdict, "HARD_FAIL");
+assert.strictEqual(scbSpill.overflowPicks[0].overflow.category, "GLOBAL_US_INDEX", "Overflow for a core fund must be a core fund");
 
 // 5. Test Bundle A vs Bundle B Comparison (0% gold vs 10% gold)
 const pNoGold = api.normalizeBuilderPrefs({ eq: 70, gold: 0, world: 60, bondWrap: "RMF", esg: "BOND" });
@@ -135,7 +144,18 @@ assert.strictEqual(snapB.summary.goldPct, 10);
 assert(snapA.summary.qualityScore > 0 && snapB.summary.qualityScore > 0);
 assert(snapA.summary.allInCostPct > 0 && snapB.summary.allInCostPct > 0);
 
+// 6. v4.0.2 recommended bundles: 4 variants, the cost variant is never more expensive than the quality variant
+api.state.holdings = [];
+const bundles = api.buildRecommendedBundles(pCore);
+assert.strictEqual(bundles.length, 4);
+const bQ = bundles.find(b => b.key === "QUALITY"), bC = bundles.find(b => b.key === "COST"), bS = bundles.find(b => b.key === "ONE_AMC");
+assert(bQ.picks.length >= 3 && bC.picks.length >= 3);
+assert(bC.summary.allInCostPct <= bQ.summary.allInCostPct + 1e-9, `COST bundle ${bC.summary.allInCostPct} > QUALITY bundle ${bQ.summary.allInCostPct}`);
+assert(bS.summary.amcs.length <= bQ.summary.amcs.length);
+bundles.forEach(b => b.picks.forEach(x => assert.notStrictEqual(x.fund.verdict, "HARD_FAIL", `${b.key} picked HARD_FAIL ${x.code}`)));
+
 console.log("[PASS] Phase 2 Combiner JS Suite OK");
+console.log("  Bundles:", bundles.map(b => `${b.label}: Q${b.summary.qualityScore} cost ${b.summary.allInCostPct}% [${b.picks.map(x => x.code).join(", ")}]${b.sameAs ? " = " + b.sameAs : ""}`).join(" || "));
 console.log("  Core 70/30:", snapA.slots.map(s => `${s.key}=${s.code}(Q${s.quality_score})`).join(" | "), `=> WQ=${snapA.summary.qualityScore}, Cost=${snapA.summary.allInCostPct}%`);
 console.log("  Gold 65/25/10:", snapB.slots.map(s => `${s.key}=${s.code}(Q${s.quality_score})`).join(" | "), `=> WQ=${snapB.summary.qualityScore}, Cost=${snapB.summary.allInCostPct}%`);
 console.log("  Spillover SCBAM (950k/1M, 8.4k/mo):", `remain=${scbSpill.remain}, months=${scbSpill.monthsToCap}, next=${scbSpill.overflowPicks[0].overflow.code}`);

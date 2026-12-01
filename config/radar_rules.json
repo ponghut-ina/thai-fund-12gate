@@ -1,6 +1,6 @@
 {
-  "version": "4.0.1-hybrid",
-  "framework": "v4.0.1 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.0.2-hybrid",
+  "framework": "v4.0.2 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
@@ -214,7 +214,8 @@
     "max_retries": 4,
     "nav_lookback_days": [
       10,
-      40
+      40,
+      120
     ],
     "max_funds_per_discovery_run": 300,
     "_cap_note": "จำนวนคลาสที่ดึงรายละเอียดต่อรอบ discover (หมุนเวียน): กองในพอร์ตดึงเสมอ → กองใหม่ → กองเดิมที่ข้อมูลเก่าสุด ที่เหลือใช้ข้อมูลรอบก่อน ตลาดจริง ~900 คลาสในขอบเขต จะครบภายใน ~3–4 สัปดาห์",
@@ -223,7 +224,8 @@
       "min_keep_ratio_vs_previous": 0.6,
       "max_project_error_ratio": 0.2,
       "require_all_portfolio_funds": true
-    }
+    },
+    "_nav_lookback_note": "ลองหา NAV ย้อนหลัง 10 → 40 → 120 วัน (กองที่ไม่ส่ง NAV ทุกวันยังได้ขนาดกอง/AUM)"
   },
   "overlap_model": {
     "_note": "Gate 10: ประเมินการซ้อนกันระดับประเทศ/ภูมิภาคจากดัชนีของกอง (อ่านจากชื่อ master fund / ดัชนีชี้วัด / ชื่อกอง) แล้วเทียบกับทุกกองในพอร์ต — overlap = ผลรวม min(น้ำหนัก) ของแต่ละกลุ่ม",

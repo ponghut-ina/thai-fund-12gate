@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0.1-hybrid"
+SCHEMA_VERSION = "4.0.2-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -55,6 +55,9 @@ UPGRADE_NOTES = {
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
                      "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
                      "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "4.0.2-hybrid": ("อัปเดต v4.0.2: TER ประมาณการจากคลาสพี่น้อง + ซ่อนคลาสปันผล Thai ESG",
+                     "กองที่ SEC ไม่มีตารางค่าธรรมเนียมของคลาสนั้นใช้ TER ของคลาสอื่นในกองเดียวกัน (ค่าสูงสุด) "
+                     "และติดป้ายประมาณการ · คลาสปันผลของ Thai ESG/ESGX (-D) ถูกซ่อนเหมือน D-Class · เก็บข้อมูลวินิจฉัย NAV"),
     "4.0.1-hybrid": ("อัปเดต v4.0.1: ผลประเมินชุดเดียว + หมวดดัชนีภูมิภาค/ธีม",
                      "ผลประเมิน = ด่านโครงสร้าง → ความครบถ้วนข้อมูล ≥ 60% → คะแนนคุณภาพ ≥ 70 · G1/G2/G9 ไม่ตกทันทีแล้ว · "
                      "G10 ไม่นับคะแนน · MDD เทียบกองดัชนีเดียวกันที่อายุ ≥ 3 ปี · ตราสารหนี้ hedge ตัดสินจากนโยบาย · "
@@ -204,11 +207,22 @@ def asset_type(policy_desc):
     return "OTHER"
 
 
+def is_dividend_class_code(code_upper, class_detail_lower=""):
+    """Dividend unit class inside a tax-wrapper project (Thai ESG / ESGX)."""
+    c = (code_upper or "").upper().strip()
+    if re.search(r"(-L?D|\dD|ESGX?D|\(D\)|ESGX?D\))$", c):
+        return True
+    det = class_detail_lower or ""
+    return ("ปันผล" in det or "dividend" in det) and not any(k in det for k in ("ไม่จ่าย", "สะสม", "accumulat"))
+
+
 def detect_share_class(code, proj_abbr="", class_detail="", tax_type="", name=""):
     c = (code or "").upper().strip()
     flat = re.sub(r"[\s\-_]", "", c)
     tax = re.sub(r"\s", "", (tax_type or "").upper())
     det = (class_detail or "").lower()
+    if ("THAIESG" in tax or "THAIESG" in flat) and is_dividend_class_code(c, det):
+        return "D-Class"      # e.g. "KFGBTHAIESG-D", "ES-DIV70THAIESGX-68D", "SCBTP(ThaiESGD)"
     if "THAIESGX" in tax or "THAIESGX" in flat:
         return "ThaiESGX"
     if "THAIESG" in tax or "THAIESG" in flat:
@@ -613,7 +627,12 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
     # Gate 1: TER
     T1, N1 = "[Empirical/Law: Morningstar 2026]", "Total Expense Ratio (TER)"
     ter = fund.get("ter_pct")
-    if ter is None:
+    ter_est = fund.get("ter_est_pct") if ter is None else None
+    if ter is None and ter_est is not None:
+        add(1, N1, "PASS" if ter_est <= ter_limit else "CAUTION",
+            f"~{ter_est:.2f}% (ประมาณการจากคลาส {fund.get('ter_est_from') or 'อื่น'} ในกองเดียวกัน — SEC ไม่มี TER ของคลาสนี้) "
+            f"เกณฑ์หมวด {ter_limit:.2f}%", T1)
+    elif ter is None:
         add(1, N1, "NO_DATA", "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet", T1)
     elif ter <= ter_limit:
         add(1, N1, "PASS", f"{ter:.2f}% <= เกณฑ์ {ter_limit:.2f}%", T1)
@@ -995,6 +1014,26 @@ def history_years(f, today):
     return (today - d0).days / 365.25
 
 
+def apply_ter_estimates(funds):
+    """TER missing for a class -> highest TER among sibling classes of the same project (conservative estimate).
+    Sources: siblings recorded at enrichment (ter_sibling_pct) + sibling classes present in the universe."""
+    by_proj = {}
+    for f in funds:
+        if f.get("ter_pct") is not None and f.get("proj_id"):
+            by_proj.setdefault(f["proj_id"], []).append((f["ter_pct"], f.get("code")))
+    for f in funds:
+        f.pop("ter_est_pct", None)
+        f.pop("ter_est_from", None)
+        if f.get("ter_pct") is not None:
+            continue
+        cands = [(t, c) for t, c in by_proj.get(f.get("proj_id"), []) if t and t > 0 and c != f.get("code")]
+        if f.get("ter_sibling_pct"):
+            cands.append((f["ter_sibling_pct"], f.get("ter_sibling_from")))
+        if cands:
+            t, c = max(cands, key=lambda x: x[0])
+            f["ter_est_pct"], f["ter_est_from"] = round(float(t), 4), c
+
+
 def compute_mdd_peers(funds, rules, today=None):
     """Median 5Y-MDD per peer group, using only funds with >= N years of history (young funds saw no full drawdown)."""
     import statistics
@@ -1046,6 +1085,9 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         # 1. All-in Annualized Cost (weight 40)
         ter = f.get("ter_pct")
         fe = f.get("frontend_fee_pct")
+        ter_estimated = False
+        if ter is None and f.get("ter_est_pct") is not None:
+            ter, ter_estimated = f["ter_est_pct"], True
         if ter is None:
             cost_score, cost_status, all_in, cost_comp = None, "NO_DATA", None, None
         elif ter == 0.0 and _is_young_fund(f.get("regis_date"), today, young_days):
@@ -1056,7 +1098,7 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
             all_in = round(ter + fe_ann + wht, 4)
             c_best, c_worst = cost_anchors.get(pb, [0.15, 1.50])
             cost_score = _lin_score(all_in, float(c_best), float(c_worst))
-            cost_status = "OK"
+            cost_status = "ESTIMATED_SIBLING" if ter_estimated else "OK"
             cost_comp = {
                 "ter_pct": ter,
                 "frontend_ann_pct": fe_ann,
@@ -1316,6 +1358,11 @@ def nav_for_class(latest_by_cls, fund_class_name, n_classes):
         return latest_by_cls["main"]
     if n_classes == 1 and len(latest_by_cls) == 1:
         return next(iter(latest_by_cls.values()))
+    if nk and len(nk) >= 4:      # "KKP PGE-UH-E" vs "PGE-UH-E" — only one unambiguous class
+        cands = [r for k, r in latest_by_cls.items()
+                 if len(norm_code(k)) >= 4 and norm_code(k) != "MAIN" and (nk.endswith(norm_code(k)) or norm_code(k).endswith(nk))]
+        if len(cands) == 1:
+            return cands[0]
     return None
 
 
@@ -1415,6 +1462,16 @@ def apply_nav(fund, proj_data, n_classes):
     if proj_aum:
         fund["aum_thb_m"] = round(proj_aum / 1e6, 2)
         fund["aum_basis"] = basis
+    rows = proj_data.get("nav") or []
+    if not r:      # diagnostics: why no NAV for this class (empty window vs class-name mismatch)
+        fund["diag_nav"] = {
+            "rows_project": len(rows),
+            "classes_seen": sorted({str(x.get("fund_class_name")) for x in rows})[:12],
+            "latest_date": max((str(x.get("nav_date") or "") for x in rows), default=None),
+            "checked": today_ict().isoformat(),
+        }
+    else:
+        fund.pop("diag_nav", None)
 
 
 def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
@@ -1468,6 +1525,20 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
             "classes_seen": sorted({str(r.get("fund_class_name")) for r in all_fee})[:12],
             "fee_types_seen": sorted({str(r.get("fee_type_desc"))[:40] for r in fees})[:12],
         }
+        by_cls = {}
+        for r in all_fee:
+            by_cls.setdefault(str(r.get("fund_class_name") or "main"), []).append(r)
+        sib = []
+        for cname, rws in by_cls.items():
+            if norm_code(cname) == norm_code(cls):
+                continue
+            t, _fe = fee_values(rws)
+            if t is not None and t > 0:
+                sib.append((t, cname))
+        if sib:
+            t, cname = max(sib)
+            fund["ter_sibling_pct"], fund["ter_sibling_from"] = t, cname
+
 
     st = latest_row(rows_for_class(proj_data.get("statistics", []), cls, n_classes))
     if st:
@@ -1696,6 +1767,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
         "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history",
+        "ter_est_pct", "ter_est_from",
     )
     for f in funds:
         f = undo_override(dict(f))
@@ -1756,6 +1828,16 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
 
     compute_overlaps(out, rules)  # Gate 10
 
+    excl_classes = set(rules.get("scope", {}).get("exclude_share_classes", []))
+    kept = []
+    for f in out:
+        if f.get("share_class") in ("ThaiESG", "ThaiESGX") and is_dividend_class_code(f.get("code")):
+            f["share_class"] = "D-Class"
+        if f.get("share_class") in excl_classes and not f.get("in_portfolio"):
+            continue      # e.g. dividend classes discovered by an older rule set
+        kept.append(f)
+    out[:] = kept
+    apply_ter_estimates(out)
     for f in out:
         f["peer_bucket"] = compute_peer_bucket(f, rules)
     compute_mdd_peers(out, rules, today or today_ict())

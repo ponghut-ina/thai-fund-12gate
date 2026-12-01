@@ -253,11 +253,13 @@ def backfill_live_nav(api: SecApi, rules: dict, universe_funds: list, cache_doc:
         if bf_since and bf_since <= desired_ym:
             continue
         in_port = any(f.get("in_portfolio") for f in flist)
-        best_q = max((f.get("quality_score") or 0.0) for f in flist)
-        need.append((not in_port, -best_q, pid, desired_ym))
+        # v4.0.2: PASS before CAUTION before "ข้อมูลไม่พอ" — a data-poor fund with Q 100 must not jump the queue
+        v_rank = min({"PASS": 0, "CAUTION": 1, "INCOMPLETE": 2}.get(f.get("verdict"), 3) for f in flist)
+        best_q = max((f.get("quality_score") or 0.0) for f in flist if {"PASS": 0, "CAUTION": 1, "INCOMPLETE": 2}.get(f.get("verdict"), 3) == v_rank)
+        need.append((not in_port, v_rank, -best_q, pid, desired_ym))
 
     need.sort()
-    selected = need[:limit]
+    selected = [(a, c, d, e) for a, _v, c, d, e in need[:limit]]
     print(f"[..] Quant NAV backfill: {len(need)} projects pending, fetching {len(selected)} this run", flush=True)
 
     breaker = ds.Breaker()

@@ -156,7 +156,7 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         doc = ds.load_json(ROOT / "data" / "universe.json")
         self.assertTrue(str(doc["schema_version"]).startswith("4.0"), doc["schema_version"])
         funds = doc["funds"]
-        self.assertEqual(len(funds), 304)
+        self.assertGreaterEqual(len(funds), 300)   # grows with every discover run
         self.assertEqual(sum(1 for f in funds if f.get("in_portfolio")), 4)
 
         for f in funds:
@@ -209,7 +209,7 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         live = doc["funds"]
         out = ds.finalize([dict(f) for f in live], self.rules, ov, pins, {f["uid"]: f for f in live},
                           {ds.norm_code(f["code"]): f for f in live}, "daily", "2026-11-30", today=self.today)
-        self.assertEqual(len(out), len(live))
+        self.assertLessEqual(len(out), len(live))   # dividend classes of Thai ESG are hidden since v4.0.2
         for f in out:
             self.assertIn(f["verdict"], ("PASS", "CAUTION", "INCOMPLETE", "HARD_FAIL"))
             self.assertEqual(f["verdict"] == "HARD_FAIL", f["eligibility"] == "HARD_FAIL", f["code"])
@@ -224,8 +224,31 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertEqual(by["SCBWORLD(E)"]["category"], "GLOBAL_US_INDEX")
         self.assertEqual(by["PRINCIPAL iGOLD-E"]["category"], "GOLD_SATELLITE")
         self.assertEqual(by["AIA-ST"]["eligibility"], "ELIGIBLE")
+        self.assertFalse(any(f["share_class"] == "D-Class" and not f["in_portfolio"] for f in out))   # v4.0.2: hidden
+        est = [f for f in out if f.get("ter_est_pct") is not None]
+        self.assertTrue(all(f["ter_pct"] is None for f in est))
+        self.assertTrue(all(f["quality_breakdown"]["cost"]["status"] == "ESTIMATED_SIBLING" for f in est))
         for code in ("SCBWORLD(E)", "KKP US500-UH-E", "KKP INRMF", "KKP GB THAI ESG"):
             self.assertEqual(by[code]["verdict"], "PASS", code)
+
+    def test_v402_dividend_classes_and_ter_estimates(self):
+        for code in ("KFGBTHAIESG-D", "ES-DIV70THAIESGX-68D", "ES-DIV70THAIESGX-LD", "KFTHAIESGD", "SCBTP(THAIESGD)"):
+            self.assertEqual(ds.detect_share_class(code, tax_type="Thai ESG"), "D-Class", code)
+        for code in ("KFGBTHAIESG-A", "K-70THAIESGX-68", "SCBTB(THAIESGE)", "KF70-THAIESGX-L"):
+            self.assertIn(ds.detect_share_class(code, tax_type="Thai ESG"), ("ThaiESG", "ThaiESGX"), code)
+        funds = [
+            {"code": "X(E)", "proj_id": "P1", "ter_pct": None},
+            {"code": "X(A)", "proj_id": "P1", "ter_pct": 0.85},
+            {"code": "Y(E)", "proj_id": "P2", "ter_pct": None, "ter_sibling_pct": 0.40, "ter_sibling_from": "Y(A)"},
+            {"code": "Z", "proj_id": "P3", "ter_pct": None},
+        ]
+        ds.apply_ter_estimates(funds)
+        self.assertEqual((funds[0]["ter_est_pct"], funds[0]["ter_est_from"]), (0.85, "X(A)"))
+        self.assertNotIn("ter_est_pct", funds[1])               # real SEC TER is never replaced
+        self.assertEqual(funds[2]["ter_est_pct"], 0.40)
+        self.assertNotIn("ter_est_pct", funds[3])
+        latest = {"PGE-UH-E": {"last_val": "10.5", "nav_date": "2026-11-27"}, "PGE-UH-A": {"last_val": "10.1"}}
+        self.assertEqual(ds.nav_for_class(latest, "KKP PGE-UH-E", 7)["last_val"], "10.5")
 
     def test_phase2_combiner_js_suite(self):
         node = shutil.which("node")

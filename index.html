@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.1</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.2</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -190,7 +190,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.1 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.2 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -519,6 +519,9 @@
 
         <!-- Bundle Scorecard Summary Bar -->
         <div id="builderSummaryBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+        <!-- v4.0.2: several complete bundles side by side (each "best" for a different priority) -->
+        <div id="builderBundlesBox" class="space-y-2"></div>
 
         <!-- Slots Result List -->
         <div id="builderResult" class="space-y-3"></div>
@@ -1291,7 +1294,11 @@
       const hfChip = elig === "HARD_FAIL"
         ? ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full badge-fail">HARD FAIL</span>`
         : "";
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${confChip}${hfChip}`;
+      const usdChip = isUsdClass(f)
+        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="ซื้อขายเป็นดอลลาร์ — ผู้ลงทุนรับความเสี่ยงค่าเงินเอง">คลาส USD</span>` : "";
+      const estChip = f.ter_pct == null && f.ter_est_pct != null
+        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>` : "";
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${confChip}${hfChip}${usdChip}${estChip}`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
     function fundByCode(code) {
@@ -1930,7 +1937,7 @@
             <div class="space-y-2 text-xs border-t border-slate-100 pt-3">
               <div><span class="text-slate-500">หมวด:</span> <span class="text-slate-800">${escapeHtml(CAT_LABELS[f.category] || f.category)}${f.in_portfolio ? ` · <strong class="text-emerald-700">อยู่ในพอร์ต</strong>` : ""}</span></div>
               <div><span class="text-slate-500">Master / สินทรัพย์:</span> <strong class="text-slate-800">${safeText(f.master_fund || f.name_th)}</strong></div>
-              <div><span class="text-slate-500">ต้นทุนรวม (All-in):</span> <strong class="text-emerald-700">${f.all_in_cost_pct != null ? `${Number(f.all_in_cost_pct).toFixed(2)}%/ปี` : "-"}</strong>${f.ter_pct != null ? ` <span class="text-slate-400">(TER ${Number(f.ter_pct).toFixed(2)}%)</span>` : ""}</div>
+              <div><span class="text-slate-500">ต้นทุนรวม (All-in):</span> <strong class="text-emerald-700">${f.all_in_cost_pct != null ? `${Number(f.all_in_cost_pct).toFixed(2)}%/ปี` : "-"}</strong>${f.ter_pct != null ? ` <span class="text-slate-400">(TER ${Number(f.ter_pct).toFixed(2)}%)</span>` : (f.ter_est_pct != null ? ` <span class="text-slate-400">(TER ~${Number(f.ter_est_pct).toFixed(2)}% ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})</span>` : "")}</div>
               <div><span class="text-slate-500">นโยบายค่าเงิน:</span> <span class="text-slate-800">${fxTxt}</span></div>
               <div><span class="text-slate-500">โครงสร้างภาษี/คลาส:</span> <span class="text-slate-800">${taxTxt}</span></div>
               <div><span class="text-slate-500">เพดานพิเศษ:</span> <span class="text-indigo-700 font-medium">${safeText(f.e_class_cap_note, "ไม่มีเพดาน E-Class")}</span></div>
@@ -1982,7 +1989,7 @@
       if (qBox) {
         const qb = f.quality_breakdown || {};
         const dims = [
-          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี` : "รอข้อมูล"],
+          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : ""}` : "รอข้อมูล"],
           ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล (Renormalized)"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
             : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
@@ -2537,9 +2544,11 @@
       // suggested overflow: for each E-Class fund, the best non-E fund tracking the same index (not already held)
       const overflowFor = g => {
         const held = new Set(state.holdings.map(h => normCode(h.code)));
+        const thrOv = Number(state.overlapModel?.caution_min_pct ?? 80);
         const picks = g.funds.map(src => {
           const best = (state.universe.funds || [])
-            .filter(f => f.overlap_profile && f.overlap_profile === src.overlap_profile && f.category === src.category && f.share_class !== "E-Class"
+            .filter(f => f.overlap_profile && (f.overlap_profile === src.overlap_profile || pairOverlapPct(f, src, state.overlapModel) >= thrOv)
+              && f.category === src.category && f.share_class !== "E-Class"
               && !held.has(normCode(f.code)) && f.verdict !== "HARD_FAIL" && !isUsdClass(f))
             .sort(byQuality)[0];
           return best ? (g.funds.length > 1 ? `${best.code} (แทน ${src.code})` : best.code) : null;
@@ -2846,6 +2855,7 @@
       p.esgQuota = Math.max(0, Number(p.esgQuota) || 0);
       p.preferE = !!p.preferE;
       if (!["ANY_BEST", "MAX_2_AMC", "SINGLE_AMC"].includes(p.amcMode)) p.amcMode = "ANY_BEST";
+      if (!["QUALITY", "COST"].includes(p.rankMode)) p.rankMode = "QUALITY";
       return p;
     }
 
@@ -2892,6 +2902,11 @@
       return new Set(Object.keys(sums).filter(a => sums[a] >= 0.85 * E_CLASS_CAPS_BY_AMC[a]));
     }
 
+    // v4.0.2: the "no pair overlapping >= 80%" rule is about equity/gold concentration. Two Thai bond funds
+    // (e.g. an RMF buffer and a Thai ESG government-bond fund) serve different purposes and may overlap freely.
+    const isRiskSide = f => ["EQUITY", "GOLD", "BALANCED"].includes(f?.peer_bucket);
+    const overlapBlocks = (a, b, model, thrPct) => isRiskSide(a) && isRiskSide(b) && pairOverlapPct(a, b, model) >= thrPct;
+
     function pairOverlapPct(a, b, model) {
       if (!a || !b) return 0;
       const mfA = normCode(a.master_fund_sec || a.master_fund);
@@ -2910,8 +2925,9 @@
       const isE = f.share_class === "E-Class";
       const eRank = p.preferE ? (isE && !full.has(f.amc) ? 0 : (isE ? 2 : 1)) : (isE && full.has(f.amc) ? 2 : 0);
       const qScore = f.quality_score != null ? -f.quality_score : 999;
-      const cost = f.all_in_cost_pct ?? f.ter_pct ?? 99;
+      const cost = f.all_in_cost_pct ?? f.ter_pct ?? f.ter_est_pct ?? 99;
       const aum = -(f.aum_thb_m ?? 0);
+      if (p.rankMode === "COST") return [fx, confRank, verdictRank(f.verdict), cost, qScore, eRank, aum];
       return [fx, confRank, eRank, qScore, cost, aum];
     }
 
@@ -2938,7 +2954,7 @@
         const orderedSlots = [...slots].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1));
         orderedSlots.forEach(slot => {
           const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f) && !isUsdClass(f))
-            .filter(f => !picked.some(q => pairOverlapPct(f, q, model) >= thrPct));
+            .filter(f => !picked.some(q => overlapBlocks(f, q, model, thrPct)));
           let pool = basePool;
           let amcFallback = false;
           if (allowedAmcs && allowedAmcs.size > 0) {
@@ -2976,7 +2992,7 @@
         const orderedSlots = [...slots].sort((a, b) => (b.weight ?? -1) - (a.weight ?? -1));
         orderedSlots.forEach(slot => {
           const basePool = funds.filter(f => slot.filter(f) && isFundEligible(f) && !isUsdClass(f))
-            .filter(f => !picked.some(q => pairOverlapPct(f, q, model) >= thrPct));
+            .filter(f => !picked.some(q => overlapBlocks(f, q, model, thrPct)));
           let pool = basePool, amcFallback = false;
           if (pickedAmcs.size >= 2) {
             const constrained = basePool.filter(f => pickedAmcs.has(f.amc));
@@ -3030,6 +3046,7 @@
       let maxOverlapPct = 0, maxOverlapPair = "-";
       for (let i = 0; i < picks.length; i++) {
         for (let j = i + 1; j < picks.length; j++) {
+          if (!(isRiskSide(picks[i]) && isRiskSide(picks[j]))) continue;   // bond × bond is not concentration risk
           const ov = pairOverlapPct(picks[i], picks[j], model);
           if (ov >= maxOverlapPct) {
             maxOverlapPct = ov;
@@ -3100,18 +3117,16 @@
           if (!alreadyHeld) plannedLump += al.lumpBaht;
           monthlyDca += al.dcaBaht;
 
+          const thr = Number(state.overlapModel?.caution_min_pct ?? 80);
           const sameProfile = funds.filter(cand =>
             isFundEligible(cand) &&
             !isUsdClass(cand) &&
             cand.category === f.category &&
             cand.share_class !== "E-Class" &&
             !pickedCodes.has(normCode(cand.code)) &&
-            ((f.overlap_profile && cand.overlap_profile === f.overlap_profile) || (!f.overlap_profile && cand.category === f.category && cand.peer_bucket === f.peer_bucket))
-          ).sort((a, b) => {
-            const cA = (a.data_confidence_pct ?? 100) >= 60 ? 0 : 1;
-            const cB = (b.data_confidence_pct ?? 100) >= 60 ? 0 : 1;
-            return (cA - cB) || ((b.quality_score ?? -1) - (a.quality_score ?? -1)) || ((a.all_in_cost_pct ?? 99) - (b.all_in_cost_pct ?? 99));
-          });
+            ((f.overlap_profile && (cand.overlap_profile === f.overlap_profile || pairOverlapPct(cand, f, state.overlapModel) >= thr))
+              || (!f.overlap_profile && cand.category === f.category && cand.peer_bucket === f.peer_bucket))
+          ).sort(byQuality);
 
           return { sourceCode: f.code, overflow: sameProfile[0] || null };
         });
@@ -3135,6 +3150,88 @@
         });
       });
       return out;
+    }
+
+    // v4.0.2: "best" depends on what you value, so show several complete bundles side by side.
+    function recommendedBundleVariants(base) {
+      const b = normalizeBuilderPrefs({ ...base, rankMode: "QUALITY" });
+      // FX variant = the opposite of what the quality bundle's equity picks already are (so it adds a real choice)
+      let fxAlt = b.fx === "HEDGED" ? "UNHEDGED" : "HEDGED";
+      if (b.fx === "ANY") {
+        const eqPicks = runBuilder({ ...b, amcMode: "ANY_BEST" }, {}).filter(r => r.pick && r.slot.equity).map(r => fxClass(r.pick));
+        if (eqPicks.length && eqPicks.filter(x => x === "HEDGED").length * 2 >= eqPicks.length) fxAlt = "UNHEDGED";
+      }
+      return [
+        { key: "QUALITY", label: "คุณภาพสูงสุด", hint: "คะแนนคุณภาพสูงสุดต่อช่อง ข้ามค่ายได้", prefs: { ...b, amcMode: "ANY_BEST" } },
+        { key: "COST", label: "ต้นทุนต่ำสุด", hint: "เฉพาะกองผ่านเกณฑ์ เรียงต้นทุนรวมต่อปีต่ำสุดก่อน", prefs: { ...b, amcMode: "ANY_BEST", rankMode: "COST" } },
+        { key: "ONE_AMC", label: "บลจ. เดียว", hint: "รวมไว้ที่เดียว เปิดบัญชี/ติดตามง่าย", prefs: { ...b, amcMode: "SINGLE_AMC" } },
+        { key: "FX", label: fxAlt === "HEDGED" ? "หุ้นแบบ hedge ค่าเงิน" : "หุ้นแบบไม่ hedge", hint: fxAlt === "HEDGED" ? "ลดผลกระทบค่าเงินบาท/ดอลลาร์" : "รับความเสี่ยงค่าเงินเต็มที่ (มักต้นทุนต่ำกว่า)", prefs: { ...b, amcMode: "ANY_BEST", fx: fxAlt } }
+      ];
+    }
+
+    function buildRecommendedBundles(base) {
+      const seen = new Map();
+      return recommendedBundleVariants(base).map(v => {
+        const prefs = normalizeBuilderPrefs(v.prefs);
+        const res = runBuilder(prefs, {});
+        const summary = computeBundleSummary(res, prefs, state.dcaBudget);
+        const picks = res.filter(r => r.pick).map(r => ({ key: r.slot.key, label: r.slot.label, code: r.pick.code, fund: r.pick }));
+        const sig = picks.map(x => `${x.key}:${x.code}`).sort().join("|");
+        const sameAs = seen.get(sig) || null;
+        if (!sameAs) seen.set(sig, v.label);
+        let xr = null;
+        if (state.quantMatrix) {
+          try { xr = computePortfolioXray(itemsFromBuilderResult(res), state.quantMatrix, { riskFreeRate: state.xrayRf, rebalMode: state.xrayRebal || "SEMI_ANNUAL", dcaMonthly: 20000 }); }
+          catch (e) { xr = null; }
+        }
+        return { ...v, prefs, res, summary, picks, sameAs, xr };
+      });
+    }
+
+    function renderRecommendedBundles(base) {
+      const box = document.getElementById("builderBundlesBox");
+      if (!box) return;
+      const bundles = buildRecommendedBundles(base);
+      state.recommendedBundles = bundles;
+      const fmtPct = (v, d = 2) => v == null || !Number.isFinite(Number(v)) ? "-" : `${Number(v).toFixed(d)}%`;
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-bold text-slate-900">ชุดแนะนำอัตโนมัติ — "ดีที่สุด" ขึ้นกับว่าคุณให้ความสำคัญกับอะไร</div>
+          <div class="text-[11px] text-slate-500">ใช้สัดส่วนหุ้น/หนี้/ทอง ตามที่ตั้งไว้ด้านบน · X-Ray ใช้ NAV รายเดือนจริง</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+          ${bundles.map(b => {
+            const s = b.summary;
+            const xr = b.xr;
+            const xrTxt = !xr ? "X-Ray: กำลังโหลดข้อมูล"
+              : xr.insufficientData ? `X-Ray: ข้อมูล NAV ไม่พอ${xr.missingCodes?.length ? ` (${escapeHtml(xr.missingCodes.join(", "))})` : ""}`
+              : `X-Ray ${xr.overlapMonths} ด.: CAGR ${fmtPct(xr.cagrPct)} · Vol ${fmtPct(xr.annVolPct)} · Sharpe ${xr.sharpe ?? "-"} · MDD ${fmtPct(xr.trueMddPct)}`;
+            return `
+            <div class="p-3 rounded-xl border ${b.key === "QUALITY" ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white"} space-y-1.5 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-slate-900">${escapeHtml(b.label)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(b.hint)}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-bold text-slate-900">${s.qualityScore != null ? s.qualityScore : "-"}<span class="text-[10px] font-medium text-slate-500">/100</span></div>
+                  <div class="text-[10px] text-slate-500">ต้นทุน ${fmtPct(s.allInCostPct)}/ปี</div>
+                </div>
+              </div>
+              ${b.sameAs ? `<div class="text-[11px] text-slate-500">ผลลัพธ์เหมือนชุด "${escapeHtml(b.sameAs)}"</div>` : `
+              <div class="space-y-0.5 text-[11px]">
+                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold text-slate-800 hover:text-emerald-700 hover:underline truncate">${escapeHtml(x.code)}</button><span class="text-slate-400 whitespace-nowrap">${x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
+              </div>`}
+              <div class="text-[10px] text-slate-500">บลจ. ${s.amcs.length} (${escapeHtml(s.amcs.join(", "))}) · ไม่ hedge ${Math.round(s.unhedgedPct ?? 0)}% · ซ้อนสูงสุด ${fmtPct(s.maxOverlapPct, 1)}</div>
+              <div class="text-[10px] text-slate-500">${xrTxt}</div>
+              <div class="flex gap-1.5 pt-1 mt-auto">
+                <button type="button" data-use-bundle="${b.key}" class="use-bundle-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white">ใช้ชุดนี้</button>
+                <button type="button" data-save-bundle="${b.key}" data-save-slot="A" class="save-rec-bundle-btn text-[11px] font-semibold px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">เป็นชุด A</button>
+                <button type="button" data-save-bundle="${b.key}" data-save-slot="B" class="save-rec-bundle-btn text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">เป็นชุด B</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
     }
 
     function snapshotBundle(label, prefs, res, dcaBudget) {
@@ -3228,6 +3325,7 @@
       if (f.quality_score != null) bits.push(`Q ${Number(f.quality_score).toFixed(1)}/100 (${f.data_confidence_pct ?? 0}%)`);
       if (f.all_in_cost_pct != null) bits.push(`All-in ${Number(f.all_in_cost_pct).toFixed(2)}%`);
       if (f.ter_pct != null) bits.push(`TER ${f.ter_pct.toFixed(2)}%`);
+      else if (f.ter_est_pct != null) bits.push(`TER ~${f.ter_est_pct.toFixed(2)}% (ประมาณการ)`);
       if (f.td_pct != null) bits.push(`TD ${f.td_pct > 0 ? "+" : ""}${f.td_pct.toFixed(2)}%/ปี`);
       if (f.max_dd_5y_pct != null) bits.push(`MDD5Y ${f.max_dd_5y_pct.toFixed(1)}%`);
       if (f.aum_thb_m != null) bits.push(`AUM ${Math.round(f.aum_thb_m).toLocaleString("th-TH")} ลบ.`);
@@ -3346,9 +3444,11 @@
         }
       }
 
+      renderRecommendedBundles(p);
+
       const note = document.getElementById("builderNote");
       const scanned = (state.universe?.funds || []).length;
-      note.textContent = `คัดจาก ${scanned} กองที่สแกนแล้ว · เกณฑ์: ELIGIBLE → Overlap < 80% → Confidence >= 60% → E-Class → Quality Score สูงสุด → All-in Cost ต่ำสุด`;
+      note.textContent = `คัดจาก ${scanned} กองที่สแกนแล้ว · เกณฑ์: ผ่านด่านโครงสร้าง → ฝั่งหุ้น/ทองซ้อนกัน < 80% → ข้อมูลครบ ≥ ${V401.minConf}% → E-Class → ${state.builder?.rankMode === "COST" ? "ต้นทุนรวมต่ำสุด → คะแนนคุณภาพ" : "คะแนนคุณภาพสูงสุด → ต้นทุนรวมต่ำสุด"}`;
       document.getElementById("builderReplaceBtn").textContent = state.builderConfirm ? "กดอีกครั้งเพื่อยืนยันแทนที่ทั้งหมด" : "แทนที่พอร์ตทั้งหมด";
       renderBundleCompare();
       renderQuantXray();
@@ -3992,6 +4092,33 @@
         applyBuilder("replace");
         return;
       }
+      const useBundleBtn = e.target.closest(".use-bundle-btn");
+      if (useBundleBtn) {
+        const b = (state.recommendedBundles || []).find(x => x.key === useBundleBtn.dataset.useBundle);
+        if (b) {
+          state.builder = normalizeBuilderPrefs(b.prefs);
+          state.builderPicks = Object.fromEntries(b.picks.map(x => [x.key, x.code]));
+          state.builderConfirm = false;
+          safeSetStorage(BUILDER_KEY, state.builder);
+          renderBuilder();
+          showToast(`ใช้ชุด "${b.label}" แล้ว — กดปุ่มด้านล่างเพื่อนำเข้าพอร์ต`);
+        }
+        return;
+      }
+      const saveRecBtn = e.target.closest(".save-rec-bundle-btn");
+      if (saveRecBtn) {
+        const b = (state.recommendedBundles || []).find(x => x.key === saveRecBtn.dataset.saveBundle);
+        if (b) {
+          const slot = saveRecBtn.dataset.saveSlot;
+          const snap = snapshotBundle(`ชุด ${slot}: ${b.label}`, b.prefs, b.res, state.dcaBudget);
+          if (slot === "A") state.bundleA = snap; else state.bundleB = snap;
+          safeSetStorage(BUNDLES_KEY, { A: state.bundleA, B: state.bundleB });
+          renderBundleCompare();
+          if (state.xraySource === "compare_ab") renderQuantXray();
+          showToast(`บันทึก "${b.label}" เป็นชุด ${slot} แล้ว`);
+        }
+        return;
+      }
       const altBtn = e.target.closest(".builder-alt");
       if (altBtn) {
         state.builderPicks[altBtn.dataset.slot] = altBtn.dataset.code;
@@ -4404,6 +4531,8 @@
       ensureV4ClientFields,
       normalizeV401,
       V401,
+      buildRecommendedBundles,
+      overlapBlocks,
       computePairwiseCorrelation,
       computePortfolioXray,
       itemsFromBuilderResult
