@@ -1,5 +1,605 @@
 [
   {
+    "id": "evt-score_up-SCBTBA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTB(A)",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTB(A)",
+    "detail": "จาก 66 เป็น 100 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-score_up-SCBLT1E-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBLT1(E)",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBLT1(E)",
+    "detail": "จาก 0 เป็น 100 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-watch-aum300-SCBCAMODERATE-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBCA-MODERATE",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): SCBCA-MODERATE",
+    "detail": "AUM ลดลงมาอยู่ที่ 132.9 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-watch-aum300-SCBCAENHANCED-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBCA-ENHANCED",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): SCBCA-ENHANCED",
+    "detail": "AUM ลดลงมาอยู่ที่ 212.1 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-watch-SCBCALIGHT-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBCA-LIGHT",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBCA-LIGHT",
+    "detail": "จาก 56 เป็น 45 (HARD_FAIL)"
+  },
+  {
+    "id": "evt-watch-hf-SCBCALIGHT-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBCA-LIGHT",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "[HARD-FAIL] SCBCA-LIGHT",
+    "detail": "ไม่ผ่าน: AUM 12.3 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-SCBCALIGHT-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBCA-LIGHT",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: SCBCA-LIGHT",
+    "detail": "AUM เหลือ 12.3 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-score_up-SCBRMGWP-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBRMGWP",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBRMGWP",
+    "detail": "จาก 45 เป็น 55 (CAUTION)"
+  },
+  {
+    "id": "evt-watch-aum300-SCBRMGWP-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBRMGWP",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): SCBRMGWP",
+    "detail": "AUM ลดลงมาอยู่ที่ 220.4 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-watch-aum300-SCBRMGW-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBRMGW",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): SCBRMGW",
+    "detail": "AUM ลดลงมาอยู่ที่ 84.7 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-score_up-KTUSRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "KT-US RMF",
+    "amc": "KTAM",
+    "category": "RMF",
+    "title": "คะแนนคุณภาพเปลี่ยน: KT-US RMF",
+    "detail": "จาก 6 เป็น 21 (CAUTION)"
+  },
+  {
+    "id": "evt-watch-aum300-SCBRMSEMI-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBRMSEMI",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): SCBRMSEMI",
+    "detail": "AUM ลดลงมาอยู่ที่ 61.9 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-watch-aum300-MGALLRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "MGALL-RMF",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): MGALL-RMF",
+    "detail": "AUM ลดลงมาอยู่ที่ 102.5 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-watch-hf-MCR-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "M-CR",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "[HARD-FAIL] M-CR",
+    "detail": "ไม่ผ่าน: AUM 28.6 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-MCR-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "M-CR",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: M-CR",
+    "detail": "AUM เหลือ 28.6 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-hf-SCBRMKEQ-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBRMKEQ",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] SCBRMKEQ",
+    "detail": "ไม่ผ่าน: AUM 18.1 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-SCBRMKEQ-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "SCBRMKEQ",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: SCBRMKEQ",
+    "detail": "AUM เหลือ 18.1 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-hf-KATECHRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "K-ATECHRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] K-ATECHRMF",
+    "detail": "ไม่ผ่าน: AUM 16.2 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-KATECHRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "K-ATECHRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: K-ATECHRMF",
+    "detail": "AUM เหลือ 16.2 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-hf-KGNEXTRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "K-GNEXTRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] K-GNEXTRMF",
+    "detail": "ไม่ผ่าน: AUM 22.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-KGNEXTRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "K-GNEXTRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: K-GNEXTRMF",
+    "detail": "AUM เหลือ 22.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-new_fund-BM70TESGX-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BM70-TESGX",
+    "amc": "BBLAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BM70-TESGX",
+    "detail": "THAI_ESG_ESGX / OTHER — คุณภาพ 68/100 (ข้อมูล 85%) CAUTION"
+  },
+  {
+    "id": "evt-watch-aum300-MSOVTHAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "MSOV-ThaiESG",
+    "amc": "MFC",
+    "category": "THAI_ESG_ESGX",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): MSOV-ThaiESG",
+    "detail": "AUM ลดลงมาอยู่ที่ 172.9 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-new_fund-ESDIVTHAIESGXLA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-DIVTHAIESGX-LA",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-LA",
+    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) CAUTION"
+  },
+  {
+    "id": "evt-score_up-SCBTATHAIESGA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTA(ThaiESGA)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTA(ThaiESGA)",
+    "detail": "จาก 7 เป็น 18 (CAUTION)"
+  },
+  {
+    "id": "evt-score_up-SCBTDTHAIESGA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTD(ThaiESGA)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTD(ThaiESGA)",
+    "detail": "จาก 0 เป็น 12 (CAUTION)"
+  },
+  {
+    "id": "evt-score_up-SCBTBTHAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTB(ThaiESG)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTB(ThaiESG)",
+    "detail": "จาก 66 เป็น 100 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-new_fund-ESDIVTHAIESGXA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-DIVTHAIESGX-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-A",
+    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 16/100 (ข้อมูล 50%) INCOMPLETE"
+  },
+  {
+    "id": "evt-new_fund-BMDIVTESGX-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BMDIV-TESGX",
+    "amc": "BBLAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BMDIV-TESGX",
+    "detail": "THAI_ESG_ESGX / OTHER — คุณภาพ 77/100 (ข้อมูล 85%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-BEQDTESGX-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BEQD-TESGX",
+    "amc": "BBLAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BEQD-TESGX",
+    "detail": "THAI_ESG_ESGX / OTHER — คุณภาพ 28/100 (ข้อมูล 85%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-ESDIVTHAIESGX68D-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-DIVTHAIESGX-68D",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-68D",
+    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-ESDIVTHAIESGXLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-DIVTHAIESGX-LD",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-LD",
+    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) HARD_FAIL"
+  },
+  {
+    "id": "evt-watch-aum300-MT25THAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "MT25-ThaiESG",
+    "amc": "MFC",
+    "category": "THAI_ESG_ESGX",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): MT25-ThaiESG",
+    "detail": "AUM ลดลงมาอยู่ที่ 174.9 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-score_up-SCBTATHAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTA(ThaiESG)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTA(ThaiESG)",
+    "detail": "จาก 7 เป็น 18 (HARD_FAIL)"
+  },
+  {
+    "id": "evt-new_fund-ESDIVTHAIESGXD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-DIVTHAIESGX-D",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-D",
+    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 16/100 (ข้อมูล 50%) HARD_FAIL"
+  },
+  {
+    "id": "evt-watch-aum300-MFLEXTHAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "WATCH",
+    "code": "MFLEX-ThaiESG",
+    "amc": "MFC",
+    "category": "THAI_ESG_ESGX",
+    "title": "แจ้งเตือนขนาดกองทุน (AUM): MFLEX-ThaiESG",
+    "detail": "AUM ลดลงมาอยู่ที่ 135.2 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
+  },
+  {
+    "id": "evt-score_up-SCBTDTHAIESG-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTD(ThaiESG)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBTD(ThaiESG)",
+    "detail": "จาก 0 เป็น 12 (HARD_FAIL)"
+  },
+  {
+    "id": "evt-new_fund-SCBGOLDE-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBGOLDE",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDE",
+    "detail": "GOLD_SATELLITE / E-Class — คุณภาพ 98/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-SCBGOLDHE-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBGOLDHE",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDHE",
+    "detail": "GOLD_SATELLITE / E-Class — คุณภาพ 86/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-SCBGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBGOLD",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLD",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 81/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-GLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "GLD",
+    "amc": "KTAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): GLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 77/100 (ข้อมูล 100%) PASS"
+  },
+  {
+    "id": "evt-new_fund-BGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BGOLD",
+    "amc": "BBLAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BGOLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 69/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-UOBSGN-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "UOBSG-N",
+    "amc": "UOBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): UOBSG-N",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 69/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-SCBGOLDH-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBGOLDH",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDH",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 66/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-BGOLDRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BGOLDRMF",
+    "amc": "BBLAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BGOLDRMF",
+    "detail": "GOLD_SATELLITE / RMF — คุณภาพ 65/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-SCBGOLDHRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBGOLDHRMF",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDHRMF",
+    "detail": "GOLD_SATELLITE / RMF — คุณภาพ 59/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KTGOLDUHUSDA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "KT-GOLDUH-USD-A",
+    "amc": "KTAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-GOLDUH-USD-A",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 56/100 (ข้อมูล 60%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KTGOLDUHA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "KT-GOLDUH-A",
+    "amc": "KTAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-GOLDUH-A",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 55/100 (ข้อมูล 85%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-BCAPGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "BCAP-GOLD",
+    "amc": "BBLAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BCAP-GOLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 50/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-ESGOLDRMFUH-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-GOLDRMF-UH",
+    "amc": "EASTSPRING",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOLDRMF-UH",
+    "detail": "GOLD_SATELLITE / RMF — คุณภาพ 50/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-ESGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-GOLD",
+    "amc": "EASTSPRING",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 49/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-UOBGRMFH-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "UOBGRMF-H",
+    "amc": "UOBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): UOBGRMF-H",
+    "detail": "GOLD_SATELLITE / RMF — คุณภาพ 48/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KTGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "KT-GOLD",
+    "amc": "KTAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-GOLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 46/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-UOBSGH-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "UOBSG - H",
+    "amc": "UOBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): UOBSG - H",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 46/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-ESGOLDBULLIONUH-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-GOLDBULLION-UH",
+    "amc": "EASTSPRING",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOLDBULLION-UH",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 45/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KFGOLD-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "KF-GOLD",
+    "amc": "KSAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KF-GOLD",
+    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 45/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KTGOLDRMF-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "KT-GOLD RMF",
+    "amc": "KTAM",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-GOLD RMF",
+    "detail": "GOLD_SATELLITE / RMF — คุณภาพ 40/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-KGOLDAA-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "K-GOLD-A(A)",
+    "amc": "KAsset",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-GOLD-A(A)",
+    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 40/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-LHGOLDE-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "LHGOLD-E",
+    "amc": "LHFUND",
+    "category": "GOLD_SATELLITE",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): LHGOLD-E",
+    "detail": "GOLD_SATELLITE / E-Class — คุณภาพ 38/100 (ข้อมูล 100%) CAUTION"
+  },
+  {
+    "id": "evt-new_fund-more-new-20261201",
+    "timestamp": "2026-12-01 07:49 ICT",
+    "type": "NEW_FUND",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "และกองทุนใหม่อีก 23 กอง",
+    "detail": "ดูทั้งหมดในแท็บ Screener"
+  },
+  {
     "id": "evt-watch-LHTREASURYA-20261130",
     "timestamp": "2026-11-30 23:48 ICT",
     "type": "WATCH",
@@ -198,605 +798,5 @@
     "category": "RMF",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFAFIXRMF",
     "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESBRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-BRMF",
-    "amc": "EASTSPRING",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-BRMF",
-    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFGOVRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFGOVRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFGOVRMF",
-    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFHAPPYRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFHAPPYRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFHAPPYRMF",
-    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFLTGOVRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFLTGOVRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFLTGOVRMF",
-    "detail": "RMF / RMF — คุณภาพ 71/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-LHMMRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "LHMMRMF",
-    "amc": "LHFUND",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): LHMMRMF",
-    "detail": "RMF / RMF — คุณภาพ 71/100 (ข้อมูล 65%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ASPFRF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ASP-FRF",
-    "amc": "ASSETPLUS",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ASP-FRF",
-    "detail": "RMF / RMF — คุณภาพ 69/100 (ข้อมูล 90%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KKPCOREPATHBALANCEDRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KKP CorePath Balanced RMF",
-    "amc": "KKPAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP CorePath Balanced RMF",
-    "detail": "RMF / RMF — คุณภาพ 63/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-PRINCIPALFIRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "PRINCIPAL FIRMF",
-    "amc": "PRINCIPAL",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL FIRMF",
-    "detail": "RMF / RMF — คุณภาพ 60/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-watch-MMFRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "WATCH",
-    "code": "MMF-RMF",
-    "amc": "MFC",
-    "category": "RMF",
-    "title": "คะแนนคุณภาพเปลี่ยน: MMF-RMF",
-    "detail": "จาก 72 เป็น 58 (CAUTION)"
-  },
-  {
-    "id": "evt-new_fund-PRINCIPALSET100RMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "PRINCIPAL SET100RMF",
-    "amc": "PRINCIPAL",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): PRINCIPAL SET100RMF",
-    "detail": "RMF / RMF — คุณภาพ 56/100 (ข้อมูล 90%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KKPTECHRMFH-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KKP TECH RMF-H",
-    "amc": "KKPAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP TECH RMF-H",
-    "detail": "RMF / RMF — คุณภาพ 53/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KF1MILDRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KF1MILDRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KF1MILDRMF",
-    "detail": "RMF / RMF — คุณภาพ 52/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFSTARRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFSTARRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFSTARRMF",
-    "detail": "RMF / RMF — คุณภาพ 51/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-more-new-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "และกองทุนใหม่อีก 270 กอง",
-    "detail": "ดูทั้งหมดในแท็บ Screener"
-  },
-  {
-    "id": "evt-score_up-ESCHEQ-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "SCORE_UP",
-    "code": "ES-CHEQ",
-    "amc": "EASTSPRING",
-    "category": "REGIONAL_INDEX",
-    "title": "คะแนนคุณภาพเปลี่ยน: ES-CHEQ",
-    "detail": "จาก 41 เป็น 53 (CAUTION)"
-  },
-  {
-    "id": "evt-score_up-KCHX-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "SCORE_UP",
-    "code": "K-CHX",
-    "amc": "KAsset",
-    "category": "REGIONAL_INDEX",
-    "title": "คะแนนคุณภาพเปลี่ยน: K-CHX",
-    "detail": "จาก 32 เป็น 43 (CAUTION)"
-  },
-  {
-    "id": "evt-new_fund-BSENIOR-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "B-SENIOR",
-    "amc": "BBLAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): B-SENIOR",
-    "detail": "BALANCED / OTHER — คุณภาพ 68/100 (ข้อมูล 90%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIATCA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-TCA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-TCA",
-    "detail": "BALANCED / OTHER — คุณภาพ 55/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFMXPLS2TM-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KFMXPLS2TM",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFMXPLS2TM",
-    "detail": "BALANCED / OTHER — คุณภาพ 55/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFMX2TM-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KFMX2TM",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFMX2TM",
-    "detail": "BALANCED / OTHER — คุณภาพ 54/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFITM-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FITM",
-    "amc": "KAsset",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-FITM",
-    "detail": "BALANCED / OTHER — คุณภาพ 54/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIAICA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-ICA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-ICA",
-    "detail": "BALANCED / OTHER — คุณภาพ 53/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFITXL-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FITXL",
-    "amc": "KAsset",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-FITXL",
-    "detail": "BALANCED / OTHER — คุณภาพ 51/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KWPBALANCED-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "K-WPBALANCED",
-    "amc": "KAsset",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-WPBALANCED",
-    "detail": "BALANCED / OTHER — คุณภาพ 50/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFITL-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "K-FITL",
-    "amc": "KAsset",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-FITL",
-    "detail": "BALANCED / OTHER — คุณภาพ 50/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-MGALLUH-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "MGALL-UH",
-    "amc": "MFC",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): MGALL-UH",
-    "detail": "BALANCED / OTHER — คุณภาพ 48/100 (ข้อมูล 85%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KTSAGAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KT-SAGA-A",
-    "amc": "KTAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-SAGA-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 45/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-BSENIORX-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "B-SENIOR-X",
-    "amc": "BBLAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): B-SENIOR-X",
-    "detail": "BALANCED / OTHER — คุณภาพ 44/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-MGALLH-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "MGALL-H",
-    "amc": "MFC",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): MGALL-H",
-    "detail": "BALANCED / OTHER — คุณภาพ 42/100 (ข้อมูล 85%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-SCBLTS-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBLTS",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBLTS",
-    "detail": "BALANCED / OTHER — คุณภาพ 37/100 (ข้อมูล 90%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIATMA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-TMA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-TMA",
-    "detail": "BALANCED / OTHER — คุณภาพ 35/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIAIAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-IAA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-IAA",
-    "detail": "BALANCED / OTHER — คุณภาพ 34/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFGDBA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KFGDB-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFGDB-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 34/100 (ข้อมูล 60%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIAIMA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-IMA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-IMA",
-    "detail": "BALANCED / OTHER — คุณภาพ 33/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KTWPA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KTWP-A",
-    "amc": "KTAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KTWP-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 31/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-ESIALLO-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-IALLO",
-    "amc": "EASTSPRING",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-IALLO",
-    "detail": "BALANCED / OTHER — คุณภาพ 30/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KTWGA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KTWG-A",
-    "amc": "KTAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KTWG-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 29/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-TGSMARTA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "TGSMART-A",
-    "amc": "TISCOAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): TGSMART-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 29/100 (ข้อมูล 75%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KTMABA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KT-MAB-A",
-    "amc": "KTAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KT-MAB-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 26/100 (ข้อมูล 75%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KKPCOREPATHBALANCED-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KKP CorePath Balanced",
-    "amc": "KKPAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KKP CorePath Balanced",
-    "detail": "BALANCED / General — คุณภาพ 26/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-SCBGAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBGA(A)",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGA(A)",
-    "detail": "BALANCED / A-Class — คุณภาพ 26/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-KFCORE-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "KFCORE",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFCORE",
-    "detail": "BALANCED / OTHER — คุณภาพ 25/100 (ข้อมูล 75%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-ASPAAAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "ASP-AAA-A",
-    "amc": "ASSETPLUS",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ASP-AAA-A",
-    "detail": "BALANCED / A-Class — คุณภาพ 25/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIATAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-TAA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-TAA",
-    "detail": "BALANCED / OTHER — คุณภาพ 24/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-AIAGAA-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-GAA",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): AIA-GAA",
-    "detail": "BALANCED / OTHER — คุณภาพ 24/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-new_fund-RKBC-20261130",
-    "timestamp": "2026-11-30 22:49 ICT",
-    "type": "NEW_FUND",
-    "code": "RKBC",
-    "amc": "KAsset",
-    "category": "BALANCED",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): RKBC",
-    "detail": "BALANCED / OTHER — คุณภาพ 21/100 (ข้อมูล 100%) CAUTION"
-  },
-  {
-    "id": "evt-system_sync-schema-401HYBRID-20261130",
-    "timestamp": "2026-11-30 21:45 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเดต v4.0.1: ผลประเมินชุดเดียว + หมวดดัชนีภูมิภาค/ธีม",
-    "detail": "ผลประเมิน = ด่านโครงสร้าง → ความครบถ้วนข้อมูล ≥ 60% → คะแนนคุณภาพ ≥ 70 · G1/G2/G9 ไม่ตกทันทีแล้ว · G10 ไม่นับคะแนน · MDD เทียบกองดัชนีเดียวกันที่อายุ ≥ 3 ปี · ตราสารหนี้ hedge ตัดสินจากนโยบาย · แยก Nasdaq/ญี่ปุ่น/จีน/EM/factor ไปหมวด REGIONAL_INDEX | ผ่าน 67 · เฝ้าระวัง 97 · ข้อมูลไม่พอ 69 · ไม่ผ่านด่านโครงสร้าง 71 (จาก 304 กอง)"
-  },
-  {
-    "id": "evt-system_sync-schema-40HYBRID-20261130",
-    "timestamp": "2026-11-30 15:14 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเกรดเป็น v4.0 Hybrid Quality Score (40/25/15/10/10)",
-    "detail": "แยก Eligibility / Hard-Fail ออกจากคะแนนคุณภาพ 100 คะแนน พร้อมแก้หมวดทองคำ (GOLD_SATELLITE) และ Renormalize เมื่อ NO_DATA | กองที่ยังมี Gate รอข้อมูล 184/304"
-  },
-  {
-    "id": "evt-system_sync-schema-32AUTOFLOW-20261130",
-    "timestamp": "2026-11-30 13:45 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
-    "detail": "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน | กองที่ยังมี Gate รอข้อมูล 184/304"
-  },
-  {
-    "id": "evt-new_fund-KCBONDA-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "K-CBOND-A",
-    "amc": "KAsset",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: K-CBOND-A",
-    "detail": "หมวด THAI_GLOBAL_BOND (General) — คะแนน 10/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-KKPACTFIXED-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "KKP ACT FIXED",
-    "amc": "KKPAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: KKP ACT FIXED",
-    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 10/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-KTFIX1Y3Y-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "KTFIX-1Y3Y",
-    "amc": "KTAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: KTFIX-1Y3Y",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 10/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-LHTREASURYA-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "LHTREASURY-A",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: LHTREASURY-A",
-    "detail": "หมวด THAI_GLOBAL_BOND (A-Class) — คะแนน 10/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-ONEFAR-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "ONE-FAR",
-    "amc": "ONEAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: ONE-FAR",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 10/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-1AMTG-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "1AM-TG",
-    "amc": "ONEAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: 1AM-TG",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-AIAIC-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "AIA-IC",
-    "amc": "AIA INVESTMENT MANAGEMENT (THAILAND)",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: AIA-IC",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 2) PASS"
-  },
-  {
-    "id": "evt-new_fund-BTNTV-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "B-TNTV",
-    "amc": "BBLAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: B-TNTV",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-BTREASURY-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "B-TREASURY",
-    "amc": "BBLAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: B-TREASURY",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-BCAPMFIX-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "BCAP-MFIX",
-    "amc": "BBLAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: BCAP-MFIX",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESAPLUS-20261130",
-    "timestamp": "2026-11-30 13:25 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-APLUS",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "พบกองทุนในขอบเขต Auto-Radar: ES-APLUS",
-    "detail": "หมวด THAI_GLOBAL_BOND (OTHER) — คะแนน 9/11 (รอข้อมูล 1) PASS"
   }
 ]
