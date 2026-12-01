@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-system_sync-schema-402HYBRID-20261201",
+    "timestamp": "2026-12-01 22:46 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเดต v4.0.2: TER ประมาณการจากคลาสพี่น้อง + ซ่อนคลาสปันผล Thai ESG",
+    "detail": "กองที่ SEC ไม่มีตารางค่าธรรมเนียมของคลาสนั้นใช้ TER ของคลาสอื่นในกองเดียวกัน (ค่าสูงสุด) และติดป้ายประมาณการ · คลาสปันผลของ Thai ESG/ESGX (-D) ถูกซ่อนเหมือน D-Class · เก็บข้อมูลวินิจฉัย NAV | ผ่าน 115 · เฝ้าระวัง 498 · ข้อมูลไม่พอ 129 · ไม่ผ่านด่านโครงสร้าง 199 (จาก 941 กอง)"
+  },
+  {
     "id": "evt-score_up-SCBTBA-20261201",
     "timestamp": "2026-12-01 07:49 ICT",
     "type": "SCORE_UP",
@@ -787,16 +797,6 @@
     "amc": "EASTSPRING",
     "category": "RMF",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOVRMF",
-    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFAFIXRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFAFIXRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFAFIXRMF",
     "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
   }
 ]
