@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.2</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.3</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -55,13 +55,31 @@
     .text-slate-700 { color: #cbd5e1 !important; }
     .text-slate-600 { color: #94a3b8 !important; }
     .text-slate-500 { color: #94a3b8 !important; }
-    .text-slate-400 { color: #64748b !important; }
+    .text-slate-400 { color: #7b8ba1 !important; }
     .text-emerald-700, .text-emerald-800, .text-emerald-900 { color: #34d399 !important; }
     .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-indigo-600 { color: #818cf8 !important; }
     .text-amber-800, .text-amber-900 { color: #fbbf24 !important; }
     .text-rose-700, .text-rose-800, .text-rose-900 { color: #fb7185 !important; }
 
-    .bg-emerald-50 { background: rgba(6, 78, 59, 0.32) !important; border-color: rgba(52, 211, 153, 0.35) !important; }
+    .bg-emerald-50, .bg-emerald-50\/40 { background: rgba(6, 78, 59, 0.32) !important; border-color: rgba(52, 211, 153, 0.35) !important; }
+    /* v4.0.3: light fills that were left white-ish on the dark theme (text became unreadable) */
+    .bg-white\/40, .bg-white\/50, .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90 { background: rgba(30, 41, 59, 0.82) !important; color: #e2e8f0; }
+    .bg-slate-200, .bg-slate-300 { background: rgba(51, 65, 85, 0.85) !important; color: #e2e8f0 !important; border-color: rgba(148, 163, 184, 0.3) !important; }
+    .hover\:bg-slate-300:hover { background: rgba(71, 85, 105, 0.92) !important; color: #f8fafc !important; }
+    .bg-rose-100 { background: rgba(136, 19, 55, 0.45) !important; color: #fda4af !important; border-color: rgba(251, 113, 133, 0.45) !important; }
+    .hover\:bg-rose-100:hover, .hover\:bg-rose-200:hover { background: rgba(159, 18, 57, 0.6) !important; color: #ffe4e6 !important; }
+    .hover\:bg-indigo-100:hover { background: rgba(67, 56, 202, 0.45) !important; color: #e0e7ff !important; }
+    .hover\:bg-emerald-100:hover { background: rgba(4, 120, 87, 0.45) !important; color: #d1fae5 !important; }
+    .hover\:bg-amber-100:hover { background: rgba(146, 64, 14, 0.45) !important; color: #fef3c7 !important; }
+    .text-amber-700 { color: #fbbf24 !important; }
+    .corr-self { background: rgba(51, 65, 85, 0.7) !important; color: #94a3b8 !important; border: 1px dashed rgba(148, 163, 184, 0.45); }
+    /* recommended bundle that is currently shown in the slots below */
+    .rec-card { transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .rec-card.rec-active { border-color: #22d3ee !important; background: rgba(8, 51, 68, 0.62) !important;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 22px rgba(6, 182, 212, 0.25) !important; }
+    .rec-diff { color: #67e8f9 !important; }
+    @keyframes slotFlash { 0% { box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.85); } 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); } }
+    .slot-flash { animation: slotFlash 1.4s ease-out; border-radius: 0.75rem; }
     .bg-indigo-50, .bg-indigo-50\/70, .bg-indigo-50\/40 { background: rgba(49, 46, 129, 0.32) !important; border-color: rgba(129, 140, 248, 0.38) !important; }
     .bg-amber-50, .bg-amber-50\/40 { background: rgba(120, 53, 15, 0.32) !important; border-color: rgba(251, 191, 36, 0.38) !important; }
     .bg-rose-50, .bg-rose-50\/50 { background: rgba(136, 19, 55, 0.32) !important; border-color: rgba(251, 113, 133, 0.42) !important; }
@@ -190,7 +208,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.2 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.3 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -222,17 +240,20 @@
         <button type="button" data-tab="portfolio" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           2. Portfolio &amp; 70/30 DCA
         </button>
+        <button type="button" data-tab="combiner" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          3. Combiner &amp; X-Ray
+        </button>
         <button type="button" data-tab="screener" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          3. 12-Gate Screener
+          4. 12-Gate Screener
         </button>
         <button type="button" data-tab="compare" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          4. Same Master Compare
+          5. Same Master Compare
         </button>
         <button type="button" data-tab="news" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          5. Structural News
+          6. Structural News
         </button>
         <button type="button" data-tab="pipeline" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          6. Auto-Sync Setup
+          7. Auto-Sync Setup
         </button>
       </div>
     </div>
@@ -460,6 +481,19 @@
         </div>
       </div>
 
+      <!-- v4.0.3: Combiner + X-Ray moved to their own tab -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-600">ต้องการจัดชุดกองทุนใหม่ เทียบหลายชุด หรือดู Correlation / Backtest? ย้ายไปอยู่แท็บ <strong class="text-slate-900">3. Portfolio Combiner &amp; X-Ray</strong> แล้ว</div>
+        <button type="button" data-goto-tab="combiner" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ไปที่ Combiner &amp; X-Ray →</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: PORTFOLIO COMBINER & QUANT X-RAY (v4.0.3: own tab) -->
+    <section id="tab-combiner" class="hidden space-y-6">
+      <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+        <span>ใช้พอร์ตและงบ DCA จากแท็บ 2 · ผลลัพธ์นำเข้าพอร์ตได้ด้วยปุ่มด้านล่าง</span>
+        <button type="button" data-goto-tab="portfolio" class="font-semibold text-emerald-700 hover:underline">← กลับไปแท็บ Portfolio</button>
+      </div>
       <!-- Hybrid Portfolio Combiner v4 (Rule-based + Quality Score + Spillover) -->
       <div id="builderCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -595,6 +629,18 @@
               <span class="text-[10px] text-slate-500">เขียว &lt;0.30 · เหลือง 0.30–0.79 · แดง &ge;0.80</span>
             </div>
             <div id="quantCorrHeatmap" class="overflow-x-auto text-[11px]"></div>
+            <div id="quantCorrReading" class="text-[11px] text-slate-700 space-y-1"></div>
+            <details class="text-[11px] text-slate-600 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+              <summary class="cursor-pointer font-semibold text-slate-800">ⓘ วิธีอ่านตาราง Correlation</summary>
+              <div class="mt-2 space-y-1.5 leading-relaxed">
+                <p><strong class="text-slate-800">Correlation</strong> คือการวัดว่ากองทุน 2 กอง "ขึ้นลงไปด้วยกัน" แค่ไหนในแต่ละเดือน มีค่าตั้งแต่ −1 ถึง +1 คำนวณจากผลตอบแทนรายเดือนจาก NAV จริงเป็นเงินบาท</p>
+                <p><span class="font-bold text-rose-300">แดง ≥ 0.80</span> — เคลื่อนไหวแทบเหมือนกัน ถือคู่กันช่วยกระจายความเสี่ยงได้น้อย เช่น หุ้นโลก (MSCI World) กับ S&amp;P 500 มักได้ ~0.95 เพราะหุ้นโลกเป็นหุ้นสหรัฐ ~70%</p>
+                <p><span class="font-bold text-amber-300">เหลือง 0.30–0.79</span> — ไปทางเดียวกันบางส่วน กระจายความเสี่ยงได้ปานกลาง</p>
+                <p><span class="font-bold text-emerald-300">เขียว &lt; 0.30</span> — เคลื่อนไหวแยกกัน เช่น หุ้นกับตราสารหนี้ไทย ช่วยพยุงพอร์ตตอนหุ้นลง · ค่าติดลบ = มักสวนทางกัน</p>
+                <p><span class="font-bold text-slate-400">ช่องทแยง 1.00</span> = กองเทียบกับตัวเอง (ไม่ต้องอ่าน) · <span class="font-bold text-slate-400">"-"</span> = ยังไม่มี NAV ย้อนหลังพอ (ต้องมีเดือนที่ซ้อนกันอย่างน้อย 6 เดือน)</p>
+                <p class="text-slate-500">ข้อควรรู้: ค่านี้มาจากอดีต (ดูจำนวนเดือนได้เมื่อเอาเมาส์ชี้ช่อง) · ช่วงวิกฤตตลาดหุ้นมักขยับมาใกล้กันมากขึ้น · ค่าเงินบาทมีผลกับกองต่างประเทศ · ใช้ดูการกระจายความเสี่ยง ไม่ได้บอกว่ากองไหนดีกว่า</p>
+              </div>
+            </details>
           </div>
 
           <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
@@ -2131,13 +2177,14 @@
 
     function switchTab(tabId) {
       state.activeTab = tabId;
-      ["radar", "portfolio", "screener", "compare", "news", "pipeline"].forEach(id => {
+      ["radar", "portfolio", "combiner", "screener", "compare", "news", "pipeline"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabId);
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
       if (tabId === "portfolio") updatePortfolioCalculations();
+      if (tabId === "combiner") { updatePortfolioCalculations(); renderBuilder(); }
       if (tabId === "screener") renderScreener();
       if (tabId === "compare") renderCompare();
       if (tabId === "news") renderStructuralNews();
@@ -2816,6 +2863,12 @@
 
     // ===================== Hybrid Portfolio Combiner v4 =====================
     const BUILDER_KEY = "tf12g_builder_v2";
+    const BUILDER_BASE_KEY = "tf12g_builder_base_v1";   // v4.0.3: your own settings (recommended bundles are derived from these)
+    function setBuilderBase(prefs) {
+      state.builderBase = normalizeBuilderPrefs(prefs);
+      safeSetStorage(BUILDER_BASE_KEY, state.builderBase);
+    }
+    const picksSig = res => (res || []).filter(r => r.pick).map(r => `${r.slot.key}:${r.pick.code}`).sort().join("|");
     const BUNDLES_KEY = "tf12g_bundles_v1";
     const BUILDER_DEFAULTS = {
       eq: 70, gold: 0, world: 60, fx: "ANY", preferE: true,
@@ -3188,17 +3241,25 @@
       });
     }
 
-    function renderRecommendedBundles(base) {
+    function renderRecommendedBundles(base, currentSig = "") {
       const box = document.getElementById("builderBundlesBox");
       if (!box) return;
       const bundles = buildRecommendedBundles(base);
       state.recommendedBundles = bundles;
+      bundles.forEach(b => { b.sig = picksSig(b.res); });
+      const matching = bundles.filter(b => b.sig && b.sig === currentSig);
+      const activeKey = (matching.find(b => b.key === state.activeBundleKey) || matching[0] || {}).key || null;
+      const refPicks = Object.fromEntries((bundles[0]?.picks || []).map(x => [x.key, x.code]));
+      const activeLabel = activeKey ? bundles.find(b => b.key === activeKey).label : null;
       const fmtPct = (v, d = 2) => v == null || !Number.isFinite(Number(v)) ? "-" : `${Number(v).toFixed(d)}%`;
       box.innerHTML = `
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="text-xs font-bold text-slate-900">ชุดแนะนำอัตโนมัติ — "ดีที่สุด" ขึ้นกับว่าคุณให้ความสำคัญกับอะไร</div>
           <div class="text-[11px] text-slate-500">ใช้สัดส่วนหุ้น/หนี้/ทอง ตามที่ตั้งไว้ด้านบน · X-Ray ใช้ NAV รายเดือนจริง</div>
         </div>
+        <div class="text-[11px] ${activeLabel ? "text-cyan-300" : "text-slate-500"}">${activeLabel
+          ? `รายการกองด้านล่างตอนนี้ = ชุด "${escapeHtml(activeLabel)}" (กรอบสีฟ้า)`
+          : "รายการกองด้านล่างเป็นชุดที่ปรับเอง (ไม่ตรงกับชุดแนะนำใด) — กด \"ใช้ชุดนี้\" เพื่อสลับทั้งชุด"} · <span class="rec-diff font-semibold">ตัวสีฟ้า</span> = กองที่ต่างจากชุดคุณภาพสูงสุด</div>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
           ${bundles.map(b => {
             const s = b.summary;
@@ -3207,10 +3268,10 @@
               : xr.insufficientData ? `X-Ray: ข้อมูล NAV ไม่พอ${xr.missingCodes?.length ? ` (${escapeHtml(xr.missingCodes.join(", "))})` : ""}`
               : `X-Ray ${xr.overlapMonths} ด.: CAGR ${fmtPct(xr.cagrPct)} · Vol ${fmtPct(xr.annVolPct)} · Sharpe ${xr.sharpe ?? "-"} · MDD ${fmtPct(xr.trueMddPct)}`;
             return `
-            <div class="p-3 rounded-xl border ${b.key === "QUALITY" ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white"} space-y-1.5 flex flex-col">
+            <div class="rec-card p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 flex flex-col ${b.key === activeKey ? "rec-active" : ""}">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-slate-900">${escapeHtml(b.label)}</div>
+                  <div class="text-xs font-bold text-slate-900">${escapeHtml(b.label)}${b.key === activeKey ? ` <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full badge-info">✓ ใช้อยู่</span>` : ""}</div>
                   <div class="text-[10px] text-slate-500">${escapeHtml(b.hint)}</div>
                 </div>
                 <div class="text-right">
@@ -3220,12 +3281,14 @@
               </div>
               ${b.sameAs ? `<div class="text-[11px] text-slate-500">ผลลัพธ์เหมือนชุด "${escapeHtml(b.sameAs)}"</div>` : `
               <div class="space-y-0.5 text-[11px]">
-                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold text-slate-800 hover:text-emerald-700 hover:underline truncate">${escapeHtml(x.code)}</button><span class="text-slate-400 whitespace-nowrap">${x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
+                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold ${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? "rec-diff" : "text-slate-800"} hover:text-emerald-700 hover:underline truncate" title="${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? `ต่างจากชุดคุณภาพสูงสุด (${escapeHtml(refPicks[x.key])})` : ""}">${escapeHtml(x.code)}</button><span class="text-slate-500 whitespace-nowrap">${x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
               </div>`}
               <div class="text-[10px] text-slate-500">บลจ. ${s.amcs.length} (${escapeHtml(s.amcs.join(", "))}) · ไม่ hedge ${Math.round(s.unhedgedPct ?? 0)}% · ซ้อนสูงสุด ${fmtPct(s.maxOverlapPct, 1)}</div>
               <div class="text-[10px] text-slate-500">${xrTxt}</div>
               <div class="flex gap-1.5 pt-1 mt-auto">
-                <button type="button" data-use-bundle="${b.key}" class="use-bundle-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white">ใช้ชุดนี้</button>
+                ${b.key === activeKey
+                  ? `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg badge-info">✓ แสดงอยู่ด้านล่าง</span>`
+                  : `<button type="button" data-use-bundle="${b.key}" class="use-bundle-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white">ใช้ชุดนี้</button>`}
                 <button type="button" data-save-bundle="${b.key}" data-save-slot="A" class="save-rec-bundle-btn text-[11px] font-semibold px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">เป็นชุด A</button>
                 <button type="button" data-save-bundle="${b.key}" data-save-slot="B" class="save-rec-bundle-btn text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">เป็นชุด B</button>
               </div>
@@ -3444,7 +3507,8 @@
         }
       }
 
-      renderRecommendedBundles(p);
+      const baseP = state.builderBase || p;
+      renderRecommendedBundles(normalizeBuilderPrefs({ ...p, fx: baseP.fx, amcMode: baseP.amcMode, rankMode: "QUALITY" }), picksSig(res));
 
       const note = document.getElementById("builderNote");
       const scanned = (state.universe?.funds || []).length;
@@ -3674,12 +3738,45 @@
         const cells = items.map((_, j) => {
           const cell = xray.corrMatrix[i][j];
           const val = cell && cell.r !== null ? cell.r.toFixed(2) : "-";
-          const ttl = cell ? `${rowIt.code} × ${items[j].code}: ${val} (${cell.n} เดือน)` : "";
-          return `<td class="p-1"><div class="rounded px-1.5 py-1 text-center mono-num font-bold ${i === j ? "bg-slate-200 text-slate-700" : corrCellBg(cell?.r ?? null)}" title="${escapeHtml(ttl)}">${val}</div></td>`;
+          const ttl = i === j ? `${rowIt.code} เทียบกับตัวเอง = 1.00 เสมอ`
+            : cell ? `${rowIt.code} × ${items[j].code}: ${val} (${cell.n} เดือน) — ${corrMeaning(cell.r)}` : "";
+          return `<td class="p-1"><div class="rounded px-1.5 py-1 text-center mono-num font-bold ${i === j ? "corr-self" : corrCellBg(cell?.r ?? null)}" title="${escapeHtml(ttl)}">${val}</div></td>`;
         }).join("");
         return `<tr><td class="p-1.5 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(rowIt.code)}</td>${cells}</tr>`;
       }).join("");
       box.innerHTML = `<table class="w-full border-collapse"><thead><tr><th class="p-1.5"></th>${header}</tr></thead><tbody>${rows}</tbody></table>`;
+      renderCorrReading(xray);
+    }
+
+    function corrMeaning(r) {
+      if (r === null || r === undefined) return "ข้อมูลไม่พอ";
+      if (r >= 0.80) return "ขึ้นลงแทบเหมือนกัน กระจายความเสี่ยงได้น้อย";
+      if (r >= 0.30) return "ไปทางเดียวกันบางส่วน";
+      if (r >= 0) return "เคลื่อนไหวแยกกัน ช่วยกระจายความเสี่ยงได้ดี";
+      return "มักสวนทางกัน ช่วยพยุงพอร์ตได้ดี";
+    }
+
+    // v4.0.3: plain-language reading of the matrix for the bundle on screen
+    function renderCorrReading(xray) {
+      const box = document.getElementById("quantCorrReading");
+      if (!box) return;
+      const items = xray?.items || [];
+      const pairs = [];
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        const c = xray.corrMatrix?.[i]?.[j];
+        if (c && c.r !== null && c.r !== undefined) pairs.push({ a: items[i].code, b: items[j].code, r: c.r, n: c.n });
+      }
+      if (!pairs.length) { box.innerHTML = ""; return; }
+      pairs.sort((x, y) => y.r - x.r);
+      const hi = pairs[0], lo = pairs[pairs.length - 1];
+      const avg = pairs.reduce((t, x) => t + x.r, 0) / pairs.length;
+      const nHigh = pairs.filter(x => x.r >= 0.8).length;
+      const fmt = x => `<strong class="text-slate-800">${escapeHtml(x.a)} × ${escapeHtml(x.b)}</strong> = <span class="mono-num font-bold">${x.r.toFixed(2)}</span>`;
+      box.innerHTML = `
+        <div class="font-semibold text-slate-800">อ่านผลชุดนี้</div>
+        <div>• คู่ที่ขึ้นลงเหมือนกันที่สุด: ${fmt(hi)} — ${corrMeaning(hi.r)}</div>
+        ${pairs.length > 1 ? `<div>• คู่ที่ช่วยกระจายความเสี่ยงที่สุด: ${fmt(lo)} — ${corrMeaning(lo.r)}</div>` : ""}
+        <div>• ค่าเฉลี่ยทุกคู่ <span class="mono-num font-bold">${avg.toFixed(2)}</span>${nHigh ? ` · มี ${nHigh} คู่ที่ ≥ 0.80 (ถ้าเป็นกองหุ้นคนละตัวที่ตั้งใจถือคู่กัน เช่น หุ้นโลก + S&amp;P 500 ถือว่าปกติ แต่ไม่ได้ช่วยกระจายความเสี่ยง)` : " · ไม่มีคู่ที่ซ้อนกันสูงเกิน 0.80"}</div>`;
     }
 
     function renderQuantXray() {
@@ -3883,7 +3980,7 @@
           return { code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: old ? old.amount : 0, dca: r.slot.dca };
         });
         state.builderConfirm = false;
-        holdingsChanged("แทนที่พอร์ตด้วยผลจาก Combiner แล้ว — กรอกยอดเงินของกองใหม่ได้เลย");
+        holdingsChanged("แทนที่พอร์ตด้วยผลจาก Combiner แล้ว — ไปกรอกยอดเงินที่แท็บ 2. Portfolio");
         return;
       }
       let added = 0, paused = 0;
@@ -3897,7 +3994,7 @@
         if (ex) { ex.dca = r.slot.dca; ex.bucket = r.slot.bucket; }
         else { state.holdings.push({ code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: 0, dca: r.slot.dca }); added++; }
       });
-      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย)`);
+      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. Portfolio`);
     }
 
     function buildAiPrompt() {
@@ -3953,6 +4050,8 @@
         preferE: gEl("bPreferE")?.checked
       };
       state.builder = normalizeBuilderPrefs(raw);
+      setBuilderBase(state.builder);
+      state.activeBundleKey = null;
       if (state.builder.gold > 0 && prevGold === 0 && !state.goldEnabled) {
         state.goldEnabled = true;
         const cb = gEl("toggleGoldSatellite");
@@ -4059,6 +4158,7 @@
       applyLocalPortfolio();
       buildFundDatalist();
       state.builder = normalizeBuilderPrefs(safeGetStorage(BUILDER_KEY, {}));
+      state.builderBase = normalizeBuilderPrefs(safeGetStorage(BUILDER_BASE_KEY, null) || state.builder);
       const savedBundles = safeGetStorage(BUNDLES_KEY, {});
       state.bundleA = savedBundles.A || null;
       state.bundleB = savedBundles.B || null;
@@ -4076,6 +4176,12 @@
 
     // Event Listeners
     document.addEventListener("click", (e) => {
+      const gotoTab = e.target.closest("[data-goto-tab]");
+      if (gotoTab) {
+        switchTab(gotoTab.dataset.gotoTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       const tabBtn = e.target.closest(".tab-btn");
       if (tabBtn) {
         switchTab(tabBtn.dataset.tab);
@@ -4096,12 +4202,16 @@
       if (useBundleBtn) {
         const b = (state.recommendedBundles || []).find(x => x.key === useBundleBtn.dataset.useBundle);
         if (b) {
+          // keep state.builderBase: the 4 recommended bundles stay the same, only the active one changes
           state.builder = normalizeBuilderPrefs(b.prefs);
           state.builderPicks = Object.fromEntries(b.picks.map(x => [x.key, x.code]));
           state.builderConfirm = false;
+          state.activeBundleKey = b.key;
           safeSetStorage(BUILDER_KEY, state.builder);
           renderBuilder();
-          showToast(`ใช้ชุด "${b.label}" แล้ว — กดปุ่มด้านล่างเพื่อนำเข้าพอร์ต`);
+          const slots = document.getElementById("builderResult");
+          if (slots) { slots.classList.remove("slot-flash"); void slots.offsetWidth; slots.classList.add("slot-flash"); }
+          showToast(`ใช้ชุด "${b.label}" แล้ว — รายการกองด้านล่างเปลี่ยนตามชุดนี้ · กดปุ่มนำเข้าพอร์ตเมื่อพร้อม`);
         }
         return;
       }
@@ -4121,6 +4231,7 @@
       }
       const altBtn = e.target.closest(".builder-alt");
       if (altBtn) {
+        state.activeBundleKey = null;
         state.builderPicks[altBtn.dataset.slot] = altBtn.dataset.code;
         renderBuilder();
         return;
@@ -4130,6 +4241,8 @@
         const pre = BUILDER_PRESETS[presetBtn.dataset.preset];
         if (pre) {
           state.builder = normalizeBuilderPrefs({ ...state.builder, ...pre });
+          setBuilderBase(state.builder);
+          state.activeBundleKey = null;
           if (state.builder.gold > 0 && !state.goldEnabled) {
             state.goldEnabled = true;
             const cb = document.getElementById("toggleGoldSatellite");
@@ -4185,6 +4298,8 @@
         const snap = loadBundleBtn.dataset.loadBundle === "A" ? state.bundleA : state.bundleB;
         if (snap && snap.prefs) {
           state.builder = normalizeBuilderPrefs(snap.prefs);
+          setBuilderBase(state.builder);
+          state.activeBundleKey = null;
           state.builderPicks = {};
           safeSetStorage(BUILDER_KEY, state.builder);
           renderBuilder();
