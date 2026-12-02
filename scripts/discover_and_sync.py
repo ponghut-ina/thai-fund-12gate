@@ -1930,6 +1930,122 @@ def quality_text(f):
     return f"คุณภาพ {q:.0f}/100 (ข้อมูล {conf or 0}%) {f.get('verdict')}"
 
 
+# ---------------------------------------------------------------------------
+# Structural signals for the "Structural News" tab — raw SEC Open Data fields only (never our own scoring)
+# ---------------------------------------------------------------------------
+SIGNALS_KEEP_DAYS = 180
+SIGNALS_KEEP_MAX = 400
+SEC_FUND_SEARCH_URL = "https://www.sec.or.th/TH/Pages/FundSearch.aspx"
+_ENDED_STATUS = {"CANCELED", "CANCELLED", "LIQUIDATED", "EXPIRED", "DISSOLVED", "TERMINATED"}
+
+
+def _pct(v):
+    try:
+        return None if v is None else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def detect_structural_signals(prev_funds, new_funds, today=None):
+    """Compare the previous and the new universe and report structural changes that SEC data shows:
+    master fund, fund status / term, dividend policy, FX-hedging policy, investment policy, TER / front-end fee,
+    newly registered funds and AUM falling under the SEC 50 MB floor. Only fields known on BOTH sides count,
+    so missing data never creates a fake 'change'."""
+    today = today or today_ict()
+    day = today.strftime("%Y%m%d")
+    prev_by_uid = {f.get("uid"): f for f in prev_funds if f.get("uid")}
+    prev_by_code = {norm_code(f.get("code")): f for f in prev_funds}
+    port_profiles = {f.get("overlap_profile") for f in new_funds if f.get("in_portfolio") and f.get("overlap_profile")}
+    out = []
+
+    def relevance(f):
+        if f.get("in_portfolio"):
+            return "PORTFOLIO"
+        if f.get("overlap_profile") and f.get("overlap_profile") in port_profiles:
+            return "RELATED"
+        return "RADAR"
+
+    def sig(stype, f, title, summary, impact, old=None, new=None):
+        uid = f.get("uid") or norm_code(f.get("code"))
+        out.append({
+            "id": f"sig-{stype.lower()}-{norm_code(uid)}-{day}", "date": today.isoformat(), "type": stype,
+            "category": "SEC_DATA", "source": "SEC Open Data API (ข้อมูลกองทุน)",
+            "code": f.get("code"), "uid": f.get("uid"), "amc": f.get("amc"), "fund_category": f.get("category"),
+            "in_portfolio": bool(f.get("in_portfolio")), "relevance": relevance(f),
+            "title": title, "summary": summary, "impact": impact,
+            "old": old, "new": new, "url": f.get("official_url") or SEC_FUND_SEARCH_URL,
+        })
+
+    recent_cut = (today - datetime.timedelta(days=120)).isoformat()
+    for f in new_funds:
+        code = f.get("code") or "?"
+        old = prev_by_uid.get(f.get("uid")) or prev_by_code.get(norm_code(code))
+        if old is None:
+            rd = (f.get("regis_date") or "")[:10]
+            if rd and rd >= recent_cut:
+                sig("NEW_FUND", f, f"กองทุนเปิดใหม่: {code}",
+                    f"จดทะเบียน {rd} · {f.get('amc') or ''} · หมวด {f.get('category')} ({f.get('share_class')})",
+                    "ทางเลือกใหม่ในหมวดนี้ — กองใหม่ยังไม่มีประวัติผลตอบแทน/TD จึงมักขึ้น 'ข้อมูลไม่พอ' ช่วงแรก", None, rd)
+            continue
+        mf, omf = f.get("master_fund_sec"), old.get("master_fund_sec")
+        if mf and omf and norm_code(mf) != norm_code(omf):
+            sig("MASTER_CHANGE", f, f"เปลี่ยน Master Fund: {code}", f"จาก {omf} → {mf}",
+                "เปลี่ยนสินทรัพย์ที่ลงทุนจริง — ตรวจ Fact Sheet ดัชนี/ค่าเงิน/ค่าธรรมเนียม และใช้แผน 1-2-3", omf, mf)
+        st, ost = (f.get("fund_status") or "").strip(), (old.get("fund_status") or "").strip()
+        if st and ost and st != ost:
+            ended = st.upper() in _ENDED_STATUS
+            sig("STATUS_CHANGE", f, f"{'กองทุนเลิก/ยกเลิก' if ended else 'สถานะกองทุนเปลี่ยน'}: {code}", f"สถานะ SEC: {ost} → {st}",
+                "ถ้าถืออยู่ ต้องย้ายเงินตามแผน 1-2-3 ทันที" if ended else "ตรวจประกาศ บลจ. ว่ามีผลต่อการซื้อขายหรือไม่", ost, st)
+        tf, otf = (f.get("proj_term_flag") or "").upper(), (old.get("proj_term_flag") or "").upper()
+        if tf and otf and tf != otf:
+            sig("TERM_CHANGE", f, f"เปลี่ยนเงื่อนไขอายุโครงการ: {code}", f"Term flag: {otf} → {tf}",
+                "กองกำหนดอายุโครงการไม่เหมาะกับ DCA ระยะยาว", otf, tf)
+        dv, odv = (f.get("dividend_policy") or "").upper(), (old.get("dividend_policy") or "").upper()
+        if dv in ("Y", "N") and odv in ("Y", "N") and dv != odv:
+            sig("DIVIDEND_CHANGE", f, f"เปลี่ยนนโยบายปันผล: {code}",
+                f"{'ไม่จ่าย → จ่ายปันผล' if dv == 'Y' else 'จ่าย → ไม่จ่ายปันผล'}",
+                "จ่ายปันผล = ภาษีหัก ณ ที่จ่าย 10% (ด่านโครงสร้าง)" if dv == "Y" else "ไม่จ่ายปันผลแล้ว — ผ่านด่านภาษีปันผล", odv, dv)
+        fx, ofx = (f.get("fx_policy_sec") or "").strip(), (old.get("fx_policy_sec") or "").strip()
+        if fx and ofx and norm_code(fx) != norm_code(ofx):
+            sig("FX_POLICY_CHANGE", f, f"เปลี่ยนนโยบายป้องกันค่าเงิน: {code}", f"จาก '{ofx}' → '{fx}'",
+                "ตรวจว่ายังตรงกับสัดส่วน hedge ที่ต้องการ (ตราสารหนี้ต่างประเทศต้อง hedge)", ofx, fx)
+        pd_, opd = (f.get("policy_desc") or "").strip(), (old.get("policy_desc") or "").strip()
+        if pd_ and opd and pd_ != opd:
+            sig("POLICY_CHANGE", f, f"เปลี่ยนนโยบายการลงทุน: {code}", f"จาก '{opd}' → '{pd_}'",
+                "ประเภทสินทรัพย์เปลี่ยน — ตรวจว่ายังอยู่ถูกหมวดในพอร์ต", opd, pd_)
+        ter, oter = _pct(f.get("ter_pct")), _pct(old.get("ter_pct"))
+        if ter and oter and ter > 0 and oter > 0 and abs(ter - oter) >= 0.10:
+            up = ter > oter
+            sig("FEE_UP" if up else "FEE_DOWN", f, f"ค่าธรรมเนียมรวม (TER) {'เพิ่มขึ้น' if up else 'ลดลง'}: {code}",
+                f"TER {oter:.2f}% → {ter:.2f}% ({ter - oter:+.2f})",
+                "ต้นทุนรวมต่อปีเปลี่ยน → คะแนนคุณภาพมิติต้นทุนเปลี่ยนตาม", round(oter, 4), round(ter, 4))
+        fe, ofe = _pct(f.get("frontend_fee_pct")), _pct(old.get("frontend_fee_pct"))
+        if fe is not None and ofe is not None and abs(fe - ofe) >= 0.10:
+            up = fe > ofe
+            sig("FRONTEND_FEE_UP" if up else "FRONTEND_FEE_DOWN", f, f"ค่าธรรมเนียมขาย (Front-end) {'เพิ่มขึ้น' if up else 'ลดลง'}: {code}",
+                f"Front-end {ofe:.2f}% → {fe:.2f}%", "กระทบต้นทุน DCA ทุกงวด", round(ofe, 4), round(fe, 4))
+        aum, oaum = _pct(f.get("aum_thb_m")), _pct(old.get("aum_thb_m"))
+        if aum is not None and oaum is not None and aum < 50 <= oaum:
+            sig("AUM_FLOOR", f, f"AUM ต่ำกว่า 50 ลบ.: {code}", f"AUM {oaum:,.1f} → {aum:,.1f} ลบ.",
+                "ต่ำกว่าเกณฑ์ที่ ก.ล.ต. อาจสั่งเลิกกอง — เตรียมแผนย้ายเงิน", round(oaum, 2), round(aum, 2))
+    return out
+
+
+def merge_signals(new_items, prev_doc, today=None):
+    today = today or today_ict()
+    cut = (today - datetime.timedelta(days=SIGNALS_KEEP_DAYS)).isoformat()
+    seen, items = set(), []
+    for it in list(new_items) + list((prev_doc or {}).get("items") or []):
+        if not it.get("id") or it["id"] in seen or (it.get("date") or "") < cut:
+            continue
+        seen.add(it["id"])
+        items.append(it)
+    rel = {"PORTFOLIO": 0, "RELATED": 1, "RADAR": 2}
+    # newest first; within the same day: portfolio, then related, then the rest of the radar
+    items.sort(key=lambda x: (x.get("date") or "", -rel.get(x.get("relevance"), 3)), reverse=True)
+    return items[:SIGNALS_KEEP_MAX]
+
+
 def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mode, stats=None,
                        schema_changed=False):
     now_s = now_ict_str()
@@ -2163,6 +2279,18 @@ def main():
         return
     save_json(data_dir / "universe.json", payload)
     save_json(data_dir / "changelog.json", changelog)
+    # Structural signals (for the Structural News tab): only live runs compared with a previous live run
+    if args.mode != "rescore" and effective in LIVE_MODES and prev_funds and prev_mode in LIVE_MODES:
+        sig_path = data_dir / "structural_signals.json"
+        prev_sig = load_json(sig_path, default={}) or {}
+        new_sig = detect_structural_signals(prev_funds, funds, today)
+        save_json(sig_path, {
+            "schema_version": "1.0-structural-signals", "last_update": now_ict_str(),
+            "note": "การเปลี่ยนแปลงเชิงโครงสร้างจาก SEC Open Data (เทียบกับรอบซิงก์ก่อนหน้า)",
+            "items": merge_signals(new_sig, prev_sig, today),
+        })
+        print(f"     structural signals: {len(new_sig)} new "
+              f"({sum(1 for x in new_sig if x['relevance'] != 'RADAR')} in/related to portfolio)")
     if args.mode != "rescore" and effective in LIVE_MODES and locals().get("nav_updates"):
         try:
             import build_quant_matrix as bqm  # noqa: E402

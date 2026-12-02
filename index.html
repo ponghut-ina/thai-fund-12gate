@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.6</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.7</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,7 +217,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.6 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.7 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -741,11 +741,12 @@
             <h2 class="text-base font-bold text-slate-900">Structural &amp; Regulatory News Radar</h2>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">Signal Only • ไร้ Noise ตลาดรายวัน</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">คัดเฉพาะประกาศ ก.ล.ต., เกณฑ์ภาษีสรรพากร และประกาศ บลจ. พร้อมปุ่มคัดลอกไปอัปเดต Skill ระบบได้ทันที</p>
+          <p class="text-xs text-slate-500 mt-0.5">อัตโนมัติทุกรอบซิงก์: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจากข้อมูล SEC (master fund, ค่าธรรมเนียม, สถานะ, นโยบาย) + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. · บันทึกประกาศ บลจ./ภาษีเองได้ทางขวา</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5" id="newsCatButtons">
           <button type="button" data-newscat="ALL" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">ทั้งหมด</button>
-          <button type="button" data-newscat="SEC_RULE" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ก.ล.ต. (SEC)</button>
+          <button type="button" data-newscat="SEC_DATA" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ข้อมูลกองทุน (SEC API)</button>
+          <button type="button" data-newscat="SEC_RULE" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ข่าว ก.ล.ต.</button>
           <button type="button" data-newscat="TAX_RULE" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">สรรพากร (Tax)</button>
           <button type="button" data-newscat="AMC_POLICY" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ประกาศ บลจ.</button>
         </div>
@@ -753,7 +754,15 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- News Feed -->
-        <div class="lg:col-span-8 space-y-3" id="structuralNewsList"></div>
+        <div class="lg:col-span-8 space-y-3">
+          <div id="newsSourceStatus" class="rounded-xl border border-slate-200 bg-white p-3 text-[11px] text-slate-600 space-y-1"></div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500">แสดง:</span>
+            <button type="button" data-newsrel="ALL" class="news-rel-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white">ทุกกอง</button>
+            <button type="button" data-newsrel="MINE" class="news-rel-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">เฉพาะกองในพอร์ต + กองดัชนีเดียวกัน</button>
+          </div>
+          <div class="space-y-3" id="structuralNewsList"></div>
+        </div>
 
         <!-- Right Sidebar: Add Custom Note + Official Shortcuts -->
         <div class="lg:col-span-4 space-y-4">
@@ -864,48 +873,6 @@
       { code: "KKP GB THAI ESG", role: "2026 Tax-Saving Bond Base (+1 Thai ESG)", bucket: "BOND", amount: 0, dca: 0 }
     ];
 
-    const EMBEDDED_STRUCTURAL_NEWS = [
-      {
-        id: "news-sec-13607",
-        date: "2026-11-27",
-        category: "SEC_RULE",
-        source: "สำนักงาน ก.ล.ต. (SEC Thailand)",
-        title: "ก.ล.ต. เปิดรับฟังความคิดเห็นปรับปรุงหลักเกณฑ์กองทุนรวมรูปแบบโทเคน (Tokenized Fund)",
-        summary: "ปรับปรุงหลักเกณฑ์การรับหรือส่งมอบหลักทรัพย์หรือทรัพย์สินสำหรับกองทุนรวมที่ออกหน่วยลงทุนในรูปแบบโทเคน เพื่อติดตามแนวโน้มโครงสร้างกองทุนรวมไทยในอนาคต",
-        impact: "ติดตามโครงสร้างกองทุนรวมใหม่ (ยังไม่มีผลกระทบต่อพอร์ต Index หลัก)",
-        url: "https://www.sec.or.th/TH/Pages/News_Detail.aspx?SECID=13607"
-      },
-      {
-        id: "news-rd-21221",
-        date: "2026-11-20",
-        category: "TAX_RULE",
-        source: "กรมสรรพากร (Revenue Department)",
-        title: "ศูนย์รวมกฎหมายออกใหม่ & ข้อกำหนดสิทธิลดหย่อน RMF / Thai ESG",
-        summary: "ตรวจสอบประกาศกรมสรรพากรล่าสุดเกี่ยวกับเพดานลดหย่อน RMF (30% ไม่เกิน 500,000 บาท) และข้อกำหนดการนำส่งข้อมูล Thai ESG (ส่งภายใน 15 ม.ค. ของปีถัดไป)",
-        impact: "ใช้ตรวจสอบก่อนอัปเดตเกณฑ์ภาษีปี 2026–2027 ใน Skill",
-        url: "https://www.rd.go.th/21221.html"
-      },
-      {
-        id: "news-scbam-tax-2026",
-        date: "2026-11-15",
-        category: "AMC_POLICY",
-        source: "บลจ.ไทยพาณิชย์ (SCBAM)",
-        title: "อัปเดตกลุ่มกองทุน SCBAM e-Class และกองทุนลดหย่อนภาษี 2569 (RMF / Thai ESG)",
-        summary: "ติดตามรายชื่อกองทุน e-Class ปกติและ Thai ESG e-Class รวมถึงเงื่อนไขเพดานวงเงินรวม 1,000,000 บาทผ่าน SCBAM Fund Click",
-        impact: "กระทบ Gate 12 (เพดาน E-Class) และรายชื่อกองทุน RMF/Thai ESG",
-        url: "https://www.scbam.com/th/page/scbam-fund-click"
-      },
-      {
-        id: "news-kkpam-notice",
-        date: "2026-11-19",
-        category: "AMC_POLICY",
-        source: "บลจ.เกียรตินาคินภัทร (KKPAM)",
-        title: "หน้าประกาศแจ้งผู้ถือหน่วยลงทุน & การแก้ไขเพิ่มเติมโครงการกองทุนรวม KKPAM",
-        summary: "ติดตามประกาศวันหยุดซื้อขาย/สับเปลี่ยนหน่วยลงทุน และการแก้ไขเพิ่มเติมโครงการกองทุนรวมในเครือ KKPAM (เช่น KKP US500-UH-E, KKP INRMF, KKP GB THAI ESG)",
-        impact: "ใช้ตรวจสัญญาณ Hard-Fail (เปลี่ยน Master Fund / นโยบาย / ค่าธรรมเนียม)",
-        url: "https://am.kkpfg.com/th/news/2026111967119"
-      }
-    ];
 
     const CAT_LABELS = {
       GLOBAL_US_INDEX: "ดัชนีหลัก: หุ้นโลก / US",
@@ -971,7 +938,10 @@
       activePlaybookKey: "eclass",
       structuralNews: [],
       customNews: [],
-      newsCategory: "ALL"
+      newsCategory: "ALL",
+      newsRelevance: "ALL",
+      newsLimit: 30,
+      newsMeta: null
     };
 
     // เพดานวงเงิน E-Class รวมต่อ บลจ. (บาท) — ตรงกับ radar_rules.json > gates_v2_8.e_class_caps_thb
@@ -1818,48 +1788,96 @@
       document.body.removeChild(ta);
     }
 
+    function renderNewsSourceStatus() {
+      const box = document.getElementById("newsSourceStatus");
+      if (!box) return;
+      const m = state.newsMeta;
+      if (!m || !m.sources) {
+        box.innerHTML = `<span class="text-slate-500">ยังไม่มีข้อมูลข่าวจากระบบอัตโนมัติ — จะเริ่มมีหลังรอบซิงก์ถัดไปของ GitHub Actions</span>`;
+        return;
+      }
+      const sd = m.sources.sec_data || {}, w = m.sources.sec_web || {};
+      const webLine = w.ok
+        ? `<span class="text-emerald-700 font-semibold">✓ เว็บ ก.ล.ต.</span> อ่านได้ ${w.links_seen ?? 0} ข่าว · เกี่ยวกับกองทุน ${w.matched ?? 0} · ใหม่ ${w.new_items ?? 0}${w.error ? ` <span class="text-slate-400">(${escapeHtml(w.error)})</span>` : ""}`
+        : (w.ok === false
+          ? `<span class="text-rose-600 font-semibold">✗ เว็บ ก.ล.ต.</span> ดึงไม่สำเร็จ: ${escapeHtml(w.error || "ไม่ทราบสาเหตุ")}${w.http_status ? ` (HTTP ${escapeHtml(w.http_status)})` : ""}`
+          : `<span class="text-slate-400">– เว็บ ก.ล.ต.: ${escapeHtml(w.error || "ไม่ได้ตรวจในรอบนี้")}</span>`);
+      box.innerHTML = `
+        <div><strong class="text-slate-800">อัปเดตล่าสุด ${escapeHtml(m.last_sync || "-")}</strong></div>
+        <div><span class="text-emerald-700 font-semibold">✓ ข้อมูลกองทุน SEC API</span> ${sd.items ?? 0} รายการใน 180 วัน (เกี่ยวกับพอร์ตของคุณ ${sd.portfolio_or_related ?? 0}) — ตรวจจากการเปลี่ยนแปลงระหว่างรอบซิงก์</div>
+        <div>${webLine}</div>`;
+    }
+
     function renderStructuralNews() {
       const container = document.getElementById("structuralNewsList");
       if (!container) return;
-      const all = [...state.customNews, ...state.structuralNews];
-      const filtered = all.filter(item => state.newsCategory === "ALL" || item.category === state.newsCategory);
+      renderNewsSourceStatus();
+      const myProfiles = new Set((state.universe.funds || []).filter(f => f.in_portfolio && f.overlap_profile).map(f => f.overlap_profile));
+      const myCodes = new Set((state.holdings || []).map(h => normCode(h.code)));
+      const universeByCode = new Map((state.universe.funds || []).map(f => [normCode(f.code), f]));
+      const isMine = item => {
+        if (item.category !== "SEC_DATA") return true;            // regulatory news concerns everyone
+        if (myCodes.has(normCode(item.code))) return true;
+        const f = universeByCode.get(normCode(item.code));
+        return !!(f && f.overlap_profile && myProfiles.has(f.overlap_profile)) || item.relevance === "PORTFOLIO";
+      };
+      const all = [...state.customNews, ...state.structuralNews]
+        .filter(item => state.newsCategory === "ALL" || item.category === state.newsCategory)
+        .filter(item => state.newsRelevance === "ALL" || isMine(item))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
       const catMeta = {
-        SEC_RULE: { label: "ก.ล.ต. (SEC)", cls: "badge-info" },
+        SEC_DATA: { label: "ข้อมูลกองทุน (SEC API)", cls: "badge-info" },
+        SEC_RULE: { label: "ข่าว ก.ล.ต.", cls: "badge-info" },
         TAX_RULE: { label: "สรรพากร (Tax)", cls: "badge-pass" },
         AMC_POLICY: { label: "ประกาศ บลจ.", cls: "badge-caution" }
       };
+      const typeTone = t => /MASTER|STATUS|DIVIDEND|AUM_FLOOR|TERM|FEE_UP/.test(t || "") ? "badge-fail"
+        : (/FX_POLICY|POLICY|FRONTEND_FEE_UP/.test(t || "") ? "badge-caution" : "badge-pass");
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">ยังไม่มีประกาศในหมวดนี้</div>`;
+      if (!all.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+          ${state.newsRelevance === "MINE" ? "ยังไม่มีการเปลี่ยนแปลงเชิงโครงสร้างของกองในพอร์ตหรือกองดัชนีเดียวกัน — เป็นสัญญาณที่ดี" : "ยังไม่มีรายการในหมวดนี้"}</div>`;
         return;
       }
-
-      container.innerHTML = filtered.map(item => {
+      const shown = all.slice(0, state.newsLimit || 30);
+      container.innerHTML = shown.map(item => {
         const cm = catMeta[item.category] || catMeta.SEC_RULE;
+        const url = safeUrl(item.url);   // already HTML-escaped
+        const mine = item.category === "SEC_DATA" && isMine(item);
+        const codeChip = item.code
+          ? `<button type="button" data-inspect="${escapeHtml(item.code)}" class="inspect-trigger text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">${escapeHtml(item.code)}</button>`
+          : "";
+        const relChip = item.category === "SEC_DATA"
+          ? (item.relevance === "PORTFOLIO" || myCodes.has(normCode(item.code))
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail">กองในพอร์ต</span>`
+            : (mine ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution">ดัชนีเดียวกับพอร์ต</span>` : ""))
+          : "";
         return `
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+          <div class="bg-white rounded-xl border ${mine ? "border-amber-300" : "border-slate-200"} shadow-sm p-4 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cm.cls}">${cm.label}</span>
-                <span class="text-xs font-medium text-slate-500">${item.source}</span>
+                ${item.type ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${typeTone(item.type)}">${escapeHtml(item.type)}</span>` : ""}
+                ${codeChip}${relChip}
+                <span class="text-xs font-medium text-slate-500">${escapeHtml(item.source || "")}</span>
               </div>
-              <span class="text-[11px] text-slate-400">${item.date}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(item.date || "")}${item.date_is_estimate ? " (วันที่ระบบพบ)" : ""}</span>
             </div>
-            <h3 class="text-sm font-bold text-slate-900">${item.title}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">${item.summary}</p>
-            <div class="text-[11px] font-medium text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5">
-              ผลกระทบ: ${item.impact}
-            </div>
+            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(item.title || "")}</h3>
+            ${item.summary ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.summary)}</p>` : ""}
+            ${item.impact ? `<div class="text-[11px] font-medium text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5">ผลกระทบ: ${escapeHtml(item.impact)}</div>` : ""}
             <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
-              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">เปิดประกาศต้นฉบับ &rarr;</a>
-              <button type="button" data-copy-news="${item.id}" class="copy-news-btn text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">
+              ${url !== "#" ? `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">${item.category === "SEC_DATA" ? "เปิดหน้ากองทุน" : "เปิดประกาศต้นฉบับ"} &rarr;</a>` : "<span></span>"}
+              <button type="button" data-copy-news="${escapeHtml(item.id)}" class="copy-news-btn text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">
                 คัดลอกไว้อัปเดต Skill
               </button>
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") + (all.length > shown.length
+        ? `<div class="flex justify-center"><button type="button" data-news-more class="text-xs font-semibold px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-emerald-700">แสดงเพิ่ม (เหลือ ${all.length - shown.length})</button></div>`
+        : "");
     }
 
     function switchTab(tabId) {
@@ -3755,14 +3773,14 @@
       state.checklistDone = safeGetStorage("tf12g_checks_v3", {});
       state.playbookDone = safeGetStorage("tf12g_playbook_v3", {});
       state.customNews = safeGetStorage("tf12g_custom_news_v3", []);
-      state.structuralNews = [...EMBEDDED_STRUCTURAL_NEWS];
+      state.structuralNews = [];
       try {
         const nRes = await fetch("./data/structural_news.json", { cache: "no-store" });
         if (nRes.ok) {
           const nJson = await nRes.json();
-          if (Array.isArray(nJson.items) && nJson.items.length) {
-            state.structuralNews = nJson.items;
-          }
+          state.newsMeta = nJson;
+          // only real items (old hard-coded examples had ids "news-…" and no origin)
+          if (Array.isArray(nJson.items)) state.structuralNews = nJson.items.filter(x => !/^news-/.test(String(x.id || "")));
         }
       } catch (e) {}
       document.getElementById("dcaBudgetInput").value = state.dcaBudget;
@@ -4073,9 +4091,29 @@
         return;
       }
 
+      const newsRelBtn = e.target.closest(".news-rel-btn");
+      if (newsRelBtn) {
+        state.newsRelevance = newsRelBtn.dataset.newsrel;
+        state.newsLimit = 30;
+        document.querySelectorAll(".news-rel-btn").forEach(b => {
+          const active = b.dataset.newsrel === state.newsRelevance;
+          b.className = active
+            ? "news-rel-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white"
+            : "news-rel-btn px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderStructuralNews();
+        return;
+      }
+      if (e.target.closest("[data-news-more]")) {
+        state.newsLimit = (state.newsLimit || 30) + 30;
+        renderStructuralNews();
+        return;
+      }
+
       const newsCatBtn = e.target.closest(".news-cat-btn");
       if (newsCatBtn) {
         state.newsCategory = newsCatBtn.dataset.newscat;
+        state.newsLimit = 30;
         document.querySelectorAll(".news-cat-btn").forEach(b => {
           const active = b.dataset.newscat === state.newsCategory;
           b.className = active
@@ -4091,7 +4129,7 @@
         const id = copyNewsBtn.dataset.copyNews;
         const item = [...state.customNews, ...state.structuralNews].find(x => x.id === id);
         if (item) {
-          const snippet = `ช่วยตรวจสอบและอัปเดต Skill thai-mutual-fund-advisor จากประกาศเชิงโครงสร้างนี้ครับ:\n- หัวข้อ: ${item.title}\n- แหล่งที่มา: ${item.source} (${item.date})\n- สรุป: ${item.summary}\n- ลิงก์ทางการ: ${item.url}`;
+          const snippet = `ช่วยตรวจสอบและอัปเดต Skill thai-mutual-fund-advisor จากประกาศเชิงโครงสร้างนี้ครับ:\n- หัวข้อ: ${item.title}\n- แหล่งที่มา: ${item.source} (${item.date})\n- สรุป: ${item.summary || "-"}${item.impact ? `\n- ผลกระทบ: ${item.impact}` : ""}\n- ลิงก์ทางการ: ${item.url}`;
           copyTextSafe(snippet);
         }
         return;
