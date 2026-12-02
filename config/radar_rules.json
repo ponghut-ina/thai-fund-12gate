@@ -1,6 +1,6 @@
 {
-  "version": "4.0.6-hybrid",
-  "framework": "v4.0.6 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.0.11-hybrid",
+  "framework": "v4.0.11 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
@@ -511,7 +511,9 @@
     "verdict_pass_min_quality": 70,
     "mdd_min_history_years": 3,
     "mdd_anomaly_pct": -70.0,
-    "_verdict_note": "ผลประเมินชุดเดียว: ไม่ผ่านด่านโครงสร้าง = HARD_FAIL → ข้อมูลครบ < min_confidence_pct = INCOMPLETE (ข้อมูลไม่พอ) → คะแนน ≥ verdict_pass_min_quality = PASS → ต่ำกว่า = CAUTION · MDD เทียบเฉพาะกองดัชนี/กลุ่มเดียวกันที่อายุ ≥ mdd_min_history_years ปี"
+    "_verdict_note": "ผลประเมินชุดเดียว: ไม่ผ่านด่านโครงสร้าง = HARD_FAIL → ข้อมูลครบ < min_confidence_pct = INCOMPLETE (ข้อมูลไม่พอ) → คะแนน ≥ verdict_pass_min_quality = PASS → ต่ำกว่า = CAUTION · MDD เทียบเฉพาะกองดัชนี/กลุ่มเดียวกันที่อายุ ≥ mdd_min_history_years ปี",
+    "mdd_anomaly_gap_pts": 40.0,
+    "_mdd_anomaly_note": "MDD ต่ำกว่า mdd_anomaly_pct ถือเป็นข้อมูลผิดเฉพาะกองดัชนี (หมวดดัชนี หรือบริหารแบบ passive) ที่ห่างจากค่ากลางกองดัชนีเดียวกันเกิน mdd_anomaly_gap_pts จุด — กองธีม/active ที่ร่วงจริงถูกหักคะแนนตามจริง"
   },
   "quant_pipeline": {
     "lookback_months": 60,

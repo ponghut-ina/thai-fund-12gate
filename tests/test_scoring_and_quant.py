@@ -382,7 +382,8 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
     def test_quant_demo_matrix_integrity(self):
         qpath = ROOT / "data" / "quant_matrix.json"
         self.assertTrue(qpath.exists(), "data/quant_matrix.json must exist")
-        self.assertLess(os.path.getsize(qpath), 400 * 1024, "quant_matrix.json should stay < 400 KB")
+        # ~470 bytes per fund; the full radar (~900 funds with NAV history) lands around 420 KB
+        self.assertLess(os.path.getsize(qpath), 700 * 1024, "quant_matrix.json should stay < 700 KB")
         q = ds.load_json(qpath)
         self.assertEqual(len(q["months"]), 60)
         codes = {v["code"] for v in q["funds"].values()}
@@ -404,6 +405,49 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Phase 3 JS suite failed:\n{res.stdout}\n{res.stderr}")
 
+
+    def test_v4011_mdd_anomaly_only_for_index_funds(self):
+        mk = lambda code, dd, **kw: {"code": code, "uid": code, "max_dd_5y_pct": dd, "regis_date": "2015-01-01",
+                                     "category": "RMF", "asset_type": "EQUITY", "peer_bucket": "EQUITY",
+                                     "risk_level": 6, "management_style": "AM", **kw}
+        jp = dict(category="REGIONAL_INDEX", overlap_profile="JAPAN", management_style="PN")
+        funds = [mk(f"JP{i}", -20.0 - i, **jp) for i in range(5)] + [mk("JP-BAD", -84.6, **jp)]
+        funds += [mk(f"TH{i}", -30.0 - i) for i in range(5)] + [mk("THEME-CRASH", -80.0)]
+        cn = dict(category="REGIONAL_INDEX", overlap_profile="CHINA", management_style="PN")
+        funds += [mk(f"CN{i}", -50.0 - 3 * i, **cn) for i in range(5)] + [mk("CN-DEEP", -78.0, **cn)]
+        ds.compute_mdd_peers(funds, self.rules, self.today)
+        by = {f["code"]: f for f in funds}
+        self.assertTrue(by["JP-BAD"]["mdd_anomaly"])           # index fund 60 pts below Japan peers = data error
+        self.assertFalse(by["THEME-CRASH"]["mdd_anomaly"])     # active thematic fund really fell 80%
+        self.assertFalse(by["CN-DEEP"]["mdd_anomaly"])         # China index peers are deep too (gap < 40)
+        ds.compute_quality_scores(funds, self.rules, self.today)
+        self.assertIsNone(by["JP-BAD"]["quality_breakdown"]["mdd"]["score"])
+        self.assertEqual(by["THEME-CRASH"]["quality_breakdown"]["mdd"]["method"], "percentile")
+        self.assertLess(by["THEME-CRASH"]["quality_breakdown"]["mdd"]["score"], 10)
+
+    def test_v4011_changelog_alerts_only_for_portfolio(self):
+        base = {"category": "REGIONAL_INDEX", "share_class": "A-Class", "verdict": "CAUTION", "quality_score": 50.0,
+                "gates": [], "aum_thb_m": 900.0}
+        prev = [dict(base, uid="r", code="RADAR-X", master_fund_sec="Old Fund A", in_portfolio=False),
+                dict(base, uid="p", code="MINE-Y", master_fund_sec="Old Fund B", in_portfolio=True),
+                dict(base, uid="q", code="RADAR-Q", master_fund_sec="Same", in_portfolio=False)]
+        new = [dict(prev[0], master_fund_sec="New Fund A"), dict(prev[1], master_fund_sec="New Fund B"),
+               dict(prev[2], quality_score=75.0, verdict="PASS")]
+        old_log = [{"id": "x1", "type": "WATCH", "code": "RADAR-X", "title": "[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund: RADAR-X", "detail": ""},
+                   {"id": "x2", "type": "WATCH", "code": "RADAR-Q", "title": "คะแนนคุณภาพเปลี่ยน: RADAR-Q", "detail": ""}]
+        log = ds.generate_changelog(prev, new, old_log, "daily", "daily")
+        by_title = {e["title"]: e for e in log}
+        self.assertEqual(by_title["[เปลี่ยน MASTER] RADAR-X"]["type"], "RADAR_INFO")
+        self.assertEqual(by_title["[เปลี่ยน MASTER] MINE-Y"]["type"], "WATCH")
+        self.assertEqual(by_title["ผลประเมินเปลี่ยน: RADAR-Q"]["type"], "SCORE_UP")       # CAUTION -> PASS flip
+        self.assertFalse(any(e["title"].startswith("คะแนนคุณภาพเปลี่ยน: RADAR") and e["type"] != "RADAR_INFO" for e in log))
+        self.assertFalse(any(e["title"].startswith("[HARD-FAIL] ตรวจพบการเปลี่ยน Master") for e in log))   # migrated
+
+    def test_v4011_js_suite(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        res = subprocess.run([node, str(ROOT / "tests" / "test_v4011.js")], cwd=str(ROOT), capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"v4.0.11 JS suite failed:\n{res.stdout}\n{res.stderr}")
 
 if __name__ == "__main__":
     unittest.main()

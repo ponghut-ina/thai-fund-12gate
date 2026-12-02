@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0.6-hybrid"
+SCHEMA_VERSION = "4.0.11-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -50,6 +50,10 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    "4.0.11-hybrid": ("อัปเดต v4.0.11: MDD ของกองธีมที่ร่วงจริงถูกนับคะแนนแล้ว",
+                      "ตัด MDD เป็น 'ข้อมูลผิดปกติ' เฉพาะกองดัชนีที่ต่ำกว่า −70% และห่างจากค่ากลางกองดัชนีเดียวกันเกิน 40 จุด "
+                      "(เช่น K-JPX-C(A)) · กองธีม/active ที่ร่วงหนักจริงถูกหักคะแนน MDD ตามจริง · "
+                      "changelog แยกข่าวกองนอกพอร์ตออกจากการแจ้งเตือน"),
     "3.1-autoflow": ("อัปเกรดเกณฑ์เป็น v3.1 (เลิกให้ PASS ฟรี)",
                      "Gate ที่ยังไม่มีข้อมูลแสดงเป็น NO_DATA แทน PASS — คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
@@ -804,8 +808,8 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
     min_n = int(qv4.get("mdd_min_peer_n", 5))
     if dd is None:
         add(9, N9, "NO_DATA", "ยังไม่มีข้อมูล Drawdown", T9)
-    elif dd <= anomaly:
-        add(9, N9, "NO_DATA", f"ค่า {dd:.1f}% ผิดปกติ (ต่ำกว่า {anomaly:.0f}%) — ไม่นำมาตัดสิน รอตรวจข้อมูล", T9)
+    elif fund.get("mdd_anomaly"):
+        add(9, N9, "NO_DATA", f"ค่า {dd:.1f}% ผิดปกติสำหรับกองดัชนี (ห่างจากค่ากลางกองดัชนีเดียวกันมาก) — ไม่นำมาตัดสิน รอตรวจข้อมูล", T9)
     elif fund.get("mdd_short_history"):
         add(9, N9, "PASS" if dd >= dd_limit else "CAUTION",
             f"{dd:.1f}% — กองอายุยังไม่ถึง {qv4.get('mdd_min_history_years', 3)} ปี ไม่เทียบกับกองรุ่นพี่ (เทียบเพดานหมวด {dd_limit:.0f}%)", T9)
@@ -1088,21 +1092,43 @@ def apply_ter_estimates(funds):
             f["ter_est_pct"], f["ter_est_from"], f["ter_est_kind"] = round(float(t), 4), c, "SIBLING"
 
 
+def is_index_like(f):
+    """Index funds are expected to track their peers closely (thematic / active funds are not)."""
+    return f.get("category") in ("GLOBAL_US_INDEX", "REGIONAL_INDEX") or (f.get("management_style") or "").upper() in ("PN", "PM")
+
+
 def compute_mdd_peers(funds, rules, today=None):
-    """Median 5Y-MDD per peer group, using only funds with >= N years of history (young funds saw no full drawdown)."""
+    """Median 5Y-MDD per peer group, using only funds with >= N years of history (young funds saw no full drawdown).
+
+    A drawdown below mdd_anomaly_pct is treated as a data error ONLY for an index-like fund that sits more than
+    mdd_anomaly_gap_pts below its peer median (e.g. a Japan index fund at -85% when Japan peers are ~-24%).
+    Thematic / active funds that really fell 75-80% keep their real MDD — they must not escape the penalty."""
     import statistics
     today = today or today_ict()
     q = rules.get("quality_score_v4") or {}
     min_yrs = float(q.get("mdd_min_history_years", 3))
     anomaly = float(q.get("mdd_anomaly_pct", -70.0))
-    groups = {}
+    gap = float(q.get("mdd_anomaly_gap_pts", 40.0))
+    groups, deep = {}, []
     for f in funds:
         yrs = history_years(f, today)
         f["mdd_short_history"] = yrs is not None and yrs < min_yrs
+        f["mdd_anomaly"] = False
         dd = f.get("max_dd_5y_pct")
         f["mdd_peer_group"] = mdd_peer_key(f)
-        if dd is not None and dd > anomaly and not f["mdd_short_history"]:
+        if dd is None or f["mdd_short_history"]:
+            continue
+        if dd > anomaly:
             groups.setdefault(f["mdd_peer_group"], []).append(dd)
+        else:
+            deep.append(f)
+    for f in deep:      # second pass: judge very deep drawdowns against the provisional peer median
+        vals = groups.get(f["mdd_peer_group"], [])
+        med = statistics.median(vals) if vals else None
+        if is_index_like(f) and (med is None or f["max_dd_5y_pct"] < med - gap):
+            f["mdd_anomaly"] = True
+        else:
+            groups.setdefault(f["mdd_peer_group"], []).append(f["max_dd_5y_pct"])
     for f in funds:
         vals = sorted(groups.get(f["mdd_peer_group"], []))
         f["mdd_peer_n"] = len(vals)
@@ -1172,7 +1198,7 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         arr = f.pop("_mdd_peer_vals", None) or []
         if dd is None:
             mdd_score, mdd_method = None, "no_data"
-        elif dd <= anomaly:
+        elif f.get("mdd_anomaly"):
             mdd_score, mdd_method = None, "anomaly"
         elif f.get("mdd_short_history"):
             mdd_score, mdd_method = None, "short_history"
@@ -1835,7 +1861,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict",
         "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
-        "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history",
+        "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history", "mdd_anomaly",
         "ter_est_pct", "ter_est_from", "ter_est_kind", "quality_lower_bound", "incomplete_reason",
     )
     for f in funds:
@@ -2147,24 +2173,35 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
                              else f"เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): {code}")
                     ev("NEW_FUND", f, title, f"{f['category']} / {f['share_class']} — {quality_text(f)}")
                 continue
+            mine = bool(f.get("in_portfolio"))
+            alert = "WATCH" if mine else "RADAR_INFO"     # alerts are for what you hold; the rest is radar news
             q_new, q_old = f.get("quality_score"), old.get("quality_score")
-            if q_new is not None and q_old is not None and abs(q_new - q_old) >= 10:
-                etype = "SCORE_UP" if q_new > q_old else "WATCH"
-                ev(etype, f, f"คะแนนคุณภาพเปลี่ยน: {code}", f"จาก {q_old:.0f} เป็น {q_new:.0f} ({f['verdict']})")
-            if f["verdict"] == "HARD_FAIL" and old.get("verdict") != "HARD_FAIL":
+            v_new, v_old = f.get("verdict"), old.get("verdict")
+            if mine and q_new is not None and q_old is not None and abs(q_new - q_old) >= 10:
+                ev("SCORE_UP" if q_new > q_old else "WATCH", f, f"คะแนนคุณภาพเปลี่ยน (กองในพอร์ต): {code}",
+                   f"จาก {q_old:.0f} เป็น {q_new:.0f} ({v_new})")
+            elif not mine and {v_new, v_old} == {"PASS", "CAUTION"}:
+                # radar funds: only a PASS <-> CAUTION flip is news (peer re-ranking alone is noise)
+                ev("SCORE_UP" if v_new == "PASS" else "RADAR_INFO", f, f"ผลประเมินเปลี่ยน: {code}",
+                   f"{v_old} → {v_new} (คะแนนคุณภาพ {q_old if q_old is None else round(q_old)} → "
+                   f"{q_new if q_new is None else round(q_new)})", key=f"v-{norm_code(code)}")
+            if v_new == "HARD_FAIL" and v_old != "HARD_FAIL":
                 reasons = f.get("hard_fail_reasons") or [g["name"] for g in f["gates"] if g["status"] == "HARD_FAIL"]
-                ev("WATCH", f, f"[HARD-FAIL] {code}", f"ไม่ผ่าน: {', '.join(reasons)} — เปิดแผน 1-2-3", key=f"hf-{norm_code(code)}")
+                ev(alert, f, f"{'[HARD-FAIL] ' if mine else 'ไม่ผ่านด่านโครงสร้าง: '}{code}",
+                   f"ไม่ผ่าน: {', '.join(reasons)}{' — เปิดแผน 1-2-3' if mine else ''}", key=f"hf-{norm_code(code)}")
             aum, old_aum = f.get("aum_thb_m"), old.get("aum_thb_m")
             if aum is not None and aum < 50 and (old_aum is None or old_aum >= 50):
-                ev("WATCH", f, f"[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: {code}",
-                   f"AUM เหลือ {aum:,.1f} ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที", key=f"aum50-{norm_code(code)}")
-            elif aum is not None and aum < 300 and (old_aum is None or old_aum >= 300):
+                ev(alert, f, f"{'[HARD-FAIL] ' if mine else ''}AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: {code}",
+                   f"AUM เหลือ {aum:,.1f} ลบ. (< 50 ลบ.){' — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที' if mine else ''}",
+                   key=f"aum50-{norm_code(code)}")
+            elif mine and aum is not None and aum < 300 and (old_aum is None or old_aum >= 300):
                 ev("WATCH", f, f"แจ้งเตือนขนาดกองทุน (AUM): {code}",
                    f"AUM ลดลงมาอยู่ที่ {aum:,.1f} ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)", key=f"aum300-{norm_code(code)}")
             mf, old_mf = f.get("master_fund_sec"), old.get("master_fund_sec")
             if mf and old_mf and norm_code(mf) != norm_code(old_mf):
-                ev("WATCH", f, f"[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund: {code}",
-                   f"เปลี่ยนจาก {old_mf} เป็น {mf} — ตรวจสอบ Fact Sheet และใช้แผน 1-2-3", key=f"mf-{norm_code(code)}")
+                ev(alert, f, f"[เปลี่ยน MASTER] {code}",
+                   f"เปลี่ยนจาก {old_mf} เป็น {mf} — ตรวจสอบ Fact Sheet ดัชนี/ค่าเงิน/ค่าธรรมเนียม"
+                   f"{' และใช้แผน 1-2-3' if mine else ''}", key=f"mf-{norm_code(code)}")
         if new_count > 30:
             ev("NEW_FUND", None, f"และกองทุนใหม่อีก {new_count - 30} กอง", "ดูทั้งหมดในแท็บ Screener", key="more-new")
         removed = [f for f in prev_funds if key_of(f) not in new_keys
@@ -2175,12 +2212,29 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
 
     seen = set()
     merged = []
-    for e in events + (prev_changelog or []):
+    mine_codes = {norm_code(f.get("code")) for f in new_funds if f.get("in_portfolio")}
+    for e in events + [migrate_changelog_entry(x, mine_codes) for x in (prev_changelog or [])]:
         if e.get("id") in seen:
             continue
         seen.add(e.get("id"))
         merged.append(e)
     return merged[:CHANGELOG_KEEP]
+
+
+def migrate_changelog_entry(e, mine_codes):
+    """v4.0.11: older runs labelled every master change '[HARD-FAIL]' and alerted on any radar fund's score move."""
+    e = dict(e)
+    mine = norm_code(e.get("code")) in mine_codes
+    title = e.get("title") or ""
+    if title.startswith("[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund:"):
+        e["title"] = "[เปลี่ยน MASTER] " + title.split(":", 1)[1].strip()
+        if not mine:
+            e["type"] = "RADAR_INFO"
+    elif not mine and e.get("type") == "WATCH" and (title.startswith("คะแนนคุณภาพเปลี่ยน") or title.startswith("[HARD-FAIL]")):
+        e["type"] = "RADAR_INFO"
+    elif not mine and e.get("type") == "SCORE_UP" and title.startswith("คะแนนคุณภาพเปลี่ยน"):
+        e["type"] = "RADAR_INFO"
+    return e
 
 
 # ---------------------------------------------------------------------------
