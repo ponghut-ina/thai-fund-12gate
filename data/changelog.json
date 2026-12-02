@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-system_sync-schema-404HYBRID-20261202",
+    "timestamp": "2026-12-02 09:49 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเดต v4.0.4: แยกกองตลาดเงิน + คลาสที่ไม่มี NAV",
+    "detail": "กองตราสารหนี้ระดับความเสี่ยง 1–2 (ตลาดเงิน) จัดกลุ่ม MONEY_MARKET และไม่ถูกเลือกเป็นตราสารหนี้กันชนโดยอัตโนมัติ · คลาสที่ SEC ไม่มี NAV (อาจยังไม่เปิดขาย/ไม่มีผู้ถือ) = ข้อมูลไม่พอ ไม่ใช้จัดอันดับ · คลาสสกุลเงิน USD ตรวจจากชื่อกองด้วย | ผ่าน 116 · เฝ้าระวัง 476 · ข้อมูลไม่พอ 151 · ไม่ผ่านด่านโครงสร้าง 199 (จาก 942 กอง)"
+  },
+  {
     "id": "evt-watch-SCBEMBONDA-20261202",
     "timestamp": "2026-12-02 09:36 ICT",
     "type": "WATCH",
@@ -787,16 +797,6 @@
     "amc": "EASTSPRING",
     "category": "THAI_ESG_ESGX",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-68D",
-    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) HARD_FAIL"
-  },
-  {
-    "id": "evt-new_fund-ESDIVTHAIESGXLD-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-DIVTHAIESGX-LD",
-    "amc": "EASTSPRING",
-    "category": "THAI_ESG_ESGX",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-LD",
     "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) HARD_FAIL"
   }
 ]
