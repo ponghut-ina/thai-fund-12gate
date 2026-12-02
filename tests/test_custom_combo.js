@@ -136,4 +136,28 @@ const aOld = api.normalizeV401({ code: "X-A", share_class: "A-Class", ter_pct: n
 assert(api.terText(aOld).startsWith("TER ~0.50%") && api.qText(aOld) === "70.0", "non-E estimate unchanged");
 assert(api.isETypeClass({ code: "SCBRMWORLD(E)", share_class: "RMF" }) && !api.isETypeClass({ code: "SCBTB(ThaiESGA)", share_class: "ThaiESG" }));
 
+// v4.0.10 — custom set rendered like the Combiner: per-group DCA, rank among same-index peers, swap suggestions
+api.state.holdings = [];
+api.state.customCombo = [{ code: "SCBWORLD(E)", weight: 42 }, { code: "SCBS&P500E", weight: 28 }, { code: "KKP INRMF", weight: 30 }];
+const view = api.customRes();
+const byCode = Object.fromEntries(view.map(r => [r.pick.code, r]));
+assert.strictEqual(byCode["SCBWORLD(E)"].slot.dca, 60, "DCA inside the equity group");
+assert.strictEqual(byCode["SCBS&P500E"].slot.dca, 40);
+assert.strictEqual(byCode["KKP INRMF"].slot.dca, 100);
+assert(/MSCI World/.test(byCode["SCBWORLD(E)"].slot.label), byCode["SCBWORLD(E)"].slot.label);
+assert(/RMF/.test(byCode["KKP INRMF"].slot.label), byCode["KKP INRMF"].slot.label);
+view.forEach(r => {
+  assert(r.count >= 1 && (r.rank == null || (r.rank >= 1 && r.rank <= r.count)), `${r.pick.code} rank ${r.rank}/${r.count}`);
+  r.alts.forEach(a => {
+    assert(!["SCBWORLD(E)", "SCBS&P500E", "KKP INRMF"].includes(a.code), `alt ${a.code} already in the set`);
+    assert.strictEqual(a.overlap_profile, r.pick.overlap_profile, `alt ${a.code} must track the same index`);
+    assert.strictEqual(a.category, r.pick.category, `alt ${a.code} must be the same category (no factor tilt)`);
+    assert.notStrictEqual(a.verdict, "HARD_FAIL");
+    assert(!api.isUsdClass(a), `alt ${a.code} is a USD class`);
+  });
+});
+assert(api.customPeers(byCode["KKP INRMF"].pick).every(x => x.share_class === "RMF" || x.category === "RMF"), "RMF only swaps with RMF");
+const fxW = api.fxClass(byCode["SCBWORLD(E)"].pick);
+assert(api.customPeers(byCode["SCBWORLD(E)"].pick).every(x => api.fxClass(x) == null || api.fxClass(x) === fxW), "same FX policy");
+
 console.log("custom combination tests passed");
