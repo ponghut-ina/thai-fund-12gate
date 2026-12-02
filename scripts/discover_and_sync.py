@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0.2-hybrid"
+SCHEMA_VERSION = "4.0.4-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -55,6 +55,9 @@ UPGRADE_NOTES = {
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
                      "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
                      "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "4.0.4-hybrid": ("อัปเดต v4.0.4: แยกกองตลาดเงิน + คลาสที่ไม่มี NAV",
+                     "กองตราสารหนี้ระดับความเสี่ยง 1–2 (ตลาดเงิน) จัดกลุ่ม MONEY_MARKET และไม่ถูกเลือกเป็นตราสารหนี้กันชนโดยอัตโนมัติ · "
+                     "คลาสที่ SEC ไม่มี NAV (อาจยังไม่เปิดขาย/ไม่มีผู้ถือ) = ข้อมูลไม่พอ ไม่ใช้จัดอันดับ · คลาสสกุลเงิน USD ตรวจจากชื่อกองด้วย"),
     "4.0.2-hybrid": ("อัปเดต v4.0.2: TER ประมาณการจากคลาสพี่น้อง + ซ่อนคลาสปันผล Thai ESG",
                      "กองที่ SEC ไม่มีตารางค่าธรรมเนียมของคลาสนั้นใช้ TER ของคลาสอื่นในกองเดียวกัน (ค่าสูงสุด) "
                      "และติดป้ายประมาณการ · คลาสปันผลของ Thai ESG/ESGX (-D) ถูกซ่อนเหมือน D-Class · เก็บข้อมูลวินิจฉัย NAV"),
@@ -482,7 +485,8 @@ def overlap_profile(fund, model):
     is_bond = asset == "BOND" or (asset is None and cat in ("THAI_GLOBAL_BOND",)) or \
         (asset is None and any(k in hay for k in BOND_HINT) and cat != "GLOBAL_US_INDEX")
     if is_bond:
-        if any(k in hay for k in MM_HINT):
+        rl = fund.get("risk_level")
+        if any(k in hay for k in MM_HINT) or (isinstance(rl, (int, float)) and 1 <= rl <= 2):
             return pick("MONEY_MARKET")
         if flag == "3":
             gov = any(k in hay for k in GOV_HINT) or re.search(r"(?<![A-Z])GB(?![A-Z])", hay)
@@ -559,6 +563,14 @@ UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "ไอร์แลนด์", "ล�
 US_COUNTRIES = ("UNITED STATES", "USA", "U.S.", "สหรัฐ")
 
 
+def is_usd_class(fund):
+    code = (fund.get("code") or "").upper()
+    if re.search(r"(?<![A-Z])USD(?![A-Z])", code):
+        return True
+    name = f"{fund.get('name_th') or ''} {fund.get('name_en') or ''}".upper()
+    return "USD" in code and ("USD" in name or "ดอลลาร์" in name)
+
+
 def bond_fx_check(fund, rules):
     """Foreign-bond currency check. Returns (status, detail) or None when not a bond fund / Thai-only.
     Structural (HARD_FAIL) only for funds investing abroad (SEC flag 1): USD class, unhedged policy, or a reported
@@ -577,7 +589,7 @@ def bond_fx_check(fund, rules):
     pol_l = pol.lower()
     pol_un = ("ไม่ป้องกัน" in pol_l or "unhedged" in pol_l) and "ทั้งหมด" not in pol_l
     pol_full = (not pol_un) and bool(re.search(r"ทั้งหมด|ทั้งจำนวน|เต็มจำนวน|fully hedged|full hedge", pol_l))
-    usd = re.search(r"(?<![A-Z])USD(?![A-Z])", (fund.get("code") or "").upper()) is not None
+    usd = is_usd_class(fund)
     foreign = flag == "1"
     tail = f" | {pol}" if pol else ""
     if foreign and usd:
@@ -1213,16 +1225,26 @@ def apply_final_verdict(f, rules):
     if "gate_verdict" not in f:
         f["gate_verdict"] = f.get("verdict")
     qs, conf = f.get("quality_score"), f.get("data_confidence_pct") or 0
+    no_nav = not f.get("nav_date") and bool(f.get("fund_status"))      # SEC-sourced fund, but this class has no NAV
+    f.pop("incomplete_reason", None)
+    if no_nav:
+        dn = f.get("diag_nav") or {}
+        f["incomplete_reason"] = ("SEC ไม่มี NAV ของคลาสนี้ (คลาสอาจยังไม่เปิดขาย/ยังไม่มีผู้ถือ)" if dn.get("rows_project")
+                                  else "ยังไม่มี NAV จาก SEC (กองเปิดใหม่)")
+    elif qs is None or conf < min_conf:
+        f["incomplete_reason"] = f"ข้อมูลครบ {conf}% (ต้อง ≥ {min_conf:.0f}%)"
     if f.get("eligibility") == "HARD_FAIL":
         v = "HARD_FAIL"
-    elif qs is None or conf < min_conf:
+    elif no_nav or qs is None or conf < min_conf:
         v = "INCOMPLETE"
     elif qs >= pass_min:
         v = "PASS"
     else:
         v = "CAUTION"
     f["verdict"] = v
-    f["quality_status"] = "INCOMPLETE" if (qs is None or conf < min_conf) else "OK"
+    if v != "INCOMPLETE":
+        f.pop("incomplete_reason", None)
+    f["quality_status"] = "INCOMPLETE" if (no_nav or qs is None or conf < min_conf) else "OK"
     return f
 
 
@@ -1354,8 +1376,8 @@ def nav_for_class(latest_by_cls, fund_class_name, n_classes):
     for k, r in latest_by_cls.items():
         if norm_code(k) == nk and nk:
             return r
-    if "main" in latest_by_cls and (key == "main" or n_classes == 1):
-        return latest_by_cls["main"]
+    if "main" in latest_by_cls and (key == "main" or n_classes == 1 or len(latest_by_cls) == 1):
+        return latest_by_cls["main"]      # SEC reports one project-level NAV series ("main") for the whole fund
     if n_classes == 1 and len(latest_by_cls) == 1:
         return next(iter(latest_by_cls.values()))
     if nk and len(nk) >= 4:      # "KKP PGE-UH-E" vs "PGE-UH-E" — only one unambiguous class
@@ -1767,7 +1789,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
         "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history",
-        "ter_est_pct", "ter_est_from",
+        "ter_est_pct", "ter_est_from", "incomplete_reason",
     )
     for f in funds:
         f = undo_override(dict(f))

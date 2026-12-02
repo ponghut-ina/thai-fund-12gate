@@ -202,6 +202,29 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         prof, _ = ds.overlap_profile(mk(code="ONE-UGG-RA", master_fund_sec="Baillie Gifford Worldwide Long Term Global Growth Fund"), model)
         self.assertNotEqual(prof, "MSCI_WORLD")
 
+    def test_v404_money_market_nav_and_usd(self):
+        model = self.rules["overlap_model"]
+        bond = {"asset_type": "BOND", "invest_country_flag": "3", "category": "RMF", "code": "ES-MRMF",
+                "name_th": "กองทุนเปิดอีสท์สปริง ธนบดี เพื่อการเลี้ยงชีพ"}
+        self.assertEqual(ds.overlap_profile({**bond, "risk_level": 1}, model)[0], "MONEY_MARKET")   # SEC risk 1-2 = money market
+        self.assertNotEqual(ds.overlap_profile({**bond, "risk_level": 4}, model)[0], "MONEY_MARKET")
+        self.assertTrue(ds.is_usd_class({"code": "SCBUSDGOLD", "name_th": "กองทุนเปิดไทยพาณิชย์โกลด์ USD"}))
+        self.assertTrue(ds.is_usd_class({"code": "KT-GOLDUH-USD-A"}))
+        self.assertFalse(ds.is_usd_class({"code": "SCBWORLD(E)", "name_th": "กองทุนเปิดไทยพาณิชย์ ดัชนีหุ้นโลก"}))
+        # a class with no NAV of its own is never ranked, whatever its score
+        f = {"fund_status": "Registered", "eligibility": "ELIGIBLE", "quality_score": 90.0, "data_confidence_pct": 100,
+             "nav_date": None, "diag_nav": {"rows_project": 6}}
+        ds.apply_final_verdict(f, self.rules)
+        self.assertEqual(f["verdict"], "INCOMPLETE")
+        self.assertIn("NAV", f["incomplete_reason"])
+        f.update(nav_date="2026-11-25")
+        ds.apply_final_verdict(f, self.rules)
+        self.assertEqual(f["verdict"], "PASS")
+        self.assertNotIn("incomplete_reason", f)
+        # SEC sometimes reports a single project-level NAV series ("main") for a project with several classes
+        self.assertEqual(ds.nav_for_class({"main": {"nav": 10}}, "UIDPLUS", 2), {"nav": 10})
+        self.assertIsNone(ds.nav_for_class({"A": {"nav": 10}, "B": {"nav": 11}}, "UIDPLUS-E", 3))
+
     def test_v401_single_verdict_on_universe(self):
         doc = ds.load_json(ROOT / "data" / "universe.json")
         ov = ds.Overrides(ds.load_json(ROOT / "config" / "manual_overrides.json", default={}))

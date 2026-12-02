@@ -154,8 +154,26 @@ assert(bC.summary.allInCostPct <= bQ.summary.allInCostPct + 1e-9, `COST bundle $
 assert(bS.summary.amcs.length <= bQ.summary.amcs.length);
 bundles.forEach(b => b.picks.forEach(x => assert.notStrictEqual(x.fund.verdict, "HARD_FAIL", `${b.key} picked HARD_FAIL ${x.code}`)));
 
+// 7. v4.0.4: the bond buffer skips money-market funds unless asked; spillover keeps the currency exposure
+const funds404 = api.state.universe.funds;
+const buf = api.runBuilder(api.normalizeBuilderPrefs({ ...pCore }), {}).find(r => r.slot.key === "BUFFER");
+assert(buf && buf.pick, "buffer slot must have a pick");
+assert(!api.isMoneyMarket(buf.pick), `default buffer picked a money-market fund ${buf.pick.code} (risk ${buf.pick.risk_level})`);
+const bufMM = api.runBuilder(api.normalizeBuilderPrefs({ ...pCore, bufferType: "WITH_MM" }), {}).find(r => r.slot.key === "BUFFER");
+assert(bufMM && bufMM.pick, "WITH_MM buffer must still have a pick");
+const mmPool = funds404.filter(f => f.category === "RMF" && api.isMoneyMarket(f));
+assert(mmPool.length > 0, "universe should contain money-market RMFs");
+scbSpill.overflowPicks.forEach(op => {
+  if (!op.overflow) return;
+  const src = api.fxClass(funds404.find(f => f.code === op.sourceCode));
+  if (src && !op.fxMismatch) assert.strictEqual(api.fxClass(op.overflow), src, `${op.sourceCode} -> ${op.overflow.code} changes FX`);
+});
+assert(!api.isUsdClass({ code: "SCBWORLD(E)", name_th: "กองทุนเปิดไทยพาณิชย์ ดัชนีหุ้นโลก" }));
+assert(api.isUsdClass({ code: "SCBUSDGOLD", name_th: "กองทุนเปิดไทยพาณิชย์โกลด์ USD" }));
+
 console.log("[PASS] Phase 2 Combiner JS Suite OK");
 console.log("  Bundles:", bundles.map(b => `${b.label}: Q${b.summary.qualityScore} cost ${b.summary.allInCostPct}% [${b.picks.map(x => x.code).join(", ")}]${b.sameAs ? " = " + b.sameAs : ""}`).join(" || "));
 console.log("  Core 70/30:", snapA.slots.map(s => `${s.key}=${s.code}(Q${s.quality_score})`).join(" | "), `=> WQ=${snapA.summary.qualityScore}, Cost=${snapA.summary.allInCostPct}%`);
 console.log("  Gold 65/25/10:", snapB.slots.map(s => `${s.key}=${s.code}(Q${s.quality_score})`).join(" | "), `=> WQ=${snapB.summary.qualityScore}, Cost=${snapB.summary.allInCostPct}%`);
-console.log("  Spillover SCBAM (950k/1M, 8.4k/mo):", `remain=${scbSpill.remain}, months=${scbSpill.monthsToCap}, next=${scbSpill.overflowPicks[0].overflow.code}`);
+console.log("  Spillover SCBAM (950k/1M, 8.4k/mo):", `remain=${scbSpill.remain}, months=${scbSpill.monthsToCap}, next=${scbSpill.overflowPicks.map(o => `${o.sourceCode}->${o.overflow?.code}${o.fxMismatch ? "(FX!)" : ""}`).join(", ")}`);
+console.log("  Buffer default:", buf.pick.code, `(risk ${buf.pick.risk_level})`, "| with MM:", bufMM.pick.code, `(risk ${bufMM.pick.risk_level})`);

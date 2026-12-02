@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.3</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.4</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -208,7 +208,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.3 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.4 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -534,7 +534,13 @@
         </div>
 
         <!-- Row 2: Budget, Tax Quotas & AMC Constraints -->
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 text-xs pt-1 border-t border-slate-100">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 text-xs pt-1 border-t border-slate-100">
+          <label class="space-y-1"><span class="block font-semibold text-slate-700">ประเภทกันชน</span>
+            <select id="bBufferType" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white"
+                    title="กองตลาดเงิน (ความเสี่ยงระดับ 1–2) ต้นทุนต่ำและแทบไม่ผันผวน แต่ผลตอบแทนระยะยาวต่ำกว่าตราสารหนี้">
+              <option value="BOND">ตราสารหนี้ (ไม่รวมตลาดเงิน)</option>
+              <option value="WITH_MM">รวมกองตลาดเงินด้วย</option>
+            </select></label>
           <label class="space-y-1"><span class="block font-semibold text-slate-700">ข้อจำกัด บลจ.</span>
             <select id="bAmcMode" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
               <option value="ANY_BEST">ดีที่สุดข้ามค่าย (ไม่จำกัด บลจ.)</option>
@@ -1391,7 +1397,14 @@
     // Mirrors scripts/discover_and_sync.py v4.0: missing data => NO_DATA (never a free PASS).
     const verdictRank = v => ({ PASS: 0, CAUTION: 1, INCOMPLETE: 2, HARD_FAIL: 3 }[v] ?? 4);
     const verdictText = f => VERDICT_TH[f?.verdict] || f?.verdict || "-";
-    const isUsdClass = f => /(^|[^A-Z])USD([^A-Z]|$)/.test(String(f?.code || "").toUpperCase());
+    const isUsdClass = f => {
+      const code = String(f?.code || "").toUpperCase();
+      if (/(^|[^A-Z])USD([^A-Z]|$)/.test(code)) return true;
+      const name = `${f?.name_th || ""} ${f?.name_en || ""}`.toUpperCase();
+      return code.includes("USD") && (name.includes("USD") || name.includes("ดอลลาร์"));
+    };
+    // SEC risk level 1–2 = money-market funds (also when the name says government bond)
+    const isMoneyMarket = f => f?.overlap_profile === "MONEY_MARKET" || [1, 2].includes(Number(f?.risk_level));
     const byQuality = (a, b) => verdictRank(a.verdict) - verdictRank(b.verdict)
       || ((b.quality_score ?? -1) - (a.quality_score ?? -1)) || ((a.all_in_cost_pct ?? 99) - (b.all_in_cost_pct ?? 99));
 
@@ -1413,8 +1426,11 @@
       }
       if (out.gate_verdict === undefined) out.gate_verdict = f.verdict;
       const q = out.quality_score, conf = out.data_confidence_pct ?? 0;
+      const noNav = !out.nav_date && !!out.fund_status;
+      if (noNav && !out.incomplete_reason) out.incomplete_reason = out.diag_nav?.rows_project
+        ? "SEC ไม่มี NAV ของคลาสนี้ (คลาสอาจยังไม่เปิดขาย/ยังไม่มีผู้ถือ)" : "ยังไม่มี NAV จาก SEC (กองเปิดใหม่)";
       out.verdict = out.eligibility === "HARD_FAIL" ? "HARD_FAIL"
-        : (q == null || conf < V401.minConf) ? "INCOMPLETE"
+        : (noNav || q == null || conf < V401.minConf) ? "INCOMPLETE"
         : (q >= V401.passMin ? "PASS" : "CAUTION");
       return out;
     }
@@ -2053,7 +2069,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">${qualityBadgeHtml(f)}<span class="text-[11px] text-slate-500">ความครบถ้วน ${f.data_confidence_pct ?? 0}%</span></div>
           </div>
           ${hfList}
-          ${f.verdict === "INCOMPLETE" ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600"><strong>ข้อมูลไม่พอ:</strong> ข้อมูลครบ ${f.data_confidence_pct ?? 0}% (ต้อง ≥ ${V401.minConf}%) — คะแนนนี้ยังไม่ใช้จัดอันดับ ส่วนใหญ่เป็นกองใหม่ หรือ SEC ยังไม่มี TER</div>` : ""}
+          ${f.verdict === "INCOMPLETE" ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600"><strong>ข้อมูลไม่พอ:</strong> ${escapeHtml(f.incomplete_reason || `ข้อมูลครบ ${f.data_confidence_pct ?? 0}% (ต้อง ≥ ${V401.minConf}%)`)} — คะแนนนี้ยังไม่ใช้จัดอันดับ</div>` : ""}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             ${dims.map(([k, label, fmt]) => {
               const d = qb[k] || { score: null, weight: 0, status: "NO_DATA" };
@@ -2597,7 +2613,7 @@
             .filter(f => f.overlap_profile && (f.overlap_profile === src.overlap_profile || pairOverlapPct(f, src, state.overlapModel) >= thrOv)
               && f.category === src.category && f.share_class !== "E-Class"
               && !held.has(normCode(f.code)) && f.verdict !== "HARD_FAIL" && !isUsdClass(f))
-            .sort(byQuality)[0];
+            .sort((a, b) => ((fxClass(a) === fxClass(src)) ? 0 : 1) - ((fxClass(b) === fxClass(src)) ? 0 : 1) || byQuality(a, b))[0];
           return best ? (g.funds.length > 1 ? `${best.code} (แทน ${src.code})` : best.code) : null;
         }).filter(Boolean);
         return picks.length ? picks.join(" / ") : "คลาส A ของกองเดิม หรือกองดัชนีเดียวกันของ บลจ.อื่น";
@@ -2872,7 +2888,7 @@
     const BUNDLES_KEY = "tf12g_bundles_v1";
     const BUILDER_DEFAULTS = {
       eq: 70, gold: 0, world: 60, fx: "ANY", preferE: true,
-      bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST",
+      bondWrap: "RMF", bufferType: "BOND", esg: "BOND", amcMode: "ANY_BEST",
       lumpSum: 0, rmfQuota: 0, esgQuota: 0
     };
     const BUILDER_PRESETS = {
@@ -2909,6 +2925,7 @@
       p.preferE = !!p.preferE;
       if (!["ANY_BEST", "MAX_2_AMC", "SINGLE_AMC"].includes(p.amcMode)) p.amcMode = "ANY_BEST";
       if (!["QUALITY", "COST"].includes(p.rankMode)) p.rankMode = "QUALITY";
+      if (!["BOND", "WITH_MM"].includes(p.bufferType)) p.bufferType = "BOND";
       return p;
     }
 
@@ -2927,8 +2944,8 @@
       if (bond > 0) slots.push({
         key: "BUFFER", label: p.bondWrap === "RMF" ? "ตราสารหนี้กันชน (RMF)" : "ตราสารหนี้กันชน", bucket: "BOND", weight: bond, dca: 100, taxType: p.bondWrap === "RMF" ? "RMF" : null,
         filter: p.bondWrap === "RMF"
-          ? f => f.category === "RMF" && isBondFund(f) && f.overlap_profile !== "MONEY_MARKET"
-          : f => f.category === "THAI_GLOBAL_BOND" && isBondFund(f) && f.overlap_profile !== "MONEY_MARKET"
+          ? f => f.category === "RMF" && isBondFund(f) && (p.bufferType === "WITH_MM" || !isMoneyMarket(f))
+          : f => f.category === "THAI_GLOBAL_BOND" && isBondFund(f) && (p.bufferType === "WITH_MM" || !isMoneyMarket(f))
       });
       if (gold > 0) slots.push({
         key: "GOLD", label: "ทองคำเสริมพอร์ต (Gold Satellite)", bucket: "GOLD", weight: gold, dca: 100, gold: true,
@@ -3180,8 +3197,11 @@
             ((f.overlap_profile && (cand.overlap_profile === f.overlap_profile || pairOverlapPct(cand, f, state.overlapModel) >= thr))
               || (!f.overlap_profile && cand.category === f.category && cand.peer_bucket === f.peer_bucket))
           ).sort(byQuality);
-
-          return { sourceCode: f.code, overflow: sameProfile[0] || null };
+          // keep the same currency exposure as the E-Class fund being replaced (hedged -> hedged, unhedged -> unhedged)
+          const fxSrc = fxClass(f);
+          const sameFx = fxSrc ? sameProfile.filter(c => fxClass(c) === fxSrc) : sameProfile;
+          const best = sameFx[0] || sameProfile[0] || null;
+          return { sourceCode: f.code, overflow: best, fxMismatch: !!(best && fxSrc && fxClass(best) !== fxSrc), fxSrc };
         });
 
         const projectedStart = currentHeld + plannedLump;
@@ -3405,7 +3425,7 @@
       state.builder = p;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el && el !== document.activeElement) el.value = v; };
       setVal("bEq", p.eq); setVal("bGold", p.gold); setVal("bWorld", p.world);
-      setVal("bFx", p.fx); setVal("bBondWrap", p.bondWrap); setVal("bEsg", p.esg);
+      setVal("bFx", p.fx); setVal("bBondWrap", p.bondWrap); setVal("bEsg", p.esg); setVal("bBufferType", p.bufferType);
       setVal("bAmcMode", p.amcMode); setVal("bLumpSum", p.lumpSum); setVal("bRmfQuota", p.rmfQuota); setVal("bEsgQuota", p.esgQuota);
       const prefEl = document.getElementById("bPreferE");
       if (prefEl) prefEl.checked = !!p.preferE;
@@ -3489,7 +3509,7 @@
                       ? `<span class="text-[11px] font-semibold text-indigo-700">คาดว่าชนเพดานใน ~${sp.monthsToCap} เดือน</span>`
                       : `<span class="text-[11px] text-slate-500">ใส่ยอด DCA เพื่อคำนวณจำนวนเดือน</span>`);
                   const ovHtml = sp.overflowPicks.map(op => op.overflow
-                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${op.overflow.quality_score != null ? op.overflow.quality_score.toFixed(1) : "-"} · ${escapeHtml(op.overflow.share_class)})</div>`
+                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${op.overflow.quality_score != null ? op.overflow.quality_score.toFixed(1) : "-"} · ${escapeHtml(op.overflow.share_class)} · ${fxClass(op.overflow) === "HEDGED" ? "hedge" : fxClass(op.overflow) === "UNHEDGED" ? "ไม่ hedge" : "FX ไม่ทราบ"})${op.fxMismatch ? ` <span class="text-amber-700 font-semibold">⚠ ค่าเงินต่างจาก ${escapeHtml(op.sourceCode)} (${op.fxSrc === "HEDGED" ? "hedge" : "ไม่ hedge"}) — ไม่มีตัวเลือกที่ตรงกัน</span>` : ""}</div>`
                     : `<div class="text-[11px] mt-1 text-slate-500">ยังไม่มีกองรับไม้ต่อที่ไม่ใช่ E-Class สำหรับ ${escapeHtml(op.sourceCode)}</div>`
                   ).join("");
                   return `
@@ -4042,6 +4062,7 @@
         world: gEl("bWorld")?.value,
         fx: gEl("bFx")?.value,
         bondWrap: gEl("bBondWrap")?.value,
+        bufferType: gEl("bBufferType")?.value,
         esg: gEl("bEsg")?.value,
         amcMode: gEl("bAmcMode")?.value,
         lumpSum: gEl("bLumpSum")?.value,
@@ -4648,6 +4669,9 @@
       V401,
       buildRecommendedBundles,
       overlapBlocks,
+      fxClass,
+      isUsdClass,
+      isMoneyMarket,
       computePairwiseCorrelation,
       computePortfolioXray,
       itemsFromBuilderResult

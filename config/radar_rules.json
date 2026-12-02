@@ -1,6 +1,6 @@
 {
-  "version": "4.0.2-hybrid",
-  "framework": "v4.0.2 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.0.4-hybrid",
+  "framework": "v4.0.4 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
