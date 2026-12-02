@@ -1,18 +1,18 @@
 {
   "schema_version": "4.1-structural-news",
-  "last_sync": "2026-12-02 14:00 ICT",
+  "last_sync": "2026-12-02 14:34 ICT",
   "mode": "live",
   "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
   "sources": {
     "sec_data": {
       "ok": true,
-      "items": 0,
-      "last_update": "2026-12-02 14:00 ICT",
+      "items": 1,
+      "last_update": "2026-12-02 14:34 ICT",
       "portfolio_or_related": 0
     },
     "sec_web": {
       "ok": false,
-      "checked_at": "2026-12-02 14:00 ICT",
+      "checked_at": "2026-12-02 14:34 ICT",
       "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
       "http_status": 403,
       "bytes": 0,
@@ -23,5 +23,25 @@
       "sample_titles": []
     }
   },
-  "items": []
+  "items": [
+    {
+      "id": "sig-master_change-M06792557MAIN-20261202",
+      "date": "2026-12-02",
+      "type": "MASTER_CHANGE",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "K-EURMF",
+      "uid": "M0679_2557|main",
+      "amc": "KAsset",
+      "fund_category": "RMF",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "เปลี่ยน Master Fund: K-EURMF",
+      "summary": "จาก Allianz Europe Equity Growth, Class AT-EUR → JPMorgan Funds - Europe Equity Plus Fund",
+      "impact": "เปลี่ยนสินทรัพย์ที่ลงทุนจริง — ตรวจ Fact Sheet ดัชนี/ค่าเงิน/ค่าธรรมเนียม และใช้แผน 1-2-3",
+      "old": "Allianz Europe Equity Growth, Class AT-EUR",
+      "new": "JPMorgan Funds - Europe Equity Plus Fund",
+      "url": "https://www.kasikornasset.com/FundDocument/Full_Prospectus/K-EURMF.pdf"
+    }
+  ]
 }

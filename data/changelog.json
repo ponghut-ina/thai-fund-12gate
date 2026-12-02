@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-watch-mf-KEURMF-20261202",
+    "timestamp": "2026-12-02 14:34 ICT",
+    "type": "WATCH",
+    "code": "K-EURMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund: K-EURMF",
+    "detail": "เปลี่ยนจาก Allianz Europe Equity Growth, Class AT-EUR เป็น JPMorgan Funds - Europe Equity Plus Fund — ตรวจสอบ Fact Sheet และใช้แผน 1-2-3"
+  },
+  {
     "id": "evt-system_sync-schema-406HYBRID-20261202",
     "timestamp": "2026-12-02 10:57 ICT",
     "type": "SYSTEM_SYNC",
@@ -788,15 +798,5 @@
     "category": "THAI_ESG_ESGX",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BMDIV-TESGX",
     "detail": "THAI_ESG_ESGX / OTHER — คุณภาพ 77/100 (ข้อมูล 85%) HARD_FAIL"
-  },
-  {
-    "id": "evt-new_fund-BEQDTESGX-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "BEQD-TESGX",
-    "amc": "BBLAM",
-    "category": "THAI_ESG_ESGX",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BEQD-TESGX",
-    "detail": "THAI_ESG_ESGX / OTHER — คุณภาพ 28/100 (ข้อมูล 85%) HARD_FAIL"
   }
 ]

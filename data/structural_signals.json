@@ -1,6 +1,26 @@
 {
   "schema_version": "1.0-structural-signals",
-  "last_update": "2026-12-02 14:00 ICT",
+  "last_update": "2026-12-02 14:34 ICT",
   "note": "การเปลี่ยนแปลงเชิงโครงสร้างจาก SEC Open Data (เทียบกับรอบซิงก์ก่อนหน้า)",
-  "items": []
+  "items": [
+    {
+      "id": "sig-master_change-M06792557MAIN-20261202",
+      "date": "2026-12-02",
+      "type": "MASTER_CHANGE",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "K-EURMF",
+      "uid": "M0679_2557|main",
+      "amc": "KAsset",
+      "fund_category": "RMF",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "เปลี่ยน Master Fund: K-EURMF",
+      "summary": "จาก Allianz Europe Equity Growth, Class AT-EUR → JPMorgan Funds - Europe Equity Plus Fund",
+      "impact": "เปลี่ยนสินทรัพย์ที่ลงทุนจริง — ตรวจ Fact Sheet ดัชนี/ค่าเงิน/ค่าธรรมเนียม และใช้แผน 1-2-3",
+      "old": "Allianz Europe Equity Growth, Class AT-EUR",
+      "new": "JPMorgan Funds - Europe Equity Plus Fund",
+      "url": "https://www.kasikornasset.com/FundDocument/Full_Prospectus/K-EURMF.pdf"
+    }
+  ]
 }
