@@ -1,7 +1,7 @@
 {
   "schema_version": "4.0.11-hybrid",
   "framework": "v4.0.11 Hybrid Quality Score + 12-Gate Audit",
-  "last_sync": "2026-12-02 22:01 ICT",
+  "last_sync": "2026-12-02 22:57 ICT",
   "sync_mode": "daily",
   "data_source": "SEC Open Data API v2",
   "scope_categories": [
@@ -17,7 +17,7 @@
   "stats": {
     "projects": 782,
     "projects_with_errors": 0,
-    "nav_updated": 84,
+    "nav_updated": 0,
     "errors_sample": [],
     "api_calls": 1333,
     "api_errors": 0
