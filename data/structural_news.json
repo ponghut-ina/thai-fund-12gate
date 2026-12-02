@@ -1,48 +1,27 @@
 {
-  "schema_version": "3.0-structural-news",
-  "last_sync": "2026-12-02 13:12 ICT",
+  "schema_version": "4.1-structural-news",
+  "last_sync": "2026-12-02 14:00 ICT",
   "mode": "live",
-  "policy": "Signal-only: SEC Thailand, Revenue Department tax rules, and AMC structural notices (excludes daily market price noise).",
-  "items": [
-    {
-      "id": "news-sec-13607",
-      "date": "2026-11-27",
-      "category": "SEC_RULE",
-      "source": "สำนักงาน ก.ล.ต. (SEC Thailand)",
-      "title": "ก.ล.ต. เปิดรับฟังความคิดเห็นปรับปรุงหลักเกณฑ์กองทุนรวมรูปแบบโทเคน (Tokenized Fund)",
-      "summary": "ปรับปรุงหลักเกณฑ์การรับหรือส่งมอบหลักทรัพย์หรือทรัพย์สินสำหรับกองทุนรวมที่ออกหน่วยลงทุนในรูปแบบโทเคน เพื่อติดตามแนวโน้มโครงสร้างกองทุนรวมไทยในอนาคต",
-      "impact": "ติดตามโครงสร้างกองทุนรวมใหม่ (ยังไม่มีผลกระทบต่อพอร์ต Index หลัก)",
-      "url": "https://www.sec.or.th/TH/Pages/News_Detail.aspx?SECID=13607"
+  "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
+  "sources": {
+    "sec_data": {
+      "ok": true,
+      "items": 0,
+      "last_update": "2026-12-02 14:00 ICT",
+      "portfolio_or_related": 0
     },
-    {
-      "id": "news-rd-21221",
-      "date": "2026-11-20",
-      "category": "TAX_RULE",
-      "source": "กรมสรรพากร (Revenue Department)",
-      "title": "ศูนย์รวมกฎหมายออกใหม่ & ข้อกำหนดสิทธิลดหย่อน RMF / Thai ESG",
-      "summary": "ตรวจสอบประกาศกรมสรรพากรล่าสุดเกี่ยวกับเพดานลดหย่อน RMF (30% ไม่เกิน 500,000 บาท) และข้อกำหนดการนำส่งข้อมูล Thai ESG (ส่งภายใน 15 ม.ค. ของปีถัดไป)",
-      "impact": "ใช้ตรวจสอบก่อนอัปเดตเกณฑ์ภาษีปี 2026–2027 ใน Skill",
-      "url": "https://www.rd.go.th/21221.html"
-    },
-    {
-      "id": "news-scbam-tax-2026",
-      "date": "2026-11-15",
-      "category": "AMC_POLICY",
-      "source": "บลจ.ไทยพาณิชย์ (SCBAM)",
-      "title": "อัปเดตกลุ่มกองทุน SCBAM e-Class และกองทุนลดหย่อนภาษี 2569 (RMF / Thai ESG)",
-      "summary": "ติดตามรายชื่อกองทุน e-Class ปกติและ Thai ESG e-Class รวมถึงเงื่อนไขเพดานวงเงินรวม 1,000,000 บาทผ่าน SCBAM Fund Click",
-      "impact": "กระทบ Gate 12 (เพดาน E-Class) และรายชื่อกองทุน RMF/Thai ESG",
-      "url": "https://www.scbam.com/th/page/scbam-fund-click"
-    },
-    {
-      "id": "news-kkpam-notice",
-      "date": "2026-11-19",
-      "category": "AMC_POLICY",
-      "source": "บลจ.เกียรตินาคินภัทร (KKPAM)",
-      "title": "หน้าประกาศแจ้งผู้ถือหน่วยลงทุน & การแก้ไขเพิ่มเติมโครงการกองทุนรวม KKPAM",
-      "summary": "ติดตามประกาศวันหยุดซื้อขาย/สับเปลี่ยนหน่วยลงทุน และการแก้ไขเพิ่มเติมโครงการกองทุนรวมในเครือ KKPAM (เช่น KKP US500-UH-E, KKP INRMF, KKP GB THAI ESG)",
-      "impact": "ใช้ตรวจสัญญาณ Hard-Fail (เปลี่ยน Master Fund / นโยบาย / ค่าธรรมเนียม)",
-      "url": "https://am.kkpfg.com/th/news/2026111967119"
+    "sec_web": {
+      "ok": false,
+      "checked_at": "2026-12-02 14:00 ICT",
+      "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
+      "http_status": 403,
+      "bytes": 0,
+      "links_seen": 0,
+      "matched": 0,
+      "new_items": 0,
+      "error": "HTTP 403 Forbidden",
+      "sample_titles": []
     }
-  ]
+  },
+  "items": []
 }

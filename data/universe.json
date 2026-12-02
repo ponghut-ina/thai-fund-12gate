@@ -1,7 +1,7 @@
 {
   "schema_version": "4.0.6-hybrid",
   "framework": "v4.0.6 Hybrid Quality Score + 12-Gate Audit",
-  "last_sync": "2026-12-02 10:57 ICT",
+  "last_sync": "2026-12-02 14:00 ICT",
   "sync_mode": "daily",
   "data_source": "SEC Open Data API v2",
   "scope_categories": [
