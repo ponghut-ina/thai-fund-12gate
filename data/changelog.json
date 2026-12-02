@@ -1,5 +1,75 @@
 [
   {
+    "id": "evt-new_fund-FPGLEQRMF-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "NEW_FUND",
+    "code": "FP GLEQ RMF",
+    "amc": "FIRST PLUS (THAILAND)",
+    "category": "RMF",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-01): FP GLEQ RMF",
+    "detail": "RMF / RMF — ยังไม่มีคะแนน (INCOMPLETE)"
+  },
+  {
+    "id": "evt-watch-hf-TNASDAQRMFB-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-B",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] TNASDAQRMF-B",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-TNASDAQRMFB-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-B",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-B",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-hf-TNASDAQRMFA-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-A",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] TNASDAQRMF-A",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-TNASDAQRMFA-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-A",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-A",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-hf-TNASDAQRMFP-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-P",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] TNASDAQRMF-P",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-TNASDAQRMFP-20261202",
+    "timestamp": "2026-12-02 07:47 ICT",
+    "type": "WATCH",
+    "code": "TNASDAQRMF-P",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-P",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
     "id": "evt-system_sync-schema-402HYBRID-20261201",
     "timestamp": "2026-12-01 22:46 ICT",
     "type": "SYSTEM_SYNC",
@@ -728,75 +798,5 @@
     "category": "RMF",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFCASHRMF",
     "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 90%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFMTFIRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFMTFIRMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFMTFIRMF",
-    "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESMMRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-MMRMF",
-    "amc": "EASTSPRING",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-MMRMF",
-    "detail": "RMF / RMF — คุณภาพ 78/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESSET50RMF2-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-SET50RMF2",
-    "amc": "EASTSPRING",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-SET50RMF2",
-    "detail": "RMF / RMF — คุณภาพ 76/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESABRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-ABRMF",
-    "amc": "EASTSPRING",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-ABRMF",
-    "detail": "RMF / RMF — คุณภาพ 75/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-LHGOVRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "LHGOVRMF",
-    "amc": "LHFUND",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): LHGOVRMF",
-    "detail": "RMF / RMF — คุณภาพ 75/100 (ข้อมูล 90%) PASS"
-  },
-  {
-    "id": "evt-new_fund-KFS100RMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "KFS100RMF",
-    "amc": "KSAM",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): KFS100RMF",
-    "detail": "RMF / RMF — คุณภาพ 74/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-ESGOVRMF-20261130",
-    "timestamp": "2026-11-30 23:48 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-GOVRMF",
-    "amc": "EASTSPRING",
-    "category": "RMF",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-GOVRMF",
-    "detail": "RMF / RMF — คุณภาพ 72/100 (ข้อมูล 100%) PASS"
   }
 ]
