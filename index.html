@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.4</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.5</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
     }
+    /* v4.0.5: text a little larger (~6%). Tailwind sizes are rem-based, so the root size scales them all;
+       the few fixed-pixel sizes get +1px. */
+    html { font-size: 17px; }
+    body .text-\[10px\] { font-size: 11px; }
+    body .text-\[11px\] { font-size: 12px; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Sarabun', 'Noto Sans Thai', sans-serif;
       background-color: #050914;
@@ -208,7 +213,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.4 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.5 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -251,9 +256,6 @@
         </button>
         <button type="button" data-tab="news" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           6. Structural News
-        </button>
-        <button type="button" data-tab="pipeline" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          7. Auto-Sync Setup
         </button>
       </div>
     </div>
@@ -786,63 +788,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: AUTO-SYNC PIPELINE & SETUP -->
-    <section id="tab-pipeline" class="hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">สถาปัตยกรรม Self-Updating Auto-Radar (ฟรี 100% บน GitHub)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">เมื่อวางชุดไฟล์นี้บน GitHub แล้ว ระบบจะกวาดกองทุนใหม่และอัปเดตหน้าเว็บเองอัตโนมัติโดยไม่ต้องทำมือ</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs font-bold text-emerald-700">STEP 1 • อาทิตย์ 09:00 น.</div>
-            <div class="text-sm font-bold text-slate-900 mt-1">Auto-Discovery Sweep</div>
-            <p class="text-xs text-slate-600 mt-1">GitHub Actions รัน <code>discover_and_sync.py --mode discover</code> ยิง SEC Open APIs กวาดรายชื่อกองใหม่ทุก บลจ.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs font-bold text-indigo-700">STEP 2 • กรองตามขอบเขต</div>
-            <div class="text-sm font-bold text-slate-900 mt-1">Smart Scope Filter</div>
-            <p class="text-xs text-slate-600 mt-1">คัดเฉพาะ Global/US Index, Bond, Balanced, RMF, Thai ESG/ESGX คลาส -A / -E จาก <code>config/radar_rules.json</code></p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs font-bold text-amber-700">STEP 3 • จ.–ศ. 20:30 น.</div>
-            <div class="text-sm font-bold text-slate-900 mt-1">12-Gate Score &amp; Diff</div>
-            <p class="text-xs text-slate-600 mt-1">คำนวณเกณฑ์ v2.8 Apple-to-Apple แล้วเทียบกับรอบก่อนเพื่อสร้างรายการแจ้งเตือนใน <code>data/changelog.json</code></p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs font-bold text-slate-700">STEP 4 • Zero-Touch</div>
-            <div class="text-sm font-bold text-slate-900 mt-1">GitHub Pages Deploy</div>
-            <p class="text-xs text-slate-600 mt-1">บอท commit ไฟล์ JSON กลับเข้า repo อัตโนมัติ เปิดเว็บเมื่อไรก็เห็นข้อมูลและ Daily Flow ล่าสุดทันที</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">เช็กลิสต์ติดตั้ง 5 ขั้นตอน (บันทึกความคืบหน้าในเบราว์เซอร์)</h3>
-          <div id="setupChecklist" class="space-y-2.5 text-xs sm:text-sm"></div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">แหล่งข้อมูลทางการของ ก.ล.ต. (SEC Open Data)</h3>
-          <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
-            <li>
-              <a href="https://secopendata.sec.or.th/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC Open Data Services (สมัครรับ API Key ฟรี)</a>
-              <p class="text-xs text-slate-500">สมัครบัญชี → Profile → Subscriptions → Subscribe "Fund API" (v2, key เดียวใช้ทุก endpoint — พอร์ทัลเก่า api-portal เลิกใช้แล้ว)</p>
-            </li>
-            <li>
-              <a href="https://secopendata.sec.or.th/sec-open-apis?user=user" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC Open APIs Portal &amp; Developer Guide</a>
-              <p class="text-xs text-slate-500">เอกสาร Endpoint สำหรับดึงรายชื่อ บลจ., กองทุน, นโยบาย, ลิงก์ Fact Sheet และ NAV รายวัน</p>
-            </li>
-            <li>
-              <a href="https://market.sec.or.th/public/idisc/en/Viewmore/new-mf?FirstSellEndDate=0000-00-00&SecuTypeCode=MF" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold hover:underline">SEC New Products - กองทุนรวมเปิดใหม่ (IPO)</a>
-              <p class="text-xs text-slate-500">หน้าตรวจสอบกองทุนรวมเปิดขายใหม่ล่าสุดจากสำนักงาน ก.ล.ต. โดยตรง</p>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- 12-Gate Audit Modal -->
@@ -1235,14 +1180,6 @@
       }
     ];
 
-    const SETUP_STEPS = [
-      "1. แตกไฟล์ thai-fund-12gate-v3-autoflow-kit.zip แล้วอัปโหลดขึ้น GitHub Repository (Public)",
-      "2. สมัครที่ secopendata.sec.or.th แล้ว Subscribe 'Fund API' (key เดียวใช้ได้ทุก endpoint v2) — ทดสอบด้วย scripts/probe_sec_api.py",
-      "3. เพิ่ม Secret ชื่อ SEC_API_KEY ใน Settings -> Secrets and variables -> Actions",
-      "4. เปิด GitHub Pages ที่ Settings -> Pages -> Deploy from branch: main / (root)",
-      "5. กด Run workflow ในแท็บ Actions เพื่อทดสอบ Auto-Discovery รอบแรก"
-    ];
-
     const CAT_LABELS = {
       GLOBAL_US_INDEX: "ดัชนีหลัก: หุ้นโลก / US",
       REGIONAL_INDEX: "ดัชนีภูมิภาค / ธีม",
@@ -1302,7 +1239,6 @@
       passMaxCautionOrNodata: 2,
       dcaBudget: 0,
       checklistDone: {},
-      setupDone: {},
       allocChart: null,
       simCounter: 0,
       simHardFailActive: false,
@@ -2018,19 +1954,6 @@
       }).join("");
     }
 
-    function renderSetupChecklist() {
-      const box = document.getElementById("setupChecklist");
-      box.innerHTML = SETUP_STEPS.map((step, i) => {
-        const checked = !!state.setupDone[i];
-        return `
-          <label class="flex items-start gap-2.5 p-2.5 rounded-lg border ${checked ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-slate-50 border-slate-200 text-slate-700"} cursor-pointer">
-            <input type="checkbox" data-setup-idx="${i}" ${checked ? "checked" : ""} class="setup-check mt-0.5 rounded border-slate-300 text-emerald-600" />
-            <span class="${checked ? "line-through opacity-75" : ""}">${step}</span>
-          </label>
-        `;
-      }).join("");
-    }
-
     function openAuditModal(code) {
       const f = (state.universe.funds || []).find(x => x.code === code);
       if (!f) return;
@@ -2193,7 +2116,7 @@
 
     function switchTab(tabId) {
       state.activeTab = tabId;
-      ["radar", "portfolio", "combiner", "screener", "compare", "news", "pipeline"].forEach(id => {
+      ["radar", "portfolio", "combiner", "screener", "compare", "news"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabId);
       });
       document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -2204,7 +2127,6 @@
       if (tabId === "screener") renderScreener();
       if (tabId === "compare") renderCompare();
       if (tabId === "news") renderStructuralNews();
-      if (tabId === "pipeline") renderSetupChecklist();
     }
 
     function triggerRadarScanBeam() {
@@ -4095,11 +4017,11 @@
     }
 
     async function initApp() {
+      if (window.Chart?.defaults?.font) window.Chart.defaults.font.size = 13;   // v4.0.5: chart labels match the larger text
       // Load local persisted state
       state.holdings = safeGetStorage("tf12g_holdings_v31", DEFAULT_HOLDINGS);
       state.dcaBudget = safeGetStorage("tf12g_dca_v3", 0);
       state.checklistDone = safeGetStorage("tf12g_checks_v3", {});
-      state.setupDone = safeGetStorage("tf12g_setup_v3", {});
       state.playbookDone = safeGetStorage("tf12g_playbook_v3", {});
       state.customNews = safeGetStorage("tf12g_custom_news_v3", []);
       state.structuralNews = [...EMBEDDED_STRUCTURAL_NEWS];
@@ -4550,11 +4472,6 @@
         if (!state.checklistDone[code]) state.checklistDone[code] = {};
         state.checklistDone[code][idx] = e.target.checked;
         safeSetStorage("tf12g_checks_v3", state.checklistDone);
-      } else if (e.target.classList.contains("setup-check")) {
-        const idx = e.target.dataset.setupIdx;
-        state.setupDone[idx] = e.target.checked;
-        safeSetStorage("tf12g_setup_v3", state.setupDone);
-        renderSetupChecklist();
       } else if (e.target.classList.contains("playbook-step-check")) {
         const pbType = e.target.dataset.pbType;
         const idx = e.target.dataset.pbIdx;
