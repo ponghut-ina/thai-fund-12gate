@@ -273,6 +273,21 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         latest = {"PGE-UH-E": {"last_val": "10.5", "nav_date": "2026-11-27"}, "PGE-UH-A": {"last_val": "10.1"}}
         self.assertEqual(ds.nav_for_class(latest, "KKP PGE-UH-E", 7)["last_val"], "10.5")
 
+    def test_v406_ter_zero_is_no_data(self):
+        """SEC TER 0.00% = no fee table for that class -> sibling estimate or NO_DATA, never a 'free' fund."""
+        doc = ds.load_json(ROOT / "data" / "universe.json")
+        ov = ds.Overrides(ds.load_json(ROOT / "config" / "manual_overrides.json", default={}))
+        pins = ds.Pins(ds.load_json(ROOT / "config" / "portfolio.json"), ov)
+        live = [dict(f) for f in doc["funds"]]
+        target = next(f for f in live if f.get("ter_pct") not in (None, 0) and not f.get("in_portfolio"))
+        target["ter_pct"] = 0.0
+        out = ds.finalize(live, self.rules, ov, pins, {}, {}, "daily", "2026-12-02", today=self.today)
+        f = next(x for x in out if x["uid"] == target["uid"])
+        self.assertIsNone(f["ter_pct"])
+        self.assertTrue(f.get("ter_reported_zero"))
+        self.assertNotEqual(f["gates"][0]["status"], "PASS" if f.get("ter_est_pct") is None else "__never__")
+        self.assertFalse(any(x.get("ter_pct") == 0 for x in out))
+
     def test_phase2_combiner_js_suite(self):
         node = shutil.which("node")
         self.assertIsNotNone(node, "Node.js is required to run Phase 2 JS tests")

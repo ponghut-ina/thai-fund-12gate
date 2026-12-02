@@ -17,7 +17,6 @@ on:
           - discover
           - daily
           - quant-backfill
-          - demo
       force:
         description: 'ข้าม sanity guard (ใช้เมื่อตรวจแล้วว่าข้อมูลถูกจริง)'
         required: false

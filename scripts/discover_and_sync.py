@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0.4-hybrid"
+SCHEMA_VERSION = "4.0.6-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -55,6 +55,9 @@ UPGRADE_NOTES = {
     "3.2-autoflow": ("อัปเกรด Gate 10: ประเมินการซ้อนกันอัตโนมัติ",
                      "ประเมินจากดัชนี/ภูมิภาคของแต่ละกองเทียบกับกองในพอร์ต (ซ้อน ≥ 80% = CAUTION) — "
                      "คะแนนเปลี่ยนจากการอัปเกรดเกณฑ์ ไม่ใช่กองเปลี่ยน"),
+    "4.0.6-hybrid": ("อัปเดต v4.0.6: TER 0.00% = ยังไม่มีข้อมูล",
+                     "SEC รายงาน TER 0.00% ในคลาสที่ยังไม่มีตารางค่าธรรมเนียม — ไม่นับเป็นค่าธรรมเนียมฟรีอีกต่อไป "
+                     "(ใช้ TER จากคลาสพี่น้องถ้ามี ไม่งั้นมิติต้นทุนเป็น 'รอข้อมูล Fact Sheet')"),
     "4.0.4-hybrid": ("อัปเดต v4.0.4: แยกกองตลาดเงิน + คลาสที่ไม่มี NAV",
                      "กองตราสารหนี้ระดับความเสี่ยง 1–2 (ตลาดเงิน) จัดกลุ่ม MONEY_MARKET และไม่ถูกเลือกเป็นตราสารหนี้กันชนโดยอัตโนมัติ · "
                      "คลาสที่ SEC ไม่มี NAV (อาจยังไม่เปิดขาย/ไม่มีผู้ถือ) = ข้อมูลไม่พอ ไม่ใช้จัดอันดับ · คลาสสกุลเงิน USD ตรวจจากชื่อกองด้วย"),
@@ -645,7 +648,9 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
             f"~{ter_est:.2f}% (ประมาณการจากคลาส {fund.get('ter_est_from') or 'อื่น'} ในกองเดียวกัน — SEC ไม่มี TER ของคลาสนี้) "
             f"เกณฑ์หมวด {ter_limit:.2f}%", T1)
     elif ter is None:
-        add(1, N1, "NO_DATA", "ยังไม่มีข้อมูล TER (SEC factsheet fees) — ตรวจใน Fact Sheet", T1)
+        add(1, N1, "NO_DATA", ("SEC ยังไม่มีตารางค่าธรรมเนียมของคลาสนี้ (ส่งค่า TER มาเป็น 0) — รอข้อมูล Fact Sheet"
+                               if fund.get("ter_reported_zero") else
+                               "ยังไม่มีข้อมูล TER (SEC factsheet fees) — รอข้อมูล Fact Sheet"), T1)
     elif ter <= ter_limit:
         add(1, N1, "PASS", f"{ter:.2f}% <= เกณฑ์ {ter_limit:.2f}%", T1)
     else:
@@ -1804,6 +1809,15 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
                         f[k] = prev[k]
                         f["nav_stale"] = True
         f.setdefault("first_seen", today_iso)
+
+        # v4.0.6: TER 0.00% from SEC means "no fee table for this class yet", not a free fund (before overrides,
+        # so a manual TER can still fill the gap)
+        t = f.get("ter_pct")
+        if t is not None and float(t) <= 0:
+            f["ter_pct"] = None
+            f["ter_reported_zero"] = True
+        elif t is not None:
+            f.pop("ter_reported_zero", None)
 
         ov_code = overrides.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
         if not ov_code and f.get("pinned_as") in overrides.funds:
