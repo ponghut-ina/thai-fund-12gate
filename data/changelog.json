@@ -1,5 +1,105 @@
 [
   {
+    "id": "evt-watch-SCBEMBONDA-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "SCBEMBOND(A)",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBEMBOND(A)",
+    "detail": "จาก 31 เป็น 18 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-watch-SCBEMBONDE-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "SCBEMBOND(E)",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBEMBOND(E)",
+    "detail": "จาก 31 เป็น 18 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-watch-ESGFA-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: ES-GF-A",
+    "detail": "จาก 30 เป็น 20 (HARD_FAIL)"
+  },
+  {
+    "id": "evt-watch-hf-ESGFA-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "[HARD-FAIL] ES-GF-A",
+    "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-ESGFA-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: ES-GF-A",
+    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-ESGFE-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-E",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "คะแนนคุณภาพเปลี่ยน: ES-GF-E",
+    "detail": "จาก 27 เป็น 7 (HARD_FAIL)"
+  },
+  {
+    "id": "evt-watch-hf-ESGFE-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-E",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "[HARD-FAIL] ES-GF-E",
+    "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
+  },
+  {
+    "id": "evt-watch-aum50-ESGFE-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "ES-GF-E",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: ES-GF-E",
+    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
+  },
+  {
+    "id": "evt-watch-SCBLT1E-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "SCBLT1(E)",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "คะแนนคุณภาพเปลี่ยน: SCBLT1(E)",
+    "detail": "จาก 100 เป็น 20 (INCOMPLETE)"
+  },
+  {
+    "id": "evt-watch-mf-KPLANETRMF-20261202",
+    "timestamp": "2026-12-02 09:36 ICT",
+    "type": "WATCH",
+    "code": "K-PLANETRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund: K-PLANETRMF",
+    "detail": "เปลี่ยนจาก LO Funds – Planetary Transition, (USD), I Class A เป็น LO Funds – Planetary Transition — ตรวจสอบ Fact Sheet และใช้แผน 1-2-3"
+  },
+  {
     "id": "evt-watch-KKPUS500H-20261202",
     "timestamp": "2026-12-02 08:36 ICT",
     "type": "WATCH",
@@ -698,105 +798,5 @@
     "category": "THAI_ESG_ESGX",
     "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-LD",
     "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 22/100 (ข้อมูล 85%) HARD_FAIL"
-  },
-  {
-    "id": "evt-watch-aum300-MT25THAIESG-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "WATCH",
-    "code": "MT25-ThaiESG",
-    "amc": "MFC",
-    "category": "THAI_ESG_ESGX",
-    "title": "แจ้งเตือนขนาดกองทุน (AUM): MT25-ThaiESG",
-    "detail": "AUM ลดลงมาอยู่ที่ 174.9 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
-  },
-  {
-    "id": "evt-score_up-SCBTATHAIESG-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "SCORE_UP",
-    "code": "SCBTA(ThaiESG)",
-    "amc": "SCBAM",
-    "category": "THAI_ESG_ESGX",
-    "title": "คะแนนคุณภาพเปลี่ยน: SCBTA(ThaiESG)",
-    "detail": "จาก 7 เป็น 18 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-new_fund-ESDIVTHAIESGXD-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "ES-DIVTHAIESGX-D",
-    "amc": "EASTSPRING",
-    "category": "THAI_ESG_ESGX",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-DIVTHAIESGX-D",
-    "detail": "THAI_ESG_ESGX / ThaiESGX — คุณภาพ 16/100 (ข้อมูล 50%) HARD_FAIL"
-  },
-  {
-    "id": "evt-watch-aum300-MFLEXTHAIESG-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "WATCH",
-    "code": "MFLEX-ThaiESG",
-    "amc": "MFC",
-    "category": "THAI_ESG_ESGX",
-    "title": "แจ้งเตือนขนาดกองทุน (AUM): MFLEX-ThaiESG",
-    "detail": "AUM ลดลงมาอยู่ที่ 135.2 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
-  },
-  {
-    "id": "evt-score_up-SCBTDTHAIESG-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "SCORE_UP",
-    "code": "SCBTD(ThaiESG)",
-    "amc": "SCBAM",
-    "category": "THAI_ESG_ESGX",
-    "title": "คะแนนคุณภาพเปลี่ยน: SCBTD(ThaiESG)",
-    "detail": "จาก 0 เป็น 12 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-new_fund-SCBGOLDE-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBGOLDE",
-    "amc": "SCBAM",
-    "category": "GOLD_SATELLITE",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDE",
-    "detail": "GOLD_SATELLITE / E-Class — คุณภาพ 98/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-SCBGOLDHE-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBGOLDHE",
-    "amc": "SCBAM",
-    "category": "GOLD_SATELLITE",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLDHE",
-    "detail": "GOLD_SATELLITE / E-Class — คุณภาพ 86/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-SCBGOLD-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "SCBGOLD",
-    "amc": "SCBAM",
-    "category": "GOLD_SATELLITE",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): SCBGOLD",
-    "detail": "GOLD_SATELLITE / A-Class — คุณภาพ 81/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-GLD-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "GLD",
-    "amc": "KTAM",
-    "category": "GOLD_SATELLITE",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): GLD",
-    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 77/100 (ข้อมูล 100%) PASS"
-  },
-  {
-    "id": "evt-new_fund-BGOLD-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "NEW_FUND",
-    "code": "BGOLD",
-    "amc": "BBLAM",
-    "category": "GOLD_SATELLITE",
-    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): BGOLD",
-    "detail": "GOLD_SATELLITE / OTHER — คุณภาพ 69/100 (ข้อมูล 100%) CAUTION"
   }
 ]
