@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.7</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.8</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,7 +217,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.7 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.8 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -590,6 +590,48 @@
       </div>
 
       <!-- Quantitative Portfolio X-Ray (Phase 3) -->
+      <!-- v4.0.8: your own combination (e.g. what an AI suggested), checked with the same rules as the Combiner -->
+      <div id="customComboCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">ชุดของฉันเอง (Custom Combination)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">ใส่ชุดที่ AI แนะนำหรือที่คุณคิดเอง แล้วให้ระบบตรวจด้วยเกณฑ์เดียวกับ Combiner — ด่านโครงสร้าง, คะแนนคุณภาพ, ต้นทุนรวม, การซ้อนกัน, ค่าเงิน, เพดาน E-Class และ X-Ray · เก็บไว้ในเครื่องนี้เท่านั้น</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="customFromCombinerBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">เริ่มจากชุด Combiner</button>
+            <button id="customFromHoldingsBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">เริ่มจากพอร์ตที่ถือ</button>
+            <button id="customClearBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200">ล้าง</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 space-y-2">
+            <label for="customPasteBox" class="block text-xs font-semibold text-slate-700">วางรายชื่อจาก AI (บรรทัดละกอง ใส่ % ต่อท้าย)</label>
+            <textarea id="customPasteBox" rows="6" placeholder="SCBWORLD(E) 40%&#10;KKP US500-UH-E 30%&#10;KKP INRMF 20%&#10;KKP GB THAI ESG 10%" class="w-full text-xs font-mono border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <button id="customParseBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white">อ่านรายชื่อ → ใส่ในตาราง</button>
+            <div id="customParseNote" class="text-[11px] text-slate-500"></div>
+          </div>
+          <div class="lg:col-span-7 space-y-2">
+            <div class="text-xs font-semibold text-slate-700">กองในชุด (พิมพ์รหัสกองได้เลย มีรายชื่อให้เลือก)</div>
+            <div id="customRows" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button id="customAddRowBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+ เพิ่มกอง</button>
+                <button id="customNormalizeBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">ปรับให้รวม 100%</button>
+              </div>
+              <div id="customWeightSum" class="text-xs font-semibold"></div>
+            </div>
+          </div>
+        </div>
+        <div id="customSummary" class="space-y-3"></div>
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+          <button id="customXrayBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">ดู X-Ray ชุดนี้</button>
+          <button id="customSaveABtn" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">บันทึกเป็น ชุด A</button>
+          <button id="customSaveBBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">บันทึกเป็น ชุด B</button>
+          <button id="customCopyAiBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">คัดลอกผลตรวจให้ AI</button>
+          <button id="customApplyBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800">ใช้เป็นพอร์ตหลัก (แทนที่)</button>
+        </div>
+      </div>
+
       <div id="quantXrayCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -607,6 +649,7 @@
             <select id="qSourceSelect" class="xray-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
               <option value="combiner">ชุดจาก Combiner ปัจจุบัน</option>
               <option value="holdings">พอร์ตหลักที่ถืออยู่</option>
+              <option value="custom">ชุดของฉันเอง</option>
               <option value="compare_ab">เทียบ Bundle A vs Bundle B</option>
             </select></label>
           <label class="space-y-1"><span class="block font-semibold text-slate-700">รูปแบบ Rebalance</span>
@@ -941,7 +984,9 @@
       newsCategory: "ALL",
       newsRelevance: "ALL",
       newsLimit: 30,
-      newsMeta: null
+      newsMeta: null,
+      customCombo: [],
+      customApplyConfirm: false
     };
 
     // เพดานวงเงิน E-Class รวมต่อ บลจ. (บาท) — ตรงกับ radar_rules.json > gates_v2_8.e_class_caps_thb
@@ -1800,7 +1845,9 @@
       const webLine = w.ok
         ? `<span class="text-emerald-700 font-semibold">✓ เว็บ ก.ล.ต.</span> อ่านได้ ${w.links_seen ?? 0} ข่าว · เกี่ยวกับกองทุน ${w.matched ?? 0} · ใหม่ ${w.new_items ?? 0}${w.error ? ` <span class="text-slate-400">(${escapeHtml(w.error)})</span>` : ""}`
         : (w.ok === false
-          ? `<span class="text-rose-600 font-semibold">✗ เว็บ ก.ล.ต.</span> ดึงไม่สำเร็จ: ${escapeHtml(w.error || "ไม่ทราบสาเหตุ")}${w.http_status ? ` (HTTP ${escapeHtml(w.http_status)})` : ""}`
+          ? (Number(w.http_status) === 403
+            ? `<span class="text-amber-700 font-semibold">– เว็บ ก.ล.ต.</span> ไม่อนุญาตให้เซิร์ฟเวอร์อัตโนมัติ (GitHub) เข้าอ่าน (HTTP 403) — ส่วนนี้ข้ามไป ข่าวจากข้อมูล SEC API ด้านบนยังทำงานปกติ`
+            : `<span class="text-rose-700 font-semibold">✗ เว็บ ก.ล.ต.</span> ดึงไม่สำเร็จ: ${escapeHtml(w.error || "ไม่ทราบสาเหตุ")}${w.http_status ? ` (HTTP ${escapeHtml(w.http_status)})` : ""}`)
           : `<span class="text-slate-400">– เว็บ ก.ล.ต.: ${escapeHtml(w.error || "ไม่ได้ตรวจในรอบนี้")}</span>`);
       box.innerHTML = `
         <div><strong class="text-slate-800">อัปเดตล่าสุด ${escapeHtml(m.last_sync || "-")}</strong></div>
@@ -1889,7 +1936,7 @@
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
       if (tabId === "portfolio") updatePortfolioCalculations();
-      if (tabId === "combiner") { updatePortfolioCalculations(); renderBuilder(); }
+      if (tabId === "combiner") { updatePortfolioCalculations(); renderBuilder(); renderCustomRows(); }
       if (tabId === "screener") renderScreener();
       if (tabId === "compare") renderCompare();
       if (tabId === "news") renderStructuralNews();
@@ -3090,6 +3137,7 @@
     }
 
     function renderBuilder() {
+      if (typeof customSummarySoon === "function") customSummarySoon();
       const box = document.getElementById("builderResult");
       if (!box) return;
       const p = normalizeBuilderPrefs(state.builder);
@@ -3521,6 +3569,8 @@
       } else if (state.xraySource === "holdings") {
         const hItems = itemsFromHoldings();
         primary = { label: "พอร์ตหลักที่ถืออยู่", res: computePortfolioXray(hItems, qm, opts) };
+      } else if (state.xraySource === "custom") {
+        primary = { label: "ชุดของฉันเอง", res: computePortfolioXray(customItemsForXray(), qm, opts) };
       } else {
         const cItems = itemsFromBuilderResult(state.builderResult || runBuilder());
         primary = { label: "ชุด Combiner ปัจจุบัน", res: computePortfolioXray(cItems, qm, opts) };
@@ -3688,6 +3738,243 @@
       holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. Portfolio`);
     }
 
+    // ---------------------------------------------------------------- v4.0.8 custom combination
+    const CUSTOM_KEY = "tf12g_custom_combo_v1";
+    const CUSTOM_ANSWER_FORMAT = "[ถ้าเสนอชุดอื่น] ช่วยสรุปท้ายคำตอบเป็นบรรทัดละกองแบบ `รหัสกอง  xx%` (ใช้รหัสกองตามที่แสดงข้างบน รวม 100%) เพื่อวางกลับในช่อง 'ชุดของฉันเอง' ของเว็บได้ทันที";
+
+    function saveCustomCombo() { safeSetStorage(CUSTOM_KEY, state.customCombo); }
+
+    // Read "CODE xx%" text (AI answers, markdown tables, bullet lists, several funds per line).
+    // Fund codes are matched on whole tokens, ignoring spaces / hyphens / brackets, longest code wins.
+    function parseComboText(text) {
+      const funds = state.universe?.funds || [];
+      const byNorm = new Map();
+      funds.forEach(f => { const n = normCode(f.code); if (n.length >= 3 && !byNorm.has(n)) byNorm.set(n, f.code); });
+      const rows = [], unknown = [];
+      const addRow = (code, w) => {
+        const prev = rows.find(r => normCode(r.code) === normCode(code));
+        const wt = w != null && w > 0 && w <= 100 ? w : 0;
+        if (prev) prev.weight = (prev.weight || 0) + wt; else rows.push({ code, weight: wt });
+      };
+      String(text || "").split(/\r?\n/).forEach(raw => {
+        const line = raw.toUpperCase();
+        const toks = [...line.matchAll(/(\d{1,3}(?:\.\d+)?)\s*%|[0-9A-Z฀-๿]+/g)]
+          .map(m => m[1] != null ? { pct: Number(m[1]) } : { t: m[0] });
+        const hits = [];
+        for (let i = 0; i < toks.length; i++) {
+          if (toks[i].pct != null) continue;
+          let best = null, acc = "";
+          for (let j = i; j < Math.min(toks.length, i + 7) && toks[j].pct == null; j++) {
+            acc += toks[j].t;
+            if (byNorm.has(acc)) best = { code: byNorm.get(acc), start: i, end: j };
+          }
+          if (best) { hits.push(best); i = best.end; }
+        }
+        if (!hits.length) {
+          if (toks.some(t => t.pct != null)) {
+            const name = (raw.replace(/\*\*|`|\|/g, " ").match(/[A-Za-z][A-Za-z0-9&().\- ]{1,30}/) || [""])[0].replace(/[\s:\-]+\d{1,3}(?:\.\d+)?\s*$/, "").trim();
+            if (name) unknown.push(name);
+          }
+          return;
+        }
+        hits.forEach((h, k) => {
+          const stop = k + 1 < hits.length ? hits[k + 1].start : toks.length;
+          let w = null;
+          for (let x = h.end + 1; x < stop; x++) if (toks[x].pct != null) { w = toks[x].pct; break; }
+          if (w == null) {                                   // "SCBWORLD(E) 40" without the % sign
+            const nx = toks[h.end + 1];
+            if (nx && nx.t && /^\d{1,3}$/.test(nx.t) && (h.end + 2 >= stop)) w = Number(nx.t);
+          }
+          if (w == null && hits.length === 1) {              // "40% SCBWORLD(E)"
+            for (let x = h.start - 1; x >= 0; x--) if (toks[x].pct != null) { w = toks[x].pct; break; }
+          }
+          addRow(h.code, w);
+        });
+      });
+      return { rows, unknown };
+    }
+
+    function customRes(rows = state.customCombo) {
+      return (rows || []).map((r, i) => {
+        const f = fundByCode(r.code);
+        if (!f) return null;
+        const bucket = suggestBucket(f);
+        const taxType = f.share_class === "RMF" || f.category === "RMF" ? "RMF"
+          : (["ThaiESG", "ThaiESGX"].includes(f.share_class) ? "THAIESG" : null);
+        return { slot: { key: `MY${i + 1}`, label: f.code, weight: Math.max(0, Number(r.weight) || 0), bucket, taxType, equity: bucket === "EQUITY", dca: Math.max(0, Number(r.weight) || 0) }, pick: f, alts: [], current: [] };
+      }).filter(Boolean);
+    }
+
+    function customRowInfo(r) {
+      const f = fundByCode(r.code);
+      if (!r.code) return `<span class="text-slate-400">พิมพ์รหัสกอง</span>`;
+      if (!f) return `<span class="text-rose-700 font-semibold">ไม่พบรหัสนี้ในระบบ</span>`;
+      const fx = fxClass(f);
+      return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${escapeHtml(verdictText(f))}</span>
+        ${f.quality_score != null ? `<span class="text-emerald-700 font-semibold">Q ${Number(f.quality_score).toFixed(1)}${f.verdict === "INCOMPLETE" ? "?" : ""}</span>` : ""}
+        <span class="text-slate-500">${escapeHtml(CAT_LABELS[f.category] || f.category || "")} · ${escapeHtml(f.amc || "")}${fx ? ` · ${fx === "HEDGED" ? "Hedged" : "Unhedged"}` : ""}${f.all_in_cost_pct != null ? ` · ต้นทุน ~${Number(f.all_in_cost_pct).toFixed(2)}%` : ""}</span>`;
+    }
+
+    function renderCustomRows() {
+      const box = document.getElementById("customRows");
+      if (!box) return;
+      if (!state.customCombo.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 border border-dashed border-slate-300 rounded-lg p-4 text-center">ยังไม่มีกองในชุด — วางรายชื่อทางซ้าย กด "+ เพิ่มกอง" หรือเริ่มจากชุด Combiner</div>`;
+      } else {
+        box.innerHTML = state.customCombo.map((r, i) => `
+          <div class="rounded-lg border border-slate-200 p-2 space-y-1">
+            <div class="flex items-center gap-2">
+              <input type="text" list="fundCodeList" data-custom-idx="${i}" value="${escapeHtml(r.code || "")}" placeholder="รหัสกอง เช่น SCBWORLD(E)" class="custom-code flex-1 min-w-0 text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" min="0" max="100" step="5" data-custom-idx="${i}" value="${Number(r.weight) || 0}" class="custom-weight w-20 text-right text-xs font-semibold border border-slate-300 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="text-xs text-slate-500">%</span>
+              <button type="button" data-custom-remove="${i}" aria-label="เอาออก" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 font-bold">✕</button>
+            </div>
+            <div class="custom-info text-[11px] flex flex-wrap items-center gap-1.5" data-custom-info="${i}">${customRowInfo(r)}</div>
+          </div>`).join("");
+      }
+      renderCustomSummary();
+    }
+
+    function renderCustomSummary() {
+      const box = document.getElementById("customSummary");
+      const sumEl = document.getElementById("customWeightSum");
+      if (!box) return;
+      const total = state.customCombo.reduce((t, r) => t + (Number(r.weight) || 0), 0);
+      if (sumEl) {
+        const ok = Math.abs(total - 100) < 0.01;
+        sumEl.innerHTML = `รวม <span class="${ok ? "text-emerald-700" : "text-rose-700"}">${Math.round(total * 10) / 10}%</span>${ok ? "" : " (ควรรวม 100%)"}`;
+      }
+      const res = customRes();
+      if (!res.length) { box.innerHTML = ""; return; }
+      const p = normalizeBuilderPrefs(state.builder);
+      const mine = computeBundleSummary(res, p, state.dcaBudget);
+      const combRes = state.builderResult || runBuilder();
+      const comb = computeBundleSummary(combRes, p, state.dcaBudget);
+
+      const warns = [];
+      state.customCombo.forEach(r => { if (r.code && !fundByCode(r.code)) warns.push(["bad", `${r.code}: ไม่พบในระบบ — ตรวจรหัสกอง (ระบบไม่นับกองนี้)`]); });
+      res.forEach(({ pick: f }) => {
+        if (f.verdict === "HARD_FAIL") warns.push(["bad", `${f.code}: ไม่ผ่านด่านโครงสร้าง — ${(f.hard_fail_reasons || []).join(" · ") || "ดูรายละเอียด 12-Gate"}`]);
+        else if (f.verdict === "INCOMPLETE") warns.push(["warn", `${f.code}: ข้อมูลไม่พอ (${f.data_confidence_pct ?? 0}%) — คะแนนยังเชื่อถือไม่ได้`]);
+        if (isUsdClass(f)) warns.push(["warn", `${f.code}: คลาสสกุลเงิน USD — ต้องมีบัญชี USD และรับความเสี่ยงค่าเงินเอง`]);
+      });
+      const picks = res.map(r => r.pick);
+      for (let i = 0; i < picks.length; i++) for (let j = i + 1; j < picks.length; j++) {
+        if (!(isRiskSide(picks[i]) && isRiskSide(picks[j]))) continue;
+        const ov = pairOverlapPct(picks[i], picks[j], state.overlapModel);
+        if (ov >= 80) warns.push(["warn", `${picks[i].code} × ${picks[j].code}: ซ้อนกัน ~${Math.round(ov)}% — ถือคู่กันเกือบเหมือนถือกองเดียว`]);
+      }
+      if (Math.abs(total - 100) >= 0.01) warns.push(["warn", `น้ำหนักรวม ${Math.round(total * 10) / 10}% — ระบบคำนวณตามสัดส่วนที่ใส่ (กด "ปรับให้รวม 100%")`]);
+      let spill = [];
+      try { spill = computeSpilloverPlan(res, p, state.dcaBudget); } catch (e) { spill = []; }
+      spill.filter(sp => sp.rawPct > 0 || sp.monthsToCap != null).forEach(sp => warns.push(["info", `${sp.amc} E-Class: ${sp.monthsToCap === 0 ? "เต็มเพดานแล้ว" : (sp.monthsToCap != null ? `เต็มเพดานในอีก ~${sp.monthsToCap} เดือน` : `ใช้ไป ${sp.rawPct}%`)} → กองรับไม้ต่อ ${sp.overflowPicks.map(x => x.overflow?.code || "-").join(", ")}`]));
+
+      const better = (a, b, higher = true) => (a == null || b == null || a === b) ? ["", ""]
+        : ((higher ? a > b : a < b) ? ["text-emerald-700 font-bold", ""] : ["", "text-emerald-700 font-bold"]);
+      const row = (label, vC, vM, cls = ["", ""]) => `<tr class="border-t border-slate-100"><td class="py-1.5 px-3 text-slate-600">${label}</td><td class="py-1.5 px-3 ${cls[0]}">${vC}</td><td class="py-1.5 px-3 ${cls[1]}">${vM}</td></tr>`;
+      const q = x => x.qualityScore != null ? `${x.qualityScore}/100` : "-";
+      const c = x => x.allInCostPct != null ? `${x.allInCostPct.toFixed(2)}%/ปี` : "-";
+      const tone = { bad: "text-rose-700", warn: "text-amber-700", info: "text-indigo-700" };
+      box.innerHTML = `
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead><tr class="text-slate-700"><th class="py-2 px-3 w-44">ตัวชี้วัด</th><th class="py-2 px-3">ชุดจาก Combiner</th><th class="py-2 px-3">ชุดของฉัน</th></tr></thead>
+            <tbody>
+              ${row("คะแนนคุณภาพเฉลี่ยถ่วงน้ำหนัก", q(comb), q(mine), better(comb.qualityScore, mine.qualityScore, true))}
+              ${row("ต้นทุนรวมเฉลี่ย (All-in)", c(comb), c(mine), better(comb.allInCostPct, mine.allInCostPct, false))}
+              ${row("หุ้น / หนี้ / ทอง", `${comb.eqPct}% / ${comb.bondPct}% / ${comb.goldPct}%`, `${mine.eqPct}% / ${mine.bondPct}% / ${mine.goldPct}%`)}
+              ${row("ค่าเงิน Unhedged / Hedged+THB", `${comb.unhedgedPct}% / ${comb.hedgedOrThbPct}%`, `${mine.unhedgedPct}% / ${mine.hedgedOrThbPct}%`)}
+              ${row("ซ้อนกันสูงสุด", `${Math.round(comb.maxOverlapPct)}% <span class="text-slate-400">(${escapeHtml(comb.maxOverlapPair)})</span>`, `${Math.round(mine.maxOverlapPct)}% <span class="text-slate-400">(${escapeHtml(mine.maxOverlapPair)})</span>`, better(comb.maxOverlapPct, mine.maxOverlapPct, false))}
+              ${row("จำนวน บลจ.", `${comb.amcs.length}`, `${mine.amcs.length} <span class="text-slate-400">(${escapeHtml(mine.amcs.join(", "))})</span>`)}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-[11px] text-slate-500">ตัวหนาสีเขียว = ดีกว่าในข้อนั้น (คะแนนสูงกว่า / ต้นทุนต่ำกว่า / ซ้อนน้อยกว่า) · สัดส่วนหุ้น-หนี้และค่าเงินเป็นเรื่องความชอบ ไม่ได้ตัดสินว่าดีกว่า</div>
+        ${warns.length ? `<div class="space-y-1 text-[11px]">${warns.map(([t, m]) => `<div class="${tone[t]}">• ${escapeHtml(m)}</div>`).join("")}</div>`
+          : `<div class="text-[11px] text-emerald-700 font-semibold">✓ ทุกกองผ่านด่านโครงสร้าง ไม่มีคู่ที่ซ้อนกันเกิน 80% และน้ำหนักรวม 100%</div>`}`;
+    }
+
+    function setCustomCombo(rows, note) {
+      state.customCombo = rows.map(r => ({ code: r.code, weight: Math.round((Number(r.weight) || 0) * 10) / 10 }));
+      state.customApplyConfirm = false;
+      saveCustomCombo();
+      renderCustomRows();
+      if (note) showToast(note);
+      if (state.xraySource === "custom") renderQuantXray();
+    }
+
+    function customResFromBuilder() {
+      return (state.builderResult || runBuilder() || []).filter(r => r.pick && (r.slot.weight || 0) > 0)
+        .map(r => ({ code: r.pick.code, weight: r.slot.weight }));
+    }
+
+    function customItemsForXray() {
+      return customRes().filter(r => r.slot.weight > 0).map(r => ({ code: r.pick.code, uid: r.pick.uid, weight: r.slot.weight }));
+    }
+
+    function buildCustomAiText() {
+      const res = customRes();
+      const p = normalizeBuilderPrefs(state.builder);
+      const mine = computeBundleSummary(res, p, state.dcaBudget);
+      const lines = ["ช่วยวิเคราะห์ชุดกองทุนที่ฉันเลือกเอง (ไม่มียอดเงิน มีแค่สัดส่วน) เทียบกับเกณฑ์ Thai Fund 12-Gate:"];
+      res.forEach(r => lines.push(`- ${r.pick.code} ${r.slot.weight}% (${r.pick.amc}) · ${verdictText(r.pick)} · ${fundMetrics(r.pick, { withProfile: true }).join(" · ")}`));
+      state.customCombo.filter(r => r.code && !fundByCode(r.code)).forEach(r => lines.push(`- ${r.code} ${r.weight}% · ไม่พบในระบบ`));
+      lines.push("");
+      lines.push(`[สรุปชุด] คุณภาพเฉลี่ย ${mine.qualityScore ?? "-"}/100 · ต้นทุนรวม ${mine.allInCostPct != null ? mine.allInCostPct.toFixed(2) + "%/ปี" : "-"} · หุ้น/หนี้/ทอง ${mine.eqPct}/${mine.bondPct}/${mine.goldPct}% · Unhedged ${mine.unhedgedPct}% · ซ้อนสูงสุด ${Math.round(mine.maxOverlapPct)}% (${mine.maxOverlapPair}) · บลจ. ${mine.amcs.join(", ")}`);
+      lines.push("");
+      lines.push(CUSTOM_ANSWER_FORMAT);
+      return lines.join("\n");
+    }
+
+    function applyCustomCombo() {
+      const res = customRes().filter(r => r.slot.weight > 0);
+      if (!res.length) { showToast("ยังไม่มีกองในชุดของฉัน"); return; }
+      if (!state.customApplyConfirm) {
+        state.customApplyConfirm = true;
+        const btn = document.getElementById("customApplyBtn");
+        if (btn) btn.textContent = "กดอีกครั้งเพื่อยืนยันแทนที่พอร์ต";
+        setTimeout(() => {
+          state.customApplyConfirm = false;
+          const b = document.getElementById("customApplyBtn");
+          if (b) b.textContent = "ใช้เป็นพอร์ตหลัก (แทนที่)";
+        }, 4000);
+        return;
+      }
+      const byCode = new Map(state.holdings.map(h => [normCode(h.code), h]));
+      const groupW = {};
+      res.forEach(r => { groupW[r.slot.bucket] = (groupW[r.slot.bucket] || 0) + r.slot.weight; });
+      state.holdings = res.map(r => {
+        const old = byCode.get(normCode(r.pick.code));
+        const dca = groupW[r.slot.bucket] > 0 ? Math.round(r.slot.weight / groupW[r.slot.bucket] * 1000) / 10 : 0;
+        return { code: r.pick.code, role: "ชุดของฉัน", bucket: r.slot.bucket, amount: old ? old.amount : 0, dca };
+      });
+      state.customApplyConfirm = false;
+      const b = document.getElementById("customApplyBtn");
+      if (b) b.textContent = "ใช้เป็นพอร์ตหลัก (แทนที่)";
+      holdingsChanged("ใช้ชุดของฉันเป็นพอร์ตหลักแล้ว (DCA % ในแต่ละกลุ่มคิดจากน้ำหนักในชุด) — ไปกรอกยอดเงินที่แท็บ 2. Portfolio");
+    }
+
+    var customSummaryTimer = null;
+    function customSummarySoon() {
+      clearTimeout(customSummaryTimer);
+      customSummaryTimer = setTimeout(() => { if (state.activeTab === "combiner") renderCustomSummary(); }, 250);
+    }
+
+    // Weights of the current holdings: by amount when amounts are entered (kept on this device),
+    // otherwise by the Combiner's asset mix × the DCA split inside each group.
+    function holdingsAsWeights() {
+      const hs = (state.holdings || []).filter(h => h.code);
+      if (!hs.length) return [];
+      const tot = hs.reduce((t, h) => t + Math.max(0, Number(h.amount) || 0), 0);
+      if (tot > 0) return hs.map(h => ({ code: h.code, weight: Math.max(0, Number(h.amount) || 0) * 100 / tot })).filter(r => r.weight > 0);
+      const p = normalizeBuilderPrefs(state.builder);
+      const share = { EQUITY: p.eq, BOND: Math.max(0, 100 - p.eq - p.gold), GOLD: p.gold, BALANCED: p.eq };
+      const rows = [];
+      ["EQUITY", "BOND", "GOLD", "BALANCED"].forEach(b => bucketWeights(b).forEach(({ h, w }) => rows.push({ code: h.code, weight: (share[b] ?? 0) * w })));
+      const sum = rows.reduce((t, r) => t + r.weight, 0);
+      return sum > 0 ? rows.map(r => ({ ...r, weight: r.weight * 100 / sum })) : hs.map(h => ({ code: h.code, weight: 100 / hs.length }));
+    }
+
     function buildAiPrompt() {
       const u = state.universe || {}, p = normalizeBuilderPrefs(state.builder);
       const m = computePortfolioMetrics();
@@ -3721,6 +4008,8 @@
       }
       lines.push("");
       lines.push("[หมายเหตุข้อมูล] Quality Score v4 = ต้นทุนรวม All-in 40 · TD 25 · MDD เทียบกลุ่ม 15 · ผลตอบแทนเทียบกลุ่ม 10 · AUM 10 (Renormalize เมื่อ NO_DATA)");
+      lines.push("");
+      lines.push(CUSTOM_ANSWER_FORMAT);
       return lines.join("\n");
     }
 
@@ -3852,6 +4141,7 @@
       state.builder = normalizeBuilderPrefs(safeGetStorage(BUILDER_KEY, {}));
       state.builderBase = normalizeBuilderPrefs(safeGetStorage(BUILDER_BASE_KEY, null) || state.builder);
       const savedBundles = safeGetStorage(BUNDLES_KEY, {});
+      state.customCombo = (safeGetStorage(CUSTOM_KEY, []) || []).filter(r => r && typeof r.code === "string");
       state.bundleA = savedBundles.A || null;
       state.bundleB = savedBundles.B || null;
 
@@ -3879,6 +4169,67 @@
         switchTab(tabBtn.dataset.tab);
         return;
       }
+
+      if (e.target.closest("[data-custom-remove]")) {
+        const i = Number(e.target.closest("[data-custom-remove]").dataset.customRemove);
+        state.customCombo.splice(i, 1);
+        setCustomCombo(state.customCombo);
+        return;
+      }
+      if (e.target.id === "customAddRowBtn") { state.customCombo.push({ code: "", weight: 0 }); setCustomCombo(state.customCombo); return; }
+      if (e.target.id === "customClearBtn") { setCustomCombo([], "ล้างชุดของฉันแล้ว"); return; }
+      if (e.target.id === "customNormalizeBtn") {
+        const tot = state.customCombo.reduce((t, r) => t + (Number(r.weight) || 0), 0);
+        if (tot > 0) setCustomCombo(state.customCombo.map(r => ({ ...r, weight: (Number(r.weight) || 0) * 100 / tot })), "ปรับน้ำหนักให้รวม 100% แล้ว");
+        return;
+      }
+      if (e.target.id === "customFromCombinerBtn") {
+        const rows = customResFromBuilder();
+        setCustomCombo(rows, rows.length ? "คัดลอกชุดจาก Combiner มาแล้ว — แก้ต่อได้เลย" : "Combiner ยังไม่มีผลลัพธ์");
+        return;
+      }
+      if (e.target.id === "customFromHoldingsBtn") {
+        const rows = holdingsAsWeights();
+        setCustomCombo(rows, rows.length ? "คัดลอกพอร์ตที่ถือมาแล้ว (คิด % จากยอดเงิน หรือจากสัดส่วนเป้าหมายถ้ายังไม่กรอกยอด)" : "ยังไม่มีพอร์ต");
+        return;
+      }
+      if (e.target.id === "customParseBtn") {
+        const { rows, unknown } = parseComboText(document.getElementById("customPasteBox").value);
+        const note = document.getElementById("customParseNote");
+        if (!rows.length) {
+          if (note) note.innerHTML = `<span class="text-rose-700">ไม่พบรหัสกองที่รู้จักในข้อความ — ใส่บรรทัดละกอง เช่น <code>SCBWORLD(E) 40%</code></span>`;
+          return;
+        }
+        setCustomCombo(rows, `อ่านได้ ${rows.length} กอง`);
+        if (note) note.innerHTML = `อ่านได้ ${rows.length} กอง${unknown.length ? ` · <span class="text-rose-700">ไม่รู้จัก: ${escapeHtml(unknown.join(", "))}</span>` : ""}`;
+        return;
+      }
+      if (e.target.id === "customXrayBtn") {
+        state.xraySource = "custom";
+        const sel = document.getElementById("qSourceSelect");
+        if (sel) sel.value = "custom";
+        renderQuantXray();
+        document.getElementById("quantXrayCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (e.target.id === "customSaveABtn" || e.target.id === "customSaveBBtn") {
+        const res = customRes();
+        if (!res.length) { showToast("ยังไม่มีกองในชุดของฉัน"); return; }
+        const slot = e.target.id === "customSaveABtn" ? "A" : "B";
+        const snap = snapshotBundle(`ชุดของฉัน (${slot})`, state.builder, res, state.dcaBudget);
+        if (slot === "A") state.bundleA = snap; else state.bundleB = snap;
+        safeSetStorage(BUNDLES_KEY, { A: state.bundleA, B: state.bundleB });
+        renderBundleCompare();
+        if (state.xraySource === "compare_ab") renderQuantXray();
+        showToast(`บันทึกชุดของฉันเป็น ชุด ${slot} แล้ว — ดูตารางเทียบในการ์ด Combiner`);
+        return;
+      }
+      if (e.target.id === "customCopyAiBtn") {
+        if (!customRes().length) { showToast("ยังไม่มีกองในชุดของฉัน"); return; }
+        copyTextSafe(buildCustomAiText(), "คัดลอกผลตรวจชุดของฉันแล้ว — วางในแชท AI ได้เลย");
+        return;
+      }
+      if (e.target.id === "customApplyBtn") { applyCustomCombo(); return; }
 
       if (e.target.id === "copyForAiBtn") {
         copyTextSafe(buildAiPrompt(), "คัดลอกแล้ว — วางในแชท AI ได้เลย (มีแค่สัดส่วน % ไม่มียอดเงินเป็นบาท)");
@@ -4213,6 +4564,17 @@
         recalcPortfolioSoon();
       } else if (e.target.id === "screenerSearch") {
         screenerSoon();
+      } else if (e.target.classList.contains("custom-code") || e.target.classList.contains("custom-weight")) {
+        const i = Number(e.target.dataset.customIdx);
+        const r = state.customCombo[i];
+        if (!r) return;
+        if (e.target.classList.contains("custom-code")) r.code = e.target.value.trim();
+        else r.weight = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+        state.customApplyConfirm = false;
+        saveCustomCombo();
+        const info = document.querySelector(`[data-custom-info="${i}"]`);
+        if (info) info.innerHTML = customRowInfo(r);
+        customSummarySoon();
       }
     });
 
@@ -4344,7 +4706,10 @@
       isMoneyMarket,
       computePairwiseCorrelation,
       computePortfolioXray,
-      itemsFromBuilderResult
+      itemsFromBuilderResult,
+      parseComboText,
+      customRes,
+      buildCustomAiText
     };
 
     window.addEventListener("DOMContentLoaded", initApp);
