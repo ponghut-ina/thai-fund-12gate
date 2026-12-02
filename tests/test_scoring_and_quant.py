@@ -250,7 +250,8 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertFalse(any(f["share_class"] == "D-Class" and not f["in_portfolio"] for f in out))   # v4.0.2: hidden
         est = [f for f in out if f.get("ter_est_pct") is not None]
         self.assertTrue(all(f["ter_pct"] is None for f in est))
-        self.assertTrue(all(f["quality_breakdown"]["cost"]["status"] == "ESTIMATED_SIBLING" for f in est))
+        self.assertTrue(all(f["quality_breakdown"]["cost"]["status"]
+                            == ("UPPER_BOUND_E" if f.get("ter_est_kind") == "UPPER_BOUND_E" else "ESTIMATED_SIBLING") for f in est))
         for code in ("SCBWORLD(E)", "KKP US500-UH-E", "KKP INRMF", "KKP GB THAI ESG"):
             self.assertEqual(by[code]["verdict"], "PASS", code)
 
@@ -287,6 +288,47 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertTrue(f.get("ter_reported_zero"))
         self.assertNotEqual(f["gates"][0]["status"], "PASS" if f.get("ter_est_pct") is None else "__never__")
         self.assertFalse(any(x.get("ter_pct") == 0 for x in out))
+
+    def test_v409_e_class_ter_is_upper_bound(self):
+        """E-type class without its own TER: other classes' TER is a ceiling, not an estimate (E is usually far cheaper)."""
+        self.assertTrue(ds.is_e_type_class({"code": "KKP PGE-UH-E", "share_class": "E-Class"}))
+        self.assertTrue(ds.is_e_type_class({"code": "SCBRMWORLD(E)", "share_class": "RMF"}))
+        self.assertTrue(ds.is_e_type_class({"code": "SCBTB(ThaiESGE)", "share_class": "ThaiESG"}))
+        self.assertFalse(ds.is_e_type_class({"code": "SCBTB(ThaiESGA)", "share_class": "ThaiESG"}))
+        self.assertFalse(ds.is_e_type_class({"code": "KKP PGE-UH", "share_class": "General"}))
+        funds = [
+            {"code": "P-E", "share_class": "E-Class", "proj_id": "P1", "ter_pct": None},
+            {"code": "P", "share_class": "General", "proj_id": "P1", "ter_pct": 0.67},
+            {"code": "P-SSF", "share_class": "SSF", "proj_id": "P1", "ter_pct": 0.70},
+            {"code": "Q(E)", "share_class": "RMF", "proj_id": "P2", "ter_pct": None},
+            {"code": "Q(ThaiESGE)", "share_class": "ThaiESG", "proj_id": "P2", "ter_pct": 0.09},
+            {"code": "Q(A)", "share_class": "A-Class", "proj_id": "P2", "ter_pct": 0.50},
+            {"code": "R-A", "share_class": "A-Class", "proj_id": "P3", "ter_pct": None},
+            {"code": "R", "share_class": "General", "proj_id": "P3", "ter_pct": 0.50},
+            {"code": "R-SSF", "share_class": "SSF", "proj_id": "P3", "ter_pct": 0.70},
+        ]
+        ds.apply_ter_estimates(funds)
+        e, q, r = funds[0], funds[3], funds[6]
+        self.assertEqual((e["ter_est_pct"], e["ter_est_from"], e["ter_est_kind"]), (0.67, "P", "UPPER_BOUND_E"))   # cheapest, not highest
+        self.assertEqual((q["ter_est_pct"], q["ter_est_from"], q["ter_est_kind"]), (0.09, "Q(ThaiESGE)", "SIBLING"))
+        self.assertEqual((r["ter_est_pct"], r["ter_est_kind"]), (0.70, "SIBLING"))                                 # normal classes unchanged
+
+        # end-to-end on live data: E-type classes priced from non-E siblings are labelled, never CAUTION on Gate 1
+        doc = ds.load_json(ROOT / "data" / "universe.json")
+        ov = ds.Overrides(ds.load_json(ROOT / "config" / "manual_overrides.json", default={}))
+        pins = ds.Pins(ds.load_json(ROOT / "config" / "portfolio.json"), ov)
+        out = ds.finalize([dict(f) for f in doc["funds"]], self.rules, ov, pins, {}, {}, "daily", "2026-12-02", today=self.today)
+        bounded = [f for f in out if f.get("ter_est_kind") == "UPPER_BOUND_E"]
+        self.assertTrue(bounded, "live data should contain E classes without their own TER")
+        for f in bounded:
+            self.assertTrue(ds.is_e_type_class(f), f["code"])
+            self.assertEqual(f["quality_breakdown"]["cost"]["status"], "UPPER_BOUND_E", f["code"])
+            self.assertTrue(f.get("quality_lower_bound"), f["code"])
+            self.assertNotEqual(f["gates"][0]["status"], "CAUTION", f["code"])
+        for f in out:
+            if ds.is_e_type_class(f) and f.get("ter_pct") is None and f.get("ter_est_kind") == "SIBLING":
+                sib = next(x for x in out if x["code"] == f["ter_est_from"])
+                self.assertTrue(ds.is_e_type_class(sib), f"{f['code']} priced from non-E class {f['ter_est_from']}")
 
     def test_phase2_combiner_js_suite(self):
         node = shutil.which("node")

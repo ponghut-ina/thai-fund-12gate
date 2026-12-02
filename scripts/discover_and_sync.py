@@ -643,7 +643,15 @@ def score_12_gates(fund: dict, rules: dict) -> dict:
     T1, N1 = "[Empirical/Law: Morningstar 2026]", "Total Expense Ratio (TER)"
     ter = fund.get("ter_pct")
     ter_est = fund.get("ter_est_pct") if ter is None else None
-    if ter is None and ter_est is not None:
+    if ter is None and ter_est is not None and fund.get("ter_est_kind") == "UPPER_BOUND_E":
+        src = fund.get("ter_est_from") or "อื่น"
+        if ter_est <= ter_limit:
+            add(1, N1, "PASS", f"ไม่เกิน ~{ter_est:.2f}% (ใช้ TER ของคลาส {src} เป็นเพดาน — SEC ยังไม่มี TER ของคลาส E นี้) "
+                f"ผ่านเกณฑ์หมวด {ter_limit:.2f}%", T1)
+        else:
+            add(1, N1, "NO_DATA", f"SEC ยังไม่มี TER ของคลาส E นี้ — คลาส {src} อยู่ที่ {ter_est:.2f}% (ใช้เป็นเพดานในคะแนน) "
+                f"แต่คลาส E มักถูกกว่าคลาสทั่วไปมาก — รอข้อมูล Fact Sheet (เกณฑ์หมวด {ter_limit:.2f}%)", T1)
+    elif ter is None and ter_est is not None:
         add(1, N1, "PASS" if ter_est <= ter_limit else "CAUTION",
             f"~{ter_est:.2f}% (ประมาณการจากคลาส {fund.get('ter_est_from') or 'อื่น'} ในกองเดียวกัน — SEC ไม่มี TER ของคลาสนี้) "
             f"เกณฑ์หมวด {ter_limit:.2f}%", T1)
@@ -1031,24 +1039,53 @@ def history_years(f, today):
     return (today - d0).days / 365.25
 
 
+E_TYPE_CODE_RE = re.compile(r"(\(E\)|-E|\(THAIESGE\))$")
+
+
+def is_e_type_class(f) -> bool:
+    """E-Class and E-type classes filed under another class (SCBRM...(E) = RMF, SCBTB(ThaiESGE) = ThaiESG)."""
+    return f.get("share_class") == "E-Class" or bool(E_TYPE_CODE_RE.search(str(f.get("code") or "").strip().upper()))
+
+
 def apply_ter_estimates(funds):
-    """TER missing for a class -> highest TER among sibling classes of the same project (conservative estimate).
+    """TER missing for a class -> use sibling classes of the same project.
+
+    Normal classes: highest sibling TER (conservative; leave-one-out on real data: median error 0).
+    E-type classes: a non-E sibling is NOT an estimate — on real data every E class with its own TER
+    was at or below its cheapest sibling (median ~0.2x, 21/21 cases), so the highest sibling overstated
+    E costs by ~0.4pp. Use another E-type sibling if there is one; otherwise the cheapest non-E sibling,
+    flagged as an upper bound (ter_est_kind = UPPER_BOUND_E) so scores/labels can say "at most".
     Sources: siblings recorded at enrichment (ter_sibling_pct) + sibling classes present in the universe."""
     by_proj = {}
     for f in funds:
         if f.get("ter_pct") is not None and f.get("proj_id"):
-            by_proj.setdefault(f["proj_id"], []).append((f["ter_pct"], f.get("code")))
+            by_proj.setdefault(f["proj_id"], []).append((f["ter_pct"], f.get("code"), is_e_type_class(f)))
     for f in funds:
         f.pop("ter_est_pct", None)
         f.pop("ter_est_from", None)
+        f.pop("ter_est_kind", None)
         if f.get("ter_pct") is not None:
             continue
-        cands = [(t, c) for t, c in by_proj.get(f.get("proj_id"), []) if t and t > 0 and c != f.get("code")]
+        sibs = [(t, c, e) for t, c, e in by_proj.get(f.get("proj_id"), []) if t and t > 0 and c != f.get("code")]
+        if is_e_type_class(f):
+            e_sibs = [(t, c) for t, c, e in sibs if e]
+            if e_sibs:
+                t, c = max(e_sibs, key=lambda x: x[0])
+                f["ter_est_pct"], f["ter_est_from"], f["ter_est_kind"] = round(float(t), 4), c, "SIBLING"
+                continue
+            bound = [(t, c) for t, c, e in sibs if not e]
+            if not bound and f.get("ter_sibling_pct"):
+                bound = [(f["ter_sibling_pct"], f.get("ter_sibling_from"))]
+            if bound:
+                t, c = min(bound, key=lambda x: x[0])
+                f["ter_est_pct"], f["ter_est_from"], f["ter_est_kind"] = round(float(t), 4), c, "UPPER_BOUND_E"
+            continue
+        cands = [(t, c) for t, c, e in sibs]
         if f.get("ter_sibling_pct"):
             cands.append((f["ter_sibling_pct"], f.get("ter_sibling_from")))
         if cands:
             t, c = max(cands, key=lambda x: x[0])
-            f["ter_est_pct"], f["ter_est_from"] = round(float(t), 4), c
+            f["ter_est_pct"], f["ter_est_from"], f["ter_est_kind"] = round(float(t), 4), c, "SIBLING"
 
 
 def compute_mdd_peers(funds, rules, today=None):
@@ -1115,7 +1152,7 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
             all_in = round(ter + fe_ann + wht, 4)
             c_best, c_worst = cost_anchors.get(pb, [0.15, 1.50])
             cost_score = _lin_score(all_in, float(c_best), float(c_worst))
-            cost_status = "ESTIMATED_SIBLING" if ter_estimated else "OK"
+            cost_status = ("UPPER_BOUND_E" if f.get("ter_est_kind") == "UPPER_BOUND_E" else "ESTIMATED_SIBLING") if ter_estimated else "OK"
             cost_comp = {
                 "ter_pct": ter,
                 "frontend_ann_pct": fe_ann,
@@ -1210,6 +1247,11 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         f["cost_components"] = cost_comp
         f["quality_score"] = q_score
         f["data_confidence_pct"] = avail_w
+        # cost scored with an upper-bound TER -> the real score can only be higher
+        if cost_status == "UPPER_BOUND_E" and q_score is not None:
+            f["quality_lower_bound"] = True
+        else:
+            f.pop("quality_lower_bound", None)
         f["quality_breakdown"] = breakdown
         if f.get("share_class") == "E-Class" and f.get("amc") in e_caps:
             f["e_class_cap_thb"] = e_caps[f["amc"]]
@@ -1794,7 +1836,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "eligibility", "hard_fail_reasons", "peer_bucket", "all_in_cost_pct", "cost_components",
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
         "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history",
-        "ter_est_pct", "ter_est_from", "incomplete_reason",
+        "ter_est_pct", "ter_est_from", "ter_est_kind", "quality_lower_bound", "incomplete_reason",
     )
     for f in funds:
         f = undo_override(dict(f))

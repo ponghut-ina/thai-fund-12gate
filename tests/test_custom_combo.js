@@ -117,4 +117,23 @@ const ai = api.buildCustomAiText();
 assert(ai.includes("SCBWORLD(E) 70%") && ai.includes("NOPE 10%") && ai.includes("รหัสกอง  xx%"), "AI text content");
 assert(!/บาท/.test(ai), "AI text must not contain baht amounts");
 
+// v4.0.9 — E-type class priced from another class = ceiling, not estimate
+const eOld = api.normalizeV401({
+  code: "KKP PGE-UH-E", share_class: "E-Class", proj_id: "P", ter_pct: null, ter_est_pct: 0.673, ter_est_from: "KKP PGE-UH",
+  quality_score: 42.3, data_confidence_pct: 50, eligibility: "ELIGIBLE", fund_status: "Registered", nav_date: null,
+  diag_nav: { rows_project: 15 }, all_in_cost_pct: 1.123,
+  quality_breakdown: { cost: { raw: 1.123, score: 27.9, weight: 40, status: "ESTIMATED_SIBLING" } },
+  gates: [{ gate: 1, status: "CAUTION", detail: "~0.67% (ประมาณการ...)" }, { gate: 2, status: "PASS", detail: "" }]
+});
+assert.strictEqual(eOld.ter_est_kind, "UPPER_BOUND_E", "old data upgraded on the client");
+assert.strictEqual(eOld.gates[0].status, "NO_DATA");
+assert.strictEqual(eOld.quality_breakdown.cost.status, "UPPER_BOUND_E");
+assert(api.terText(eOld).startsWith("TER ≤0.67%"), api.terText(eOld));
+assert.strictEqual(api.qText(eOld), "≥42.3");
+const fm = api.fundMetrics(eOld, { withProfile: true, withVerdict: true }).join(" · ");
+assert(fm.includes("ผล ข้อมูลไม่พอ (SEC ไม่มี NAV ของคลาสนี้") && fm.includes("Q ≥42.3/100") && fm.includes("All-in ≤1.12%"), fm);
+const aOld = api.normalizeV401({ code: "X-A", share_class: "A-Class", ter_pct: null, ter_est_pct: 0.5, ter_est_from: "X", quality_score: 70, data_confidence_pct: 100, eligibility: "ELIGIBLE" });
+assert(api.terText(aOld).startsWith("TER ~0.50%") && api.qText(aOld) === "70.0", "non-E estimate unchanged");
+assert(api.isETypeClass({ code: "SCBRMWORLD(E)", share_class: "RMF" }) && !api.isETypeClass({ code: "SCBTB(ThaiESGA)", share_class: "ThaiESG" }));
+
 console.log("custom combination tests passed");

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.8</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.9</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,7 +217,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.8 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.9 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -1015,7 +1015,7 @@
       const elig = f.eligibility || (f.verdict === "HARD_FAIL" ? "HARD_FAIL" : "ELIGIBLE");
       const thin = f.verdict === "INCOMPLETE";
       const qCls = (q == null || thin) ? "badge-nodata" : (q >= V401.passMin ? "badge-pass" : "badge-caution");
-      const qLabel = q == null ? "Q -" : (thin ? `Q ${Number(q).toFixed(0)}?` : `Q ${Number(q).toFixed(1)}`);
+      const qLabel = q == null ? "Q -" : (thin ? `Q ${qText(f, 0)}?` : `Q ${qText(f, 1)}`);
       const confChip = conf > 0 && conf < 100
         ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ความครบถ้วนของข้อมูลที่ใช้คำนวณ Quality Score">${conf}%</span>`
         : "";
@@ -1025,10 +1025,16 @@
       const usdChip = isUsdClass(f)
         ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="ซื้อขายเป็นดอลลาร์ — ผู้ลงทุนรับความเสี่ยงค่าเงินเอง">คลาส USD</span>` : "";
       const estChip = f.ter_pct == null && f.ter_est_pct != null
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>` : "";
+        ? (isTerUpperBound(f)
+          ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
+          : ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
       return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${confChip}${hfChip}${usdChip}${estChip}`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
+    // E-Class, plus E-type classes filed under another class: SCBRM...(E) (RMF), SCBTB(ThaiESGE) (ThaiESG)
+    function isETypeClass(f) {
+      return !!f && (f.share_class === "E-Class" || /(\(E\)|-E|\(THAIESGE\))$/.test(String(f.code || "").trim().toUpperCase()));
+    }
     function fundByCode(code) {
       const n = normCode(code);
       return (state.universe?.funds || []).find(f => normCode(f.code) === n) || null;
@@ -1106,6 +1112,19 @@
         out.ter_reported_zero = true;
         if (Array.isArray(out.gates)) out.gates = out.gates.map(g => g.gate === 1
           ? { ...g, status: "NO_DATA", detail: "SEC ยังไม่มีตารางค่าธรรมเนียมของคลาสนี้ (ส่งค่า TER มาเป็น 0) — รอข้อมูล Fact Sheet" } : g);
+      }
+      if (!out.ter_est_kind && out.ter_pct == null && out.ter_est_pct != null && isETypeClass(out)) {
+        out.ter_est_kind = "UPPER_BOUND_E";
+        if (out.quality_score != null) out.quality_lower_bound = true;
+        if (out.quality_breakdown?.cost?.status === "ESTIMATED_SIBLING")
+          out.quality_breakdown = { ...out.quality_breakdown, cost: { ...out.quality_breakdown.cost, status: "UPPER_BOUND_E" } };
+        if (Array.isArray(out.gates)) out.gates = out.gates.map(g => g.gate === 1 && g.status === "CAUTION"
+          ? { ...g, status: "NO_DATA", detail: `SEC ยังไม่มี TER ของคลาส E นี้ — คลาส ${out.ter_est_from || "อื่น"} อยู่ที่ ${Number(out.ter_est_pct).toFixed(2)}% (ใช้เป็นเพดานในคะแนน) แต่คลาส E มักถูกกว่าคลาสทั่วไปมาก — รอข้อมูล Fact Sheet` } : g);
+        if (Array.isArray(out.gates)) {
+          const sc = out.gates.filter(g => !["INFO", "NA"].includes(g.status) && g.scored !== false);
+          const cnt = st => sc.filter(g => g.status === st).length;
+          Object.assign(out, { score_passed: cnt("PASS"), score_caution: cnt("CAUTION"), score_nodata: cnt("NO_DATA"), score_fail: cnt("HARD_FAIL"), score_total: sc.length });
+        }
       }
       const q = out.quality_score, conf = out.data_confidence_pct ?? 0;
       const noNav = !out.nav_date && !!out.fund_status;
@@ -1427,7 +1446,7 @@
       const bucketOpt = (b, cur) => `<option value="${b}" ${b === cur ? "selected" : ""}>${b}</option>`;
       list.innerHTML = state.holdings.map((h, idx) => {
         const f = fundByCode(h.code);
-        const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.quality_score != null && f.verdict !== "INCOMPLETE" ? `Q ${Math.round(f.quality_score)}` : verdictText(f)}</span>`
+        const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.quality_score != null && f.verdict !== "INCOMPLETE" ? `Q ${qText(f, 0)}` : verdictText(f)}</span>`
                            : `<span class="text-[10px] px-1.5 py-0.5 rounded-full badge-nodata">นอกเรดาร์</span>`;
         const codeCell = state.editingIdx === idx
           ? `<div class="flex flex-wrap items-center gap-1.5">
@@ -1640,7 +1659,7 @@
           </td>
           <td class="py-3 px-3 text-center">
             <div>${qualityBadgeHtml(f)}</div>
-            <div class="text-[10px] text-slate-400 mt-1">${f.all_in_cost_pct != null && f.ter_pct !== null ? `All-in ${Number(f.all_in_cost_pct).toFixed(2)}%` : (f.all_in_cost_pct != null && f.ter_est_pct != null ? `All-in ~${Number(f.all_in_cost_pct).toFixed(2)}%` : "TER รอข้อมูล Fact Sheet")}</div>
+            <div class="text-[10px] text-slate-400 mt-1">${f.all_in_cost_pct != null && f.ter_pct !== null ? `All-in ${Number(f.all_in_cost_pct).toFixed(2)}%` : (f.all_in_cost_pct != null && f.ter_est_pct != null ? `All-in ${isTerUpperBound(f) ? "≤" : "~"}${Number(f.all_in_cost_pct).toFixed(2)}%` : "TER รอข้อมูล Fact Sheet")}</div>
           </td>
           <td class="py-3 px-3 text-center">
             <div>${eligBadge}</div>
@@ -1737,7 +1756,7 @@
       if (qBox) {
         const qb = f.quality_breakdown || {};
         const dims = [
-          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : ""}` : "รอข้อมูล"],
+          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "UPPER_BOUND_E" ? ` — ไม่เกินนี้ (TER คลาส ${escapeHtml(f.ter_est_from || "อื่น")} ใช้เป็นเพดาน · คลาส E จริงมักถูกกว่า คะแนนจริงจึงสูงกว่า)` : (d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : "")}` : "รอข้อมูล"],
           ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล (Renormalized)"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
             : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
@@ -1962,10 +1981,19 @@
       let t = null;
       return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
     }
+    // v4.0.9: E-type class with no TER of its own -> other classes' TER is only an upper bound
+    const isTerUpperBound = f => f && f.ter_pct == null && f.ter_est_pct != null
+      && (f.ter_est_kind ? f.ter_est_kind === "UPPER_BOUND_E" : isETypeClass(f));
+    // Quality text; "≥" when the cost was scored with an upper-bound TER (real score can only be higher)
+    function qText(f, digits = 1) {
+      if (!f || f.quality_score == null) return "-";
+      return `${f.quality_lower_bound || isTerUpperBound(f) ? "≥" : ""}${Number(f.quality_score).toFixed(digits)}`;
+    }
     // TER for display: SEC sometimes reports 0.00% for a class with no fee table — that is "no data", not free
     function terText(f, withLabel = true) {
       const lab = withLabel ? "TER " : "";
       if (f.ter_pct != null && Number(f.ter_pct) > 0) return `${lab}${Number(f.ter_pct).toFixed(2)}%`;
+      if (isTerUpperBound(f) && Number(f.ter_est_pct) > 0) return `${lab}≤${Number(f.ter_est_pct).toFixed(2)}% (ยังไม่มี TER ของคลาส E — ใช้ค่าคลาส ${f.ter_est_from || "อื่น"} เป็นเพดาน คลาส E มักถูกกว่ามาก)`;
       if (f.ter_est_pct != null && Number(f.ter_est_pct) > 0) return `${lab}~${Number(f.ter_est_pct).toFixed(2)}% (ประมาณจากคลาส ${f.ter_est_from || "อื่น"})`;
       return `${lab}รอข้อมูล Fact Sheet`;
     }
@@ -2561,7 +2589,7 @@
       const dl = document.getElementById("fundCodeList");
       if (!dl) return;
       dl.innerHTML = (state.universe?.funds || []).map(f =>
-        `<option value="${escapeHtml(f.code)}">${escapeHtml((f.name_th || "").slice(0, 60))} · ${escapeHtml(CAT_LABELS[f.category] || f.category)} · ${f.quality_score != null ? `Q ${Math.round(f.quality_score)} ` : ""}${verdictText(f)}</option>`
+        `<option value="${escapeHtml(f.code)}">${escapeHtml((f.name_th || "").slice(0, 60))} · ${escapeHtml(CAT_LABELS[f.category] || f.category)} · ${f.quality_score != null ? `Q ${qText(f, 0)} ` : ""}${verdictText(f)}</option>`
       ).join("");
     }
 
@@ -3124,8 +3152,9 @@
 
     function fundMetrics(f, opts = {}) {
       const bits = [];
-      if (f.quality_score != null) bits.push(`Q ${Number(f.quality_score).toFixed(1)}/100 (${f.data_confidence_pct ?? 0}%)`);
-      if (f.all_in_cost_pct != null) bits.push(`All-in ${Number(f.all_in_cost_pct).toFixed(2)}%`);
+      if (opts.withVerdict) bits.push(`ผล ${verdictText(f)}${f.verdict === "INCOMPLETE" && f.incomplete_reason ? ` (${f.incomplete_reason})` : ""}`);
+      if (f.quality_score != null) bits.push(`Q ${qText(f)}/100 (${f.data_confidence_pct ?? 0}%)`);
+      if (f.all_in_cost_pct != null) bits.push(`All-in ${isTerUpperBound(f) ? "≤" : ""}${Number(f.all_in_cost_pct).toFixed(2)}%`);
       bits.push(terText(f));
       if (f.td_pct != null) bits.push(`TD ${f.td_pct > 0 ? "+" : ""}${f.td_pct.toFixed(2)}%/ปี`);
       if (f.max_dd_5y_pct != null) bits.push(`MDD5Y ${f.max_dd_5y_pct.toFixed(1)}%`);
@@ -3196,7 +3225,7 @@
           : (others.length ? `<span class="text-[11px] font-semibold text-amber-700">↔ ต่างจากที่ถือ (${escapeHtml(others.join(", "))})</span>`
                            : `<span class="text-[11px] font-semibold text-indigo-700">＋ ยังไม่มีในพอร์ต</span>`);
         const alts = r.alts.map(a => `<button type="button" class="builder-alt text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${a.quality_score.toFixed(1)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span></button>`).join("");
+            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${qText(a)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span></button>`).join("");
         return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">${head}
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-bold text-emerald-700">${escapeHtml(f.code)}</span>
@@ -3228,7 +3257,7 @@
                       ? `<span class="text-[11px] font-semibold text-indigo-700">คาดว่าชนเพดานใน ~${sp.monthsToCap} เดือน</span>`
                       : `<span class="text-[11px] text-slate-500">ใส่ยอด DCA เพื่อคำนวณจำนวนเดือน</span>`);
                   const ovHtml = sp.overflowPicks.map(op => op.overflow
-                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${op.overflow.quality_score != null ? op.overflow.quality_score.toFixed(1) : "-"} · ${escapeHtml(op.overflow.share_class)} · ${fxClass(op.overflow) === "HEDGED" ? "hedge" : fxClass(op.overflow) === "UNHEDGED" ? "ไม่ hedge" : "FX ไม่ทราบ"})${op.fxMismatch ? ` <span class="text-amber-700 font-semibold">⚠ ค่าเงินต่างจาก ${escapeHtml(op.sourceCode)} (${op.fxSrc === "HEDGED" ? "hedge" : "ไม่ hedge"}) — ไม่มีตัวเลือกที่ตรงกัน</span>` : ""}</div>`
+                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${qText(op.overflow)} · ${escapeHtml(op.overflow.share_class)} · ${fxClass(op.overflow) === "HEDGED" ? "hedge" : fxClass(op.overflow) === "UNHEDGED" ? "ไม่ hedge" : "FX ไม่ทราบ"})${op.fxMismatch ? ` <span class="text-amber-700 font-semibold">⚠ ค่าเงินต่างจาก ${escapeHtml(op.sourceCode)} (${op.fxSrc === "HEDGED" ? "hedge" : "ไม่ hedge"}) — ไม่มีตัวเลือกที่ตรงกัน</span>` : ""}</div>`
                     : `<div class="text-[11px] mt-1 text-slate-500">ยังไม่มีกองรับไม้ต่อที่ไม่ใช่ E-Class สำหรับ ${escapeHtml(op.sourceCode)}</div>`
                   ).join("");
                   return `
@@ -3811,7 +3840,7 @@
       if (!f) return `<span class="text-rose-700 font-semibold">ไม่พบรหัสนี้ในระบบ</span>`;
       const fx = fxClass(f);
       return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${escapeHtml(verdictText(f))}</span>
-        ${f.quality_score != null ? `<span class="text-emerald-700 font-semibold">Q ${Number(f.quality_score).toFixed(1)}${f.verdict === "INCOMPLETE" ? "?" : ""}</span>` : ""}
+        ${f.quality_score != null ? `<span class="text-emerald-700 font-semibold">Q ${qText(f)}${f.verdict === "INCOMPLETE" ? "?" : ""}</span>` : ""}
         <span class="text-slate-500">${escapeHtml(CAT_LABELS[f.category] || f.category || "")} · ${escapeHtml(f.amc || "")}${fx ? ` · ${fx === "HEDGED" ? "Hedged" : "Unhedged"}` : ""}${f.all_in_cost_pct != null ? ` · ต้นทุน ~${Number(f.all_in_cost_pct).toFixed(2)}%` : ""}</span>`;
     }
 
@@ -3917,7 +3946,7 @@
       const p = normalizeBuilderPrefs(state.builder);
       const mine = computeBundleSummary(res, p, state.dcaBudget);
       const lines = ["ช่วยวิเคราะห์ชุดกองทุนที่ฉันเลือกเอง (ไม่มียอดเงิน มีแค่สัดส่วน) เทียบกับเกณฑ์ Thai Fund 12-Gate:"];
-      res.forEach(r => lines.push(`- ${r.pick.code} ${r.slot.weight}% (${r.pick.amc}) · ${verdictText(r.pick)} · ${fundMetrics(r.pick, { withProfile: true }).join(" · ")}`));
+      res.forEach(r => lines.push(`- ${r.pick.code} ${r.slot.weight}% (${r.pick.amc}) · ${fundMetrics(r.pick, { withProfile: true, withVerdict: true }).join(" · ")}`));
       state.customCombo.filter(r => r.code && !fundByCode(r.code)).forEach(r => lines.push(`- ${r.code} ${r.weight}% · ไม่พบในระบบ`));
       lines.push("");
       lines.push(`[สรุปชุด] คุณภาพเฉลี่ย ${mine.qualityScore ?? "-"}/100 · ต้นทุนรวม ${mine.allInCostPct != null ? mine.allInCostPct.toFixed(2) + "%/ปี" : "-"} · หุ้น/หนี้/ทอง ${mine.eqPct}/${mine.bondPct}/${mine.goldPct}% · Unhedged ${mine.unhedgedPct}% · ซ้อนสูงสุด ${Math.round(mine.maxOverlapPct)}% (${mine.maxOverlapPair}) · บลจ. ${mine.amcs.join(", ")}`);
@@ -3991,15 +4020,15 @@
         const f = fundByCode(h.code);
         const w = m.total > 0 ? `${((Number(h.amount) || 0) / m.total * 100).toFixed(1)}% ของพอร์ต` : "ยังไม่กรอกยอด";
         const bad = f ? (f.gates || []).filter(g => !["PASS", "INFO"].includes(g.status)).map(g => `G${g.gate} ${g.status}: ${g.detail}`).join(" ; ") : "นอกเรดาร์";
-        lines.push(`- ${h.code} | ${h.bucket} | ${w} | DCA ในกลุ่ม ${h.dca ?? 0}% | ${f ? fundMetrics(f, { withProfile: true }).join(" · ") : "ไม่มีข้อมูล"}`);
+        lines.push(`- ${h.code} | ${h.bucket} | ${w} | DCA ในกลุ่ม ${h.dca ?? 0}% | ${f ? fundMetrics(f, { withProfile: true, withVerdict: true }).join(" · ") : "ไม่มีข้อมูล"}`);
         if (f && bad) lines.push(`    ข้อสังเกต: ${bad}`);
       });
       lines.push("");
       lines.push(`[ผลคัดจาก Hybrid Portfolio Combiner] Weighted Quality ${sum.qualityScore ?? "-"}/100 · Weighted All-in ${sum.allInCostPct != null ? sum.allInCostPct.toFixed(2) + "%/ปี" : "-"} · Max Overlap ${sum.maxOverlapPct}% (${sum.maxOverlapPair}) · FX Unhedged ${sum.unhedgedPct}%`);
       res.forEach(r => {
         if (!r.pick) { lines.push(`- ${r.slot.label}: ไม่พบกองที่ตรงเงื่อนไข`); return; }
-        lines.push(`- ${r.slot.label}${r.slot.weight != null ? ` (เป้า ${r.slot.weight.toFixed(0)}%)` : ""}: ${r.pick.code} (${r.pick.amc}) · ${fundMetrics(r.pick, { withProfile: true }).join(" · ")}`);
-        r.alts.forEach(a => lines.push(`    ตัวเลือก: ${a.code} · ${fundMetrics(a, { withProfile: true }).join(" · ")}`));
+        lines.push(`- ${r.slot.label}${r.slot.weight != null ? ` (เป้า ${r.slot.weight.toFixed(0)}%)` : ""}: ${r.pick.code} (${r.pick.amc}) · ${fundMetrics(r.pick, { withProfile: true, withVerdict: true }).join(" · ")}`);
+        r.alts.forEach(a => lines.push(`    ตัวเลือก: ${a.code} · ${fundMetrics(a, { withProfile: true, withVerdict: true }).join(" · ")}`));
       });
       if (spill.length) {
         lines.push("");
@@ -4007,7 +4036,7 @@
         spill.forEach(sp => lines.push(`- ${sp.amc} (${sp.eCodes.join("+")}): ใช้ไป ${sp.rawPct}% (${sp.monthsToCap === 0 ? "เต็มแล้ว" : (sp.monthsToCap != null ? `~${sp.monthsToCap} เดือน` : "รอระบุงบ DCA")}) -> กองรับไม้ต่อ: ${sp.overflowPicks.map(x => x.overflow?.code || "-").join(", ")}`));
       }
       lines.push("");
-      lines.push("[หมายเหตุข้อมูล] Quality Score v4 = ต้นทุนรวม All-in 40 · TD 25 · MDD เทียบกลุ่ม 15 · ผลตอบแทนเทียบกลุ่ม 10 · AUM 10 (Renormalize เมื่อ NO_DATA)");
+      lines.push("[หมายเหตุข้อมูล] Quality Score v4 = ต้นทุนรวม All-in 40 · TD 25 · MDD เทียบกลุ่ม 15 · ผลตอบแทนเทียบกลุ่ม 10 · AUM 10 (Renormalize เมื่อ NO_DATA) · All-in = TER + Front-end เฉลี่ยต่อปี + ภาษีปันผลหัก ณ ที่จ่ายของกองหลัก (ไม่ใช่ TER อย่างเดียว) · Gate 1 เกิน = CAUTION หักคะแนน ไม่ใช่ HARD FAIL · ผล 'ข้อมูลไม่พอ' จัดอันดับหลัง PASS/CAUTION เสมอ · 'TER ≤' / 'Q ≥' = คลาส E ที่ SEC ยังไม่มี TER ใช้ TER คลาสอื่นเป็นเพดาน (TER จริงต่ำกว่า คะแนนจริงสูงกว่า)");
       lines.push("");
       lines.push(CUSTOM_ANSWER_FORMAT);
       return lines.join("\n");
@@ -4554,7 +4583,7 @@
         const hint = document.getElementById("addFundHint");
         if (f) {
           document.getElementById("addFundBucket").value = suggestBucket(f);
-          hint.textContent = `${f.name_th || f.code} · ${CAT_LABELS[f.category] || f.category} · ${f.share_class} · ${f.quality_score != null ? `Q ${Math.round(f.quality_score)} ` : ""}${verdictText(f)}`;
+          hint.textContent = `${f.name_th || f.code} · ${CAT_LABELS[f.category] || f.category} · ${f.share_class} · ${f.quality_score != null ? `Q ${qText(f, 0)} ` : ""}${verdictText(f)}`;
         } else {
           hint.textContent = "เลือกจากรายชื่อกองในเรดาร์ ระบบเลือกประเภทสินทรัพย์ให้อัตโนมัติ (แก้ได้) — กองนอกเรดาร์ก็พิมพ์รหัสเพิ่มได้";
         }
@@ -4709,7 +4738,11 @@
       itemsFromBuilderResult,
       parseComboText,
       customRes,
-      buildCustomAiText
+      buildCustomAiText,
+      isETypeClass,
+      terText,
+      qText,
+      fundMetrics
     };
 
     window.addEventListener("DOMContentLoaded", initApp);
