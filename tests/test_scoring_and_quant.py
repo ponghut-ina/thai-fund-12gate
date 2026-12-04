@@ -442,6 +442,14 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertEqual(by_title["ผลประเมินเปลี่ยน: RADAR-Q"]["type"], "SCORE_UP")       # CAUTION -> PASS flip
         self.assertFalse(any(e["title"].startswith("คะแนนคุณภาพเปลี่ยน: RADAR") and e["type"] != "RADAR_INFO" for e in log))
         self.assertFalse(any(e["title"].startswith("[HARD-FAIL] ตรวจพบการเปลี่ยน Master") for e in log))   # migrated
+        legacy = ds.migrate_changelog_entry({"type": "WATCH", "code": "KFGDB-A", "title": "แจ้งเตือนขนาดกองทุน (AUM): KFGDB-A"}, set())
+        self.assertEqual(legacy["type"], "RADAR_INFO")    # v4.0.12: old AUM alerts for funds not held
+
+    def test_v4012_js_suite(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        res = subprocess.run([node, str(ROOT / "tests" / "test_v4012.js")], cwd=str(ROOT), capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"v4.0.12 JS suite failed:\n{res.stdout}\n{res.stderr}")
 
     def test_v4011_js_suite(self):
         node = shutil.which("node")

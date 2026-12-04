@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.11</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.12</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,7 +217,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.11 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.12 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -266,6 +266,28 @@
     <div id="dataLoadError" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 flex flex-wrap items-center justify-between gap-3">
       <span><strong>โหลดข้อมูลกองทุนไม่สำเร็จ</strong> — ตรวจอินเทอร์เน็ตแล้วลองใหม่ (หน้านี้ต้องเปิดผ่าน GitHub Pages หรือ web server ไม่ใช่เปิดไฟล์ตรง ๆ)</span>
       <button type="button" onclick="location.reload()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ลองโหลดใหม่</button>
+    </div>
+
+    <!-- v4.0.12: data-quality notice (dismissible, remembered in this browser) -->
+    <div id="dataNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex flex-wrap items-start justify-between gap-3">
+      <div class="space-y-1 max-w-4xl">
+        <div class="text-sm font-bold">ข้อมูลจาก ก.ล.ต. บางกองไม่ครบ — เว็บนี้เป็นเครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน</div>
+        <div>บางคลาสไม่มีตารางค่าธรรมเนียม (TER) หรือประวัติ NAV ของตัวเอง ให้สังเกตป้าย <strong>ข้อมูล xx%</strong> · <strong>ข้อมูลไม่พอ</strong> · <strong>≤</strong> (TER ประมาณจากคลาสอื่นในโครงการเดียวกัน) และหมายเหตุ <strong>Sibling Proxy</strong> ใน X-Ray — ก่อนซื้อจริงให้อ่าน Fund Fact Sheet ล่าสุดทุกครั้ง (ลิงก์อยู่ในหน้าตรวจ 12-Gate ของแต่ละกอง)</div>
+      </div>
+      <button id="dataNoticeClose" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap">รับทราบ ปิดแถบนี้</button>
+    </div>
+
+    <!-- v4.0.12: shown while Tab 2 still holds the built-in sample portfolio -->
+    <div id="sampleNotice" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1 max-w-3xl">
+        <div class="text-sm font-bold">กำลังใช้พอร์ตตัวอย่าง (4 กองของผู้ทำเว็บ ยอดเงิน 0 บาท)</div>
+        <div>Gate 10 (การซ้อนกับพอร์ต), Hard-Fail Sentinel, ป้ายแจ้งเตือน ALERT และตัวติดตามเพดาน E-Class คำนวณจากพอร์ตใน Tab 2 — ตั้งพอร์ตของคุณก่อน ผลเหล่านี้จึงจะตรงกับคุณ</div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="sampleStartEmpty" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white">เริ่มพอร์ตว่างของฉัน</button>
+        <button id="sampleEdit" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100">แก้ไขพอร์ต (Tab 2)</button>
+        <button id="sampleKeep" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg text-indigo-700 hover:underline">ใช้พอร์ตตัวอย่างต่อ</button>
+      </div>
     </div>
 
     <!-- TAB 1: MARKET RADAR & DAILY FLOW -->
@@ -1029,7 +1051,7 @@
       if (t.startsWith("[HARD-FAIL] ตรวจพบการเปลี่ยน Master Fund:")) {
         x.title = "[เปลี่ยน MASTER] " + t.split(":").slice(1).join(":").trim();
         if (!mine) x.type = "RADAR_INFO";
-      } else if (!mine && x.type === "WATCH" && (t.startsWith("คะแนนคุณภาพเปลี่ยน") || t.startsWith("[HARD-FAIL]"))) {
+      } else if (!mine && x.type === "WATCH" && (t.startsWith("คะแนนคุณภาพเปลี่ยน") || t.startsWith("[HARD-FAIL]") || t.startsWith("แจ้งเตือนขนาดกองทุน (AUM)"))) {
         x.type = "RADAR_INFO";
       } else if (!mine && x.type === "SCORE_UP" && t.startsWith("คะแนนคุณภาพเปลี่ยน")) {
         x.type = "RADAR_INFO";
@@ -1112,7 +1134,44 @@
       if (f.category === "THAI_GLOBAL_BOND") return "BOND";
       return /BOND|MONEY/.test(f.overlap_profile || "") ? "BOND" : "EQUITY";
     }
-    function saveHoldings() { safeSetStorage(HOLDINGS_KEY, state.holdings); }
+    // v4.0.12: "sample" = Tab 2 still holds the built-in example; any save by the user makes it "own"
+    const PORT_MODE_KEY = "tf12g_portfolio_mode_v1";
+    const DATA_NOTICE_KEY = "tf12g_data_notice_v4012";
+    function setPortfolioMode(mode) {
+      state.portfolioMode = mode;
+      safeSetStorage(PORT_MODE_KEY, mode);
+      renderNotices();
+    }
+    function saveHoldings() {
+      safeSetStorage(HOLDINGS_KEY, state.holdings);
+      if (state.portfolioMode !== "own" && !state._keepSampleMode) setPortfolioMode("own");
+    }
+    function renderNotices() {
+      const dn = document.getElementById("dataNotice");
+      if (dn) dn.classList.toggle("hidden", !!safeGetStorage(DATA_NOTICE_KEY, false));
+      const sn = document.getElementById("sampleNotice");
+      if (sn) sn.classList.toggle("hidden", state.portfolioMode !== "sample");
+    }
+
+    // v4.0.12: ALERT = news about funds in THIS browser's portfolio; everything else is radar news.
+    // The bot labels events with the repo owner's config/portfolio.json, so each visitor re-labels them here.
+    function changelogForHoldings(raw, holdings) {
+      const mine = new Set((holdings || []).map(h => normCode(h.code)));
+      return (raw || []).map(e0 => {
+        const e = migrateChangelogEntry(e0, mine);
+        if (!e.code || !["WATCH", "RADAR_INFO", "SCORE_UP"].includes(e.type)) return e;
+        const isMine = mine.has(normCode(e.code));
+        const t = String(e.title || "");
+        if (e.type === "SCORE_UP") {
+          return (!isMine && t.startsWith("คะแนนคุณภาพเปลี่ยน")) ? { ...e, type: "RADAR_INFO", title: t.replace(" (กองในพอร์ต)", "") } : e;
+        }
+        if (isMine && e.type === "RADAR_INFO") return { ...e, type: "WATCH" };
+        if (!isMine) {
+          return { ...e, type: "RADAR_INFO", title: t.replace(" (กองในพอร์ต)", "").replace(/^\[HARD-FAIL\] (?!AUM)/, "ไม่ผ่านด่านโครงสร้าง: ").replace(/^\[HARD-FAIL\] /, "") };
+        }
+        return e;
+      });
+    }
 
     function safeGetStorage(key, fallback) {
       try {
@@ -2673,8 +2732,10 @@
     function holdingsChanged(msg) {
       saveHoldings();
       applyLocalPortfolio();
+      state.changelog = changelogForHoldings(state.changelogRaw, state.holdings);
       renderPortfolio();
       renderAll();
+      renderTodaySpotlight();
       if (msg) showToast(msg);
     }
 
@@ -4332,6 +4393,10 @@
       if (window.Chart?.defaults?.font) window.Chart.defaults.font.size = 13;   // v4.0.5: chart labels match the larger text
       // Load local persisted state
       state.holdings = safeGetStorage("tf12g_holdings_v31", DEFAULT_HOLDINGS);
+      let hasSavedHoldings = false;
+      try { hasSavedHoldings = localStorage.getItem("tf12g_holdings_v31") !== null; } catch (e) {}
+      state.portfolioMode = safeGetStorage(PORT_MODE_KEY, hasSavedHoldings ? "own" : "sample");
+      renderNotices();
       state.dcaBudget = safeGetStorage("tf12g_dca_v3", 0);
       state.checklistDone = safeGetStorage("tf12g_checks_v3", {});
       state.playbookDone = safeGetStorage("tf12g_playbook_v3", {});
@@ -4361,8 +4426,8 @@
           if (Array.isArray(uJson.funds) && uJson.funds.length) {
             state.universe = { ...uJson, funds: uJson.funds.map(scoreFundClient) };
             computeCategoryRanks(state.universe.funds);
-            const mine = new Set(state.universe.funds.filter(f => f.in_portfolio).map(f => normCode(f.code)));
-            state.changelog = (Array.isArray(cJson) ? cJson : []).map(e => migrateChangelogEntry(e, mine));
+            state.changelogRaw = Array.isArray(cJson) ? cJson : [];
+            state.changelog = changelogForHoldings(state.changelogRaw, state.holdings);
             loadedLive = true;
           }
         }
@@ -4374,6 +4439,7 @@
         // v4.0.6: no demo/baseline fallback any more — say clearly that live data did not load
         state.universe = { funds: [], scope_categories: [], last_sync: null };
         state.changelog = [];
+        state.changelogRaw = [];
         const err = document.getElementById("dataLoadError");
         if (err) err.classList.remove("hidden");
       }
@@ -4960,7 +5026,25 @@
       state.dcaBudget = 0;
       document.getElementById("dcaBudgetInput").value = 0;
       safeSetStorage("tf12g_dca_v3", state.dcaBudget);
-      holdingsChanged("รีเซ็ตพอร์ตกลับเป็นค่าตั้งต้นเรียบร้อย");
+      state._keepSampleMode = true;
+      try { holdingsChanged("รีเซ็ตกลับเป็นพอร์ตตัวอย่างเรียบร้อย"); } finally { state._keepSampleMode = false; }
+      setPortfolioMode("sample");
+    });
+    document.getElementById("dataNoticeClose").addEventListener("click", () => {
+      safeSetStorage(DATA_NOTICE_KEY, true);
+      renderNotices();
+    });
+    document.getElementById("sampleStartEmpty").addEventListener("click", () => {
+      state.holdings = [];
+      state.editingIdx = null;
+      holdingsChanged("เริ่มพอร์ตว่างแล้ว — เพิ่มกองของคุณได้ที่ Tab 2");
+      switchTab("portfolio");
+    });
+    document.getElementById("sampleEdit").addEventListener("click", () => switchTab("portfolio"));
+    document.getElementById("sampleKeep").addEventListener("click", () => {
+      saveHoldings();
+      setPortfolioMode("own");
+      showToast("ใช้พอร์ตตัวอย่างเป็นพอร์ตของคุณแล้ว — แก้ไขได้ทุกเมื่อที่ Tab 2");
     });
 
     window.__TF12G_TEST__ = {
@@ -4979,6 +5063,7 @@
       V401,
       computeCategoryRanks,
       migrateChangelogEntry,
+      changelogForHoldings,
       buildRecommendedBundles,
       overlapBlocks,
       fxClass,

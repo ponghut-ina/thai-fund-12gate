@@ -2230,7 +2230,8 @@ def migrate_changelog_entry(e, mine_codes):
         e["title"] = "[เปลี่ยน MASTER] " + title.split(":", 1)[1].strip()
         if not mine:
             e["type"] = "RADAR_INFO"
-    elif not mine and e.get("type") == "WATCH" and (title.startswith("คะแนนคุณภาพเปลี่ยน") or title.startswith("[HARD-FAIL]")):
+    elif not mine and e.get("type") == "WATCH" and (title.startswith("คะแนนคุณภาพเปลี่ยน") or title.startswith("[HARD-FAIL]")
+                                                    or title.startswith("แจ้งเตือนขนาดกองทุน (AUM)")):
         e["type"] = "RADAR_INFO"
     elif not mine and e.get("type") == "SCORE_UP" and title.startswith("คะแนนคุณภาพเปลี่ยน"):
         e["type"] = "RADAR_INFO"
