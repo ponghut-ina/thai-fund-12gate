@@ -1,5 +1,195 @@
 [
   {
+    "id": "evt-radar_info-v-SCBSP500E-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBS&P500E",
+    "amc": "SCBAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "ผลประเมินเปลี่ยน: SCBS&P500E",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 78 → 69)"
+  },
+  {
+    "id": "evt-radar_info-v-KUS500XCA-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "K-US500X-C(A)",
+    "amc": "KAsset",
+    "category": "GLOBAL_US_INDEX",
+    "title": "ผลประเมินเปลี่ยน: K-US500X-C(A)",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 72 → 56)"
+  },
+  {
+    "id": "evt-score_up-v-SCBAXJE-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBAXJ(E)",
+    "amc": "SCBAM",
+    "category": "REGIONAL_INDEX",
+    "title": "ผลประเมินเปลี่ยน: SCBAXJ(E)",
+    "detail": "CAUTION → PASS (คะแนนคุณภาพ 69 → 81)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBNDQE-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBNDQ(E)",
+    "amc": "SCBAM",
+    "category": "REGIONAL_INDEX",
+    "title": "ผลประเมินเปลี่ยน: SCBNDQ(E)",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 79 → 67)"
+  },
+  {
+    "id": "evt-radar_info-v-KAB22B-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "K-AB22B",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: K-AB22B",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 73 → 66)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBFP-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBFP",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: SCBFP",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 72 → 65)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBRF-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBRF",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: SCBRF",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 73 → 65)"
+  },
+  {
+    "id": "evt-radar_info-v-KCBONDA-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "K-CBOND-A",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: K-CBOND-A",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 72 → 63)"
+  },
+  {
+    "id": "evt-radar_info-v-MFF-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "MFF",
+    "amc": "MFC",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: MFF",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 70 → 62)"
+  },
+  {
+    "id": "evt-new_fund-KGLOBOND-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "NEW_FUND",
+    "code": "K-GLOBOND",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-03): K-GLOBOND",
+    "detail": "THAI_GLOBAL_BOND / OTHER — คุณภาพ 38/100 (ข้อมูล 40%) INCOMPLETE"
+  },
+  {
+    "id": "evt-new_fund-KDFIXED-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "NEW_FUND",
+    "code": "K-DFIXED",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): K-DFIXED",
+    "detail": "THAI_GLOBAL_BOND / OTHER — คุณภาพ 75/100 (ข้อมูล 65%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-SCBUSDTBILL-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "NEW_FUND",
+    "code": "SCBUSDTBILL",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-04): SCBUSDTBILL",
+    "detail": "THAI_GLOBAL_BOND / OTHER — คุณภาพ 73/100 (ข้อมูล 40%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-KGLOBONDUH-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "NEW_FUND",
+    "code": "K-GLOBONDUH",
+    "amc": "KAsset",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-03): K-GLOBONDUH",
+    "detail": "THAI_GLOBAL_BOND / OTHER — คุณภาพ 38/100 (ข้อมูล 40%) HARD_FAIL"
+  },
+  {
+    "id": "evt-score_up-v-KWPBALRMF-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "SCORE_UP",
+    "code": "K-WPBALRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: K-WPBALRMF",
+    "detail": "CAUTION → PASS (คะแนนคุณภาพ 47 → 70)"
+  },
+  {
+    "id": "evt-radar_info-v-TFIRMFB-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "TFIRMF-B",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: TFIRMF-B",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 74 → 68)"
+  },
+  {
+    "id": "evt-radar_info-v-MTWSUKRMF-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "M-TWSUK RMF",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: M-TWSUK RMF",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 75 → 67)"
+  },
+  {
+    "id": "evt-radar_info-v-MFIX-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "M-FIX",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: M-FIX",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 73 → 65)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBRM1-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBRM1",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: SCBRM1",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 73 → 65)"
+  },
+  {
+    "id": "evt-new_fund-ONEWORLDRMF-20261206",
+    "timestamp": "2026-12-06 10:18 ICT",
+    "type": "NEW_FUND",
+    "code": "ONE-WORLDRMF",
+    "amc": "ONEAM",
+    "category": "RMF",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-04): ONE-WORLDRMF",
+    "detail": "RMF / RMF — คุณภาพ 4/100 (ข้อมูล 40%) INCOMPLETE"
+  },
+  {
     "id": "evt-radar_info-hf-KKPUS500H-20261204",
     "timestamp": "2026-12-04 21:57 ICT",
     "type": "RADAR_INFO",
@@ -608,195 +798,5 @@
     "category": "BALANCED",
     "title": "แจ้งเตือนขนาดกองทุน (AUM): KFGDB-A",
     "detail": "AUM ลดลงมาอยู่ที่ 115.0 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
-  },
-  {
-    "id": "evt-watch-PRINCIPALMABALANCEDA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "PRINCIPAL MABALANCED-A",
-    "amc": "PRINCIPAL",
-    "category": "BALANCED",
-    "title": "คะแนนคุณภาพเปลี่ยน: PRINCIPAL MABALANCED-A",
-    "detail": "จาก 45 เป็น 9 (INCOMPLETE)"
-  },
-  {
-    "id": "evt-watch-KFGDAA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDA-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "คะแนนคุณภาพเปลี่ยน: KFGDA-A",
-    "detail": "จาก 36 เป็น 19 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-hf-KFGDAA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDA-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "[HARD-FAIL] KFGDA-A",
-    "detail": "ไม่ผ่าน: AUM 48.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-KFGDAA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDA-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: KFGDA-A",
-    "detail": "AUM เหลือ 48.0 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-MEGA10AIRMF-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "MEGA10AIRMF",
-    "amc": "TALIS",
-    "category": "RMF",
-    "title": "คะแนนคุณภาพเปลี่ยน: MEGA10AIRMF",
-    "detail": "จาก 35 เป็น 11 (CAUTION)"
-  },
-  {
-    "id": "evt-watch-MEGA10CHINAPOPRMF-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "MEGA10CHINAPOPRMF",
-    "amc": "TALIS",
-    "category": "RMF",
-    "title": "คะแนนคุณภาพเปลี่ยน: MEGA10CHINAPOPRMF",
-    "detail": "จาก 63 เป็น 37 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-MEGAWORLD30RMF-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "MEGAWORLD30RMF",
-    "amc": "TALIS",
-    "category": "RMF",
-    "title": "คะแนนคุณภาพเปลี่ยน: MEGAWORLD30RMF",
-    "detail": "จาก 32 เป็น 12 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-aum300-PRINCIPALIGOLDE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "PRINCIPAL iGOLD-E",
-    "amc": "PRINCIPAL",
-    "category": "GOLD_SATELLITE",
-    "title": "แจ้งเตือนขนาดกองทุน (AUM): PRINCIPAL iGOLD-E",
-    "detail": "AUM ลดลงมาอยู่ที่ 52.8 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
-  },
-  {
-    "id": "evt-watch-aum300-PRINCIPALIGOLDA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "PRINCIPAL iGOLD-A",
-    "amc": "PRINCIPAL",
-    "category": "GOLD_SATELLITE",
-    "title": "แจ้งเตือนขนาดกองทุน (AUM): PRINCIPAL iGOLD-A",
-    "detail": "AUM ลดลงมาอยู่ที่ 52.8 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
-  },
-  {
-    "id": "evt-new_fund-FPGLEQRMF-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "NEW_FUND",
-    "code": "FP GLEQ RMF",
-    "amc": "FIRST PLUS (THAILAND)",
-    "category": "RMF",
-    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-01): FP GLEQ RMF",
-    "detail": "RMF / RMF — ยังไม่มีคะแนน (INCOMPLETE)"
-  },
-  {
-    "id": "evt-watch-hf-TNASDAQRMFB-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-B",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] TNASDAQRMF-B",
-    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-TNASDAQRMFB-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-B",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-B",
-    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-hf-TNASDAQRMFA-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-A",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] TNASDAQRMF-A",
-    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-TNASDAQRMFA-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-A",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-A",
-    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-hf-TNASDAQRMFP-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-P",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] TNASDAQRMF-P",
-    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-TNASDAQRMFP-20261202",
-    "timestamp": "2026-12-02 07:47 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-P",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-P",
-    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-system_sync-schema-402HYBRID-20261201",
-    "timestamp": "2026-12-01 22:46 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเดต v4.0.2: TER ประมาณการจากคลาสพี่น้อง + ซ่อนคลาสปันผล Thai ESG",
-    "detail": "กองที่ SEC ไม่มีตารางค่าธรรมเนียมของคลาสนั้นใช้ TER ของคลาสอื่นในกองเดียวกัน (ค่าสูงสุด) และติดป้ายประมาณการ · คลาสปันผลของ Thai ESG/ESGX (-D) ถูกซ่อนเหมือน D-Class · เก็บข้อมูลวินิจฉัย NAV | ผ่าน 115 · เฝ้าระวัง 498 · ข้อมูลไม่พอ 129 · ไม่ผ่านด่านโครงสร้าง 199 (จาก 941 กอง)"
-  },
-  {
-    "id": "evt-score_up-SCBTBA-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBTB(A)",
-    "amc": "SCBAM",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: SCBTB(A)",
-    "detail": "จาก 66 เป็น 100 (INCOMPLETE)"
-  },
-  {
-    "id": "evt-score_up-SCBLT1E-20261201",
-    "timestamp": "2026-12-01 07:49 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBLT1(E)",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "คะแนนคุณภาพเปลี่ยน: SCBLT1(E)",
-    "detail": "จาก 0 เป็น 100 (INCOMPLETE)"
   }
 ]
