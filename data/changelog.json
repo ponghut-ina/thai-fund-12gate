@@ -1,5 +1,265 @@
 [
   {
+    "id": "evt-radar_info-hf-KKPUS500H-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KKP US500-H",
+    "amc": "KKPAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "ไม่ผ่านด่านโครงสร้าง: KKP US500-H",
+    "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-KKPUS500H-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KKP US500-H",
+    "amc": "KKPAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H",
+    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-KKPUS500HE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KKP US500-H-E",
+    "amc": "KKPAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "ไม่ผ่านด่านโครงสร้าง: KKP US500-H-E",
+    "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-KKPUS500HE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KKP US500-H-E",
+    "amc": "KKPAM",
+    "category": "GLOBAL_US_INDEX",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H-E",
+    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-TLUSNDQHA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TLUSNDQ-H-A",
+    "amc": "TALIS",
+    "category": "REGIONAL_INDEX",
+    "title": "ไม่ผ่านด่านโครงสร้าง: TLUSNDQ-H-A",
+    "detail": "ไม่ผ่าน: AUM 29.9 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-TLUSNDQHA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TLUSNDQ-H-A",
+    "amc": "TALIS",
+    "category": "REGIONAL_INDEX",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TLUSNDQ-H-A",
+    "detail": "AUM เหลือ 29.9 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-LHDEBTE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-E",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-E",
+    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-LHDEBTE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-E",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-E",
+    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-LHDEBTA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-A",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-A",
+    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-LHDEBTA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-A",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-A",
+    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-LHDEBTIA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-IA",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-IA",
+    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-LHDEBTIA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHDEBT-IA",
+    "amc": "LHFUND",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-IA",
+    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-ESGFA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "ES-GF-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ไม่ผ่านด่านโครงสร้าง: ES-GF-A",
+    "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-ESGFA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "ES-GF-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: ES-GF-A",
+    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-ESGFE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "ES-GF-E",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ไม่ผ่านด่านโครงสร้าง: ES-GF-E",
+    "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-ESGFE-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "ES-GF-E",
+    "amc": "EASTSPRING",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: ES-GF-E",
+    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-KFGDAA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KFGDA-A",
+    "amc": "KSAM",
+    "category": "BALANCED",
+    "title": "ไม่ผ่านด่านโครงสร้าง: KFGDA-A",
+    "detail": "ไม่ผ่าน: AUM 48.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-KFGDAA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "KFGDA-A",
+    "amc": "KSAM",
+    "category": "BALANCED",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KFGDA-A",
+    "detail": "AUM เหลือ 48.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-SCBLT1E-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBLT1(E)",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "ไม่ผ่านด่านโครงสร้าง: SCBLT1(E)",
+    "detail": "ไม่ผ่าน: AUM 3.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-SCBLT1E-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBLT1(E)",
+    "amc": "SCBAM",
+    "category": "BALANCED",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: SCBLT1(E)",
+    "detail": "AUM เหลือ 3.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-TNASDAQRMFB-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-B",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: TNASDAQRMF-B",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-TNASDAQRMFB-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-B",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-B",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-TNASDAQRMFA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-A",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: TNASDAQRMF-A",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-TNASDAQRMFA-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-A",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-A",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-TNASDAQRMFP-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-P",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: TNASDAQRMF-P",
+    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-TNASDAQRMFP-20261208",
+    "timestamp": "2026-12-08 22:08 ICT",
+    "type": "RADAR_INFO",
+    "code": "TNASDAQRMF-P",
+    "amc": "TISCOAM",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-P",
+    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.)"
+  },
+  {
     "id": "evt-radar_info-v-SCBSP500E-20261206",
     "timestamp": "2026-12-06 10:18 ICT",
     "type": "RADAR_INFO",
@@ -538,265 +798,5 @@
     "category": "THAI_GLOBAL_BOND",
     "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: ES-GF-A",
     "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-ESGFE-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GF-E",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: ES-GF-E",
-    "detail": "จาก 27 เป็น 7 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-hf-ESGFE-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GF-E",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] ES-GF-E",
-    "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-ESGFE-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GF-E",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: ES-GF-E",
-    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-SCBLT1E-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBLT1(E)",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "คะแนนคุณภาพเปลี่ยน: SCBLT1(E)",
-    "detail": "จาก 100 เป็น 20 (INCOMPLETE)"
-  },
-  {
-    "id": "evt-watch-mf-KPLANETRMF-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "K-PLANETRMF",
-    "amc": "KAsset",
-    "category": "RMF",
-    "title": "[เปลี่ยน MASTER] K-PLANETRMF",
-    "detail": "เปลี่ยนจาก LO Funds – Planetary Transition, (USD), I Class A เป็น LO Funds – Planetary Transition — ตรวจสอบ Fact Sheet และใช้แผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-KKPUS500H-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "คะแนนคุณภาพเปลี่ยน: KKP US500-H",
-    "detail": "จาก 44 เป็น 33 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-hf-KKPUS500H-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "[HARD-FAIL] KKP US500-H",
-    "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-KKPUS500H-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H",
-    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-KKPUS500HE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H-E",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "คะแนนคุณภาพเปลี่ยน: KKP US500-H-E",
-    "detail": "จาก 40 เป็น 22 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-hf-KKPUS500HE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H-E",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "[HARD-FAIL] KKP US500-H-E",
-    "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-KKPUS500HE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H-E",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H-E",
-    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-TLUSNDQHA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "TLUSNDQ-H-A",
-    "amc": "TALIS",
-    "category": "REGIONAL_INDEX",
-    "title": "คะแนนคุณภาพเปลี่ยน: TLUSNDQ-H-A",
-    "detail": "จาก 41 เป็น 31 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-hf-TLUSNDQHA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "TLUSNDQ-H-A",
-    "amc": "TALIS",
-    "category": "REGIONAL_INDEX",
-    "title": "[HARD-FAIL] TLUSNDQ-H-A",
-    "detail": "ไม่ผ่าน: AUM 29.9 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-TLUSNDQHA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "TLUSNDQ-H-A",
-    "amc": "TALIS",
-    "category": "REGIONAL_INDEX",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: TLUSNDQ-H-A",
-    "detail": "AUM เหลือ 29.9 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-PRINCIPALGFIXEDA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "PRINCIPAL GFIXED-A",
-    "amc": "PRINCIPAL",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: PRINCIPAL GFIXED-A",
-    "detail": "จาก 49 เป็น 33 (INCOMPLETE)"
-  },
-  {
-    "id": "evt-watch-PRINCIPALGFIXEDE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "PRINCIPAL GFIXED-E",
-    "amc": "PRINCIPAL",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: PRINCIPAL GFIXED-E",
-    "detail": "จาก 49 เป็น 33 (INCOMPLETE)"
-  },
-  {
-    "id": "evt-watch-hf-LHDEBTE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-E",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] LHDEBT-E",
-    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-LHDEBTE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-E",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-E",
-    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-hf-LHDEBTA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-A",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] LHDEBT-A",
-    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-LHDEBTA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-A",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-A",
-    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-hf-LHDEBTIA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-IA",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] LHDEBT-IA",
-    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-LHDEBTIA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-IA",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-IA",
-    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
-  },
-  {
-    "id": "evt-watch-ESGINCOMEUHA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GINCOME-UH-A",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: ES-GINCOME-UH-A",
-    "detail": "จาก 70 เป็น 31 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-ESGINCOMEUHE-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GINCOME-UH-E",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "คะแนนคุณภาพเปลี่ยน: ES-GINCOME-UH-E",
-    "detail": "จาก 70 เป็น 31 (HARD_FAIL)"
-  },
-  {
-    "id": "evt-watch-KFGDBA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDB-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "คะแนนคุณภาพเปลี่ยน: KFGDB-A",
-    "detail": "จาก 46 เป็น 34 (CAUTION)"
-  },
-  {
-    "id": "evt-watch-aum300-KFGDBA-20261202",
-    "timestamp": "2026-12-02 08:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDB-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "แจ้งเตือนขนาดกองทุน (AUM): KFGDB-A",
-    "detail": "AUM ลดลงมาอยู่ที่ 115.0 ลบ. (ต่ำกว่าเกณฑ์เฝ้าระวัง 300 ลบ.)"
   }
 ]
