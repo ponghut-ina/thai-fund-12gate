@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-system_sync-schema-421HYBRID-20261209",
+    "timestamp": "2026-12-09 08:20 ICT",
+    "type": "SYSTEM_SYNC",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "อัปเดต v4.2.1: แก้ TD / ผลตอบแทนเทียบกลุ่มของกองอายุน้อยที่คำนวณจากช่องว่าง",
+    "detail": "Fact Sheet ใส่ผลตอบแทน 0.00% แทน 'ไม่มีข้อมูล' ในช่วง 3 ปี/5 ปีของกองที่อายุยังไม่ถึง ทำให้บางกองติดลบเทียบกลุ่ม −11% ถึง −24% (เช่น กลุ่ม KT-… ที่เปิดปี 2024) — ตอนนี้ไม่นับช่วงที่ยาวกว่าอายุกอง และไม่นับค่า 0.00% · แก้คลาส UHCRMF ถูกจัดเป็น 'ไม่ hedge' เพราะรหัสขึ้นต้นด้วย UH | ผ่าน 114 · เฝ้าระวัง 463 · ข้อมูลไม่พอ 164 · ไม่ผ่านด่านโครงสร้าง 221 (จาก 962 กอง)"
+  },
+  {
     "id": "evt-radar_info-hf-KKPUS500H-20261208",
     "timestamp": "2026-12-08 22:08 ICT",
     "type": "RADAR_INFO",
@@ -788,15 +798,5 @@
     "category": "THAI_GLOBAL_BOND",
     "title": "[HARD-FAIL] ES-GF-A",
     "detail": "ไม่ผ่าน: AUM 43.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.) — เปิดแผน 1-2-3"
-  },
-  {
-    "id": "evt-watch-aum50-ESGFA-20261202",
-    "timestamp": "2026-12-02 09:36 ICT",
-    "type": "RADAR_INFO",
-    "code": "ES-GF-A",
-    "amc": "EASTSPRING",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "[HARD-FAIL] AUM ใกล้เกณฑ์เลิกกอง ก.ล.ต.: ES-GF-A",
-    "detail": "AUM เหลือ 43.7 ลบ. (< 50 ลบ.) — เปิดแผน 1-2-3 รับมือ Hard-Fail ทันที"
   }
 ]

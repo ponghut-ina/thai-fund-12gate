@@ -1,18 +1,18 @@
 {
   "schema_version": "4.1-structural-news",
-  "last_sync": "2026-12-08 22:08 ICT",
+  "last_sync": "2026-12-09 08:20 ICT",
   "mode": "live",
   "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
   "sources": {
     "sec_data": {
       "ok": true,
       "items": 44,
-      "last_update": "2026-12-08 22:08 ICT",
+      "last_update": "2026-12-09 08:20 ICT",
       "portfolio_or_related": 7
     },
     "sec_web": {
       "ok": false,
-      "checked_at": "2026-12-08 22:08 ICT",
+      "checked_at": "2026-12-09 08:20 ICT",
       "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
       "http_status": 403,
       "bytes": 0,
