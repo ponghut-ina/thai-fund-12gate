@@ -154,7 +154,7 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
 
     def test_universe_rescore_integrity(self):
         doc = ds.load_json(ROOT / "data" / "universe.json")
-        self.assertTrue(str(doc["schema_version"]).startswith("4.0"), doc["schema_version"])
+        self.assertTrue(str(doc["schema_version"]).startswith("4."), doc["schema_version"])
         funds = doc["funds"]
         self.assertGreaterEqual(len(funds), 300)   # grows with every discover run
         self.assertEqual(sum(1 for f in funds if f.get("in_portfolio")), 4)

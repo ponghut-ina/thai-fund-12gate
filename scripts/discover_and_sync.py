@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.0.11-hybrid"
+SCHEMA_VERSION = "4.2.1-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -50,6 +50,20 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    "4.2.1-hybrid": ("อัปเดต v4.2.1: แก้ TD / ผลตอบแทนเทียบกลุ่มของกองอายุน้อยที่คำนวณจากช่องว่าง",
+                     "Fact Sheet ใส่ผลตอบแทน 0.00% แทน 'ไม่มีข้อมูล' ในช่วง 3 ปี/5 ปีของกองที่อายุยังไม่ถึง ทำให้บางกองติดลบเทียบกลุ่ม −11% ถึง −24% "
+                     "(เช่น กลุ่ม KT-… ที่เปิดปี 2024) — ตอนนี้ไม่นับช่วงที่ยาวกว่าอายุกอง และไม่นับค่า 0.00% · "
+                     "แก้คลาส UHCRMF ถูกจัดเป็น 'ไม่ hedge' เพราะรหัสขึ้นต้นด้วย UH"),
+    "4.2.0-hybrid": ("อัปเดต v4.2.0 (Phase 2): เทียบ TD / ผลตอบแทนเทียบกลุ่มของกองไม่ hedge กับกองไม่ hedge ด้วยกัน",
+                     "กองดัชนีแบบ UNHEDGED ที่มีกองไม่ hedge ดัชนีเดียวกัน ช่วงเวลาเดียวกัน ≥ 3 โครงการ (และกองค่าเงินแบบอื่น ≥ 3 โครงการ) "
+                     "ถูกหักส่วนต่างที่มาจากค่าเงินบาท (เฉพาะเมื่อห่างกัน ≥ 1%/ปี) ออกก่อนให้คะแนน TD และผลตอบแทนเทียบกลุ่ม — ตัวเลขดิบจาก ก.ล.ต. ไม่เปลี่ยน "
+                     "(ดูวิธีคิดในหน้ารายละเอียดกอง)"),
+    "4.1.0-hybrid": ("อัปเดต v4.1.0 (Phase 1): นโยบายค่าเงิน 3 แบบ + คลาส -UH/-H ไม่ตกหล่น",
+                     "ทุกกองมี fx_class = UNHEDGED / DYNAMIC / HEDGED (ดูทั้งนโยบาย SEC และชื่อ/รหัส -UH, UNHEDGE, อันเฮดจ์) · "
+                     "คลาสสกุลเงินแบบ -UH / -H ในโครงการหลายคลาสเข้าเรดาร์แล้ว (ให้ Gate 3/4/11 ตัดสินแทนการตัดทิ้งเพราะไม่มี -A/-E) · "
+                     "Sibling Proxy ใน X-Ray ใช้ได้เฉพาะคลาสที่นโยบายค่าเงินและสกุลเงินตรงกัน · "
+                     "กู้ TD / ผลตอบแทนเทียบกลุ่ม / นโยบายปันผล ที่หายไปในรอบ discover 2026-12-06 (API ส่งค่าว่าง) "
+                     "และเก็บค่าเดิมไว้เมื่อ API ว่างในรอบต่อไป"),
     "4.0.11-hybrid": ("อัปเดต v4.0.11: MDD ของกองธีมที่ร่วงจริงถูกนับคะแนนแล้ว",
                       "ตัด MDD เป็น 'ข้อมูลผิดปกติ' เฉพาะกองดัชนีที่ต่ำกว่า −70% และห่างจากค่ากลางกองดัชนีเดียวกันเกิน 40 จุด "
                       "(เช่น K-JPX-C(A)) · กองธีม/active ที่ร่วงหนักจริงถูกหักคะแนน MDD ตามจริง · "
@@ -266,6 +280,11 @@ def detect_share_class(code, proj_abbr="", class_detail="", tax_type="", name=""
         return "A-Class"
     if re.search(r"(\(D\)|-D)$", c) or suffix in ("D", "-D", "(D)"):
         return "D-Class"
+    # Currency-variant retail classes ("KKP PGE-UH", "XYZ-H", "...(UH)") — accumulation or not is decided by
+    # the SEC dividend policy in Gate 3, so they must not be dropped just for lacking an -A / -E suffix.
+    if re.search(r"(?:^|[-(\s])(UH|H|UNHEDGED?|HEDGED?)(?:$|[-)\s])", c) or "ป้องกันความเสี่ยง" in det or "hedg" in det \
+            or "อันเฮดจ์" in (name or ""):
+        return "General"
     return "OTHER"
 
 
@@ -576,6 +595,37 @@ def is_usd_class(fund):
         return True
     name = f"{fund.get('name_th') or ''} {fund.get('name_en') or ''}".upper()
     return "USD" in code and ("USD" in name or "ดอลลาร์" in name)
+
+
+UH_CODE_RE = re.compile(r"(?<![A-Z])UH(?![A-Z]{2})|UH(?=$|[-(\s])|UNHEDGE")   # -UH, -UHA, XUH; not UHCRMF
+H_CODE_RE = re.compile(r"(?<![A-Z])H(?![A-Z])|(?<![A-Z])HEDGED?(?![A-Z])")
+
+
+def fx_class_of(f):
+    """UNHEDGED / DYNAMIC / HEDGED for funds with foreign exposure; None for Thai-only or unknown.
+    The class name wins for unhedged (-UH / UNHEDGE / อันเฮดจ์), then the SEC policy text, then the hedge ratio."""
+    code = (f.get("code") or "").upper()
+    names = f"{f.get('name_en') or ''} {f.get('name_th') or ''}".upper()
+    if str(f.get("invest_country_flag") or "") == "3":
+        return None
+    if UH_CODE_RE.search(code) or "UNHEDGE" in names or "อันเฮดจ์" in names:
+        return "UNHEDGED"
+    pol = (f.get("fx_policy_sec") or "").lower()
+    if pol:
+        if ("ไม่ป้องกัน" in pol or "unhedged" in pol) and "ทั้งหมด" not in pol:
+            return "UNHEDGED"
+        if re.search(r"ทั้งหมด|ทั้งจำนวน|เต็มจำนวน|fully hedged|full hedge", pol):
+            return "HEDGED"
+        if re.search(r"ดุลยพินิจ|dynamic|บางส่วน|partial", pol):
+            return "DYNAMIC"
+    if H_CODE_RE.search(code):
+        return "HEDGED"
+    hedge = f.get("fx_hedging_pct")
+    if hedge is not None and hedge >= 90:
+        return "HEDGED"
+    if hedge is not None and 10 < hedge < 90:
+        return "DYNAMIC"
+    return None
 
 
 def bond_fx_check(fund, rules):
@@ -916,6 +966,10 @@ DEFAULT_QUALITY_V4 = {
     "aum_thb_million_scale": {"floor": 50.0, "cap": 1000.0},
     "young_fund_zero_ter_days": 365,
     "min_confidence_pct": 60,
+    # v4.2.0: same-FX peer re-basing (see compute_fx_peer_offsets)
+    "fx_peer_classes": ["UNHEDGED"],
+    "fx_peer_min_projects": 3,
+    "fx_peer_min_offset_pct": 1.0,
 }
 
 
@@ -1136,6 +1190,70 @@ def compute_mdd_peers(funds, rules, today=None):
         f["_mdd_peer_vals"] = vals
 
 
+FX_PEER_METRICS = {"td": ("td_pct", "td_period"), "peer_ret": ("peer_diff_pct", "peer_period")}
+FX_LABEL_TH = {"UNHEDGED": "ไม่ hedge", "DYNAMIC": "hedge ตามดุลยพินิจ", "HEDGED": "hedge"}
+
+
+def compute_fx_peer_offsets(funds, classes=("UNHEDGED",), min_projects=3, min_offset=1.0):
+    """v4.2.0 Apple-to-Apple FX re-basing for TD and peer return.
+
+    An unhedged feeder's TD / return-vs-AIMC-average carries the baht's move over the same window, so judging it on
+    the same absolute scale as hedged funds mixes up currency luck with fund quality. For each index-like fund the
+    comparison set is (index profile, period); within it the median of the UNHEDGED group is compared with the median
+    of the whole set (one value per project, so a project with many classes counts once). When both the UNHEDGED
+    group and the rest have >= min_projects projects, the gap is treated as the common FX effect and removed:
+        adjusted = raw - (median_same_fx - median_all)
+    The adjusted value is scored on the unchanged anchors, so a fund that sits at the middle of its own FX group
+    lands where the middle of the whole index group lands. Fewer peers -> no change (absolute scale as before).
+    A gap smaller than min_offset (%/yr) is left alone: baht moves shift returns by several %/yr, while gaps of a
+    fraction of a percent are real differences in tracking / hedging friction (e.g. unhedged funds pay no hedging
+    cost), which the score should keep.
+    Only the classes in `classes` are adjusted (UNHEDGED: the one group with a uniform 100% FX exposure; DYNAMIC
+    hedge ratios differ fund by fund, so their group median is not a clean FX estimate).
+    Returns {(metric, profile, period, fx_class): info}."""
+    import statistics
+    out = {}
+    for metric, (vkey, pkey) in FX_PEER_METRICS.items():
+        sets = {}
+        for f in funds:
+            fx = f.get("fx_class")
+            prof = f.get("overlap_profile")
+            val, per = f.get(vkey), f.get(pkey)
+            if val is None or not per or not prof or fx not in FX_LABEL_TH or not is_index_like(f):
+                continue
+            pid = f.get("proj_id") or f.get("uid") or f.get("code")
+            sets.setdefault((prof, per), {}).setdefault(fx, {}).setdefault(pid, []).append(float(val))
+        for (prof, per), by_fx in sets.items():
+            meds = {fx: [statistics.median(v) for v in projs.values()] for fx, projs in by_fx.items()}
+            everyone = [m for ms in meds.values() for m in ms]
+            for fx in classes:
+                same = meds.get(fx) or []
+                n_rest = len(everyone) - len(same)
+                if len(same) < min_projects or n_rest < min_projects:
+                    continue
+                med_same, med_all = statistics.median(same), statistics.median(everyone)
+                if abs(med_same - med_all) < min_offset:
+                    continue
+                out[(metric, prof, per, fx)] = {
+                    "group": f"{prof} · {FX_LABEL_TH[fx]} · {per}",
+                    "n": len(same), "ref_n": len(everyone),
+                    "median": round(med_same, 2), "ref_median": round(med_all, 2),
+                    "offset": round(med_same - med_all, 2),
+                }
+    return out
+
+
+def _fx_peer_entry(f, metric, raw, offsets):
+    """(adjusted value, info) when this fund's raw value is re-based on its same-FX peers, else (raw, None)."""
+    vkey, pkey = FX_PEER_METRICS[metric]
+    if raw is None or not is_index_like(f):
+        return raw, None
+    info = offsets.get((metric, f.get("overlap_profile"), f.get(pkey), f.get("fx_class")))
+    if not info:
+        return raw, None
+    return round(float(raw) - info["offset"], 2), info
+
+
 def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None):
     """Compute 0-100 Quality Score (40/25/15/10/10) with NO_DATA renormalization."""
     today = today or today_ict()
@@ -1157,6 +1275,12 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
     if any("mdd_peer_group" not in f for f in funds):
         compute_mdd_peers(funds, rules, today)
     anomaly = float(qcfg.get("mdd_anomaly_pct", -70.0))
+    fx_offsets = compute_fx_peer_offsets(
+        funds,
+        classes=tuple(qcfg.get("fx_peer_classes", DEFAULT_QUALITY_V4["fx_peer_classes"])),
+        min_projects=int(qcfg.get("fx_peer_min_projects", DEFAULT_QUALITY_V4["fx_peer_min_projects"])),
+        min_offset=float(qcfg.get("fx_peer_min_offset_pct", DEFAULT_QUALITY_V4["fx_peer_min_offset_pct"])),
+    )
 
     for f in funds:
         pb = f.get("peer_bucket") or compute_peer_bucket(f, rules)
@@ -1188,8 +1312,12 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
 
         # 2. Tracking Difference (weight 25)
         td = f.get("td_pct")
-        td_score = _lin_score(td, float(td_best), float(td_worst)) if td is not None else None
-        td_entry = {"raw": td, "score": td_score, "weight": weights["td"], "status": "OK" if td_score is not None else "NO_DATA"}
+        td_eff, td_fx = _fx_peer_entry(f, "td", td, fx_offsets)
+        td_score = _lin_score(td_eff, float(td_best), float(td_worst)) if td_eff is not None else None
+        td_entry = {"raw": td, "score": td_score, "weight": weights["td"], "status": "OK" if td_score is not None else "NO_DATA",
+                    "method": "fx_peer" if td_fx else "absolute"}
+        if td_fx:
+            td_entry.update({"adj": td_eff, "fx_peer": td_fx})
         if f.get("td_period"):
             td_entry["period"] = f["td_period"]
 
@@ -1225,16 +1353,21 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         # 4. Return vs AIMC Peers (weight 10)
         pctl = f.get("peer_percentile")
         pdiff = f.get("peer_diff_pct")
+        peer_fx = None
         if pctl is not None:
             peer_score = round(max(0.0, min(100.0, 100.0 - float(pctl))), 2)
             peer_raw, peer_period = pctl, f.get("peer_percentile_period")
         elif pdiff is not None:
             span = float(peer_spans.get(pb, 4.0))
-            peer_score = _lin_score(pdiff, span, -span)
+            peer_eff, peer_fx = _fx_peer_entry(f, "peer_ret", pdiff, fx_offsets)
+            peer_score = _lin_score(peer_eff, span, -span)
             peer_raw, peer_period = pdiff, f.get("peer_period")
         else:
             peer_score, peer_raw, peer_period = None, None, None
-        peer_entry = {"raw": peer_raw, "score": peer_score, "weight": weights["peer_ret"], "status": "OK" if peer_score is not None else "NO_DATA"}
+        peer_entry = {"raw": peer_raw, "score": peer_score, "weight": weights["peer_ret"], "status": "OK" if peer_score is not None else "NO_DATA",
+                      "method": "percentile" if pctl is not None else ("fx_peer" if peer_fx else "absolute")}
+        if peer_fx:
+            peer_entry.update({"adj": peer_eff, "fx_peer": peer_fx})
         if peer_period:
             peer_entry["period"] = peer_period
 
@@ -1399,24 +1532,61 @@ def parse_performance(rows):
     return out
 
 
-def perf_metrics(perf):
+PERIOD_YEARS = {"1y": 1, "3y": 3, "5y": 5, "10y": 10}
+
+
+def perf_metrics(perf, max_years=None):
+    """TD / peer figures from one class's factsheet rows.
+
+    v4.2.1: a fact sheet writes 0.00 in the 3y / 5y cells of a fund that is not that old yet, and some SEC rows
+    exist for periods longer than the fund's life. Both used to turn into 'fund 0% vs peers +11.6%' (= -11.6%).
+    A value of exactly 0.00 and a period longer than max_years are treated as 'no figure', so the next shorter
+    period is used instead."""
+    def ok(kind, p):
+        v = perf[kind].get(p)
+        if v is None or v == 0.0:
+            return None
+        if max_years is not None and PERIOD_YEARS.get(p, 0) > max_years:
+            return None
+        return v
+
     res = {}
     for p in ("3y", "5y", "1y"):
-        if p in perf["fund"] and p in perf["bench"]:
-            res["td_pct"] = round(perf["fund"][p] - perf["bench"][p], 2)
+        f, b = ok("fund", p), ok("bench", p)
+        if f is not None and b is not None:
+            res["td_pct"] = round(f - b, 2)
             res["td_period"] = p
             break
     for p in ("3y", "5y", "1y"):
-        if p in perf["pctl"]:
+        if p in perf["pctl"] and (max_years is None or PERIOD_YEARS.get(p, 0) <= max_years):
             res["peer_percentile"] = perf["pctl"][p]
             res["peer_percentile_period"] = p
             break
     for p in ("3y", "5y", "1y"):
-        if p in perf["fund"] and p in perf["peer"]:
-            res["peer_diff_pct"] = round(perf["fund"][p] - perf["peer"][p], 2)
+        f, q = ok("fund", p), ok("peer", p)
+        if f is not None and q is not None:
+            res["peer_diff_pct"] = round(f - q, 2)
             res["peer_period"] = p
             break
     return res
+
+
+def drop_impossible_periods(f, today):
+    """Stored TD / peer values whose period is longer than the fund has existed (old data, the seed) are dropped.
+    (A new class of an old project is fixed when it is re-enriched: perf_metrics ignores the 0.00 placeholders.)"""
+    age = history_years(f, today)
+    if age is None:
+        return []
+    dropped = []
+    for vk, pk in (("td_pct", "td_period"), ("peer_diff_pct", "peer_period"), ("peer_percentile", "peer_percentile_period")):
+        per = f.get(pk)
+        if f.get(vk) is not None and per and PERIOD_YEARS.get(per, 0) > age:
+            dropped.append(f"{vk}:{per}")
+            f[vk] = None
+            f[pk] = None
+    if dropped and not any(f.get(k) is not None for k in ("td_pct", "peer_diff_pct", "peer_percentile")):
+        f.pop("perf_carried_since", None)
+    return dropped
 
 
 def summarize_nav(rows):
@@ -1660,7 +1830,11 @@ def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
         fund["dividend_policy"] = str(dv["dividend_policy"]).strip().upper()[:1]
 
     perf = parse_performance(rows_for_class(proj_data.get("performance", []), cls, n_classes))
-    fund.update(perf_metrics(perf))
+    fund.update(perf_metrics(perf, max_years=history_years(fund, today_ict())))
+    # v4.2.1: the endpoint answered for this project -> today's result stands even when it has no figure for this
+    # class (carry_perf keeps old values only when the endpoint itself came back empty)
+    fund["_perf_api"] = bool(proj_data.get("performance"))
+    fund["_div_api"] = bool(proj_data.get("dividend_policy"))
 
     bms = sorted(proj_data.get("benchmarks") or [], key=lambda r: (r.get("group_seq") or 0))
     texts = [strip_html(r.get("benchmark"), 140) for r in bms]
@@ -1854,8 +2028,72 @@ def build_demo(overrides: Overrides, today_iso):
 # ---------------------------------------------------------------------------
 # Finalize: carry-over, overrides, portfolio flags, overlap, scoring
 # ---------------------------------------------------------------------------
-def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, today_iso, today=None):
+# v4.1.0: factsheet performance (TD / peer) and dividend policy are kept from the previous record when a fresh SEC
+# pull returns nothing for them (the 2026-12-06 discover run got 0 rows from /factsheet/performance and
+# /factsheet/dividend-policy for every project, which silently blanked 233 funds). Kept values are marked
+# perf_carried_since and dropped after PERF_CARRY_MAX_DAYS so a fund whose factsheet really lost them doesn't keep
+# stale numbers forever.
+PERF_CARRY_KEYS = ("td_pct", "td_period", "peer_diff_pct", "peer_period", "peer_percentile", "peer_percentile_period")
+PERF_CARRY_MAX_DAYS = 120
+
+
+def load_perf_seed(config_dir=None):
+    """config/perf_seed_*.json -> {uid: {"since": date, **fields}} (one-time recovery of values lost before carry-over existed)."""
+    out = {}
+    for fp in sorted(Path(config_dir or CONFIG_DIR).glob("perf_seed_*.json")):
+        doc = load_json(fp, default={}) or {}
+        since = doc.get("missing_since") or doc.get("as_of")
+        for uid, vals in (doc.get("funds") or {}).items():
+            out.setdefault(uid, {"since": since, **{k: v for k, v in vals.items() if k != "code"}})
+    return out
+
+
+def carry_perf(f, prev, seed_row, today_iso):
+    """Fill missing TD/peer/dividend fields from prev (live modes) or the seed. Returns True when anything was carried."""
+    def _days(a, b):
+        try:
+            return (datetime.date.fromisoformat(b[:10]) - datetime.date.fromisoformat(a[:10])).days
+        except (TypeError, ValueError):
+            return 0
+    carried = False
+    perf_api = f.pop("_perf_api", False)
+    div_api = f.pop("_div_api", False)
+    if f.get("dividend_policy") is None and not div_api:
+        for src in (prev, seed_row):
+            if src and src.get("dividend_policy"):
+                f["dividend_policy"] = src["dividend_policy"]
+                break
+    own = any(f.get(k) is not None for k in ("td_pct", "peer_diff_pct", "peer_percentile"))
+    if perf_api:                       # fresh SEC answer for this project wins, with or without figures
+        f.pop("perf_carried_since", None)
+        return False
+    if own and not f.get("perf_carried_since"):
+        return False
+    if own:            # value came from an earlier carry (rescore of a carried record): just check its age
+        if _days(f["perf_carried_since"], today_iso) > PERF_CARRY_MAX_DAYS:
+            for k in PERF_CARRY_KEYS:
+                f.pop(k, None)
+            f.pop("perf_carried_since", None)
+            return False
+        return True
+    for src, since in ((prev, (prev or {}).get("perf_carried_since") or today_iso),
+                       (seed_row, (seed_row or {}).get("since") or today_iso)):
+        if not src or not any(src.get(k) is not None for k in ("td_pct", "peer_diff_pct", "peer_percentile")):
+            continue
+        if _days(since, today_iso) > PERF_CARRY_MAX_DAYS:
+            continue
+        for k in PERF_CARRY_KEYS:
+            if src.get(k) is not None:
+                f[k] = src[k]
+        f["perf_carried_since"] = since[:10]
+        carried = True
+        break
+    return carried
+
+
+def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, today_iso, today=None, perf_seed=None):
     out = []
+    perf_seed = perf_seed or {}
     gold_enabled = ((rules.get("scope") or {}).get("optional_satellites") or {}).get("GOLD", {}).get("enabled", True)
     clear_keys = (
         "gates", "score_passed", "score_total", "score_caution", "score_nodata", "score_fail", "verdict",
@@ -1876,6 +2114,8 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
                     if f.get(k) is None and prev.get(k) is not None and prev.get("sync_mode_src") in LIVE_MODES:
                         f[k] = prev[k]
                         f["nav_stale"] = True
+        carry_perf(f, prev if mode in LIVE_MODES else None, perf_seed.get(f.get("uid")), today_iso)
+        drop_impossible_periods(f, today or today_ict())
         f.setdefault("first_seen", today_iso)
 
         # v4.0.6: TER 0.00% from SEC means "no fee table for this class yet", not a free fund (before overrides,
@@ -1944,6 +2184,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
     apply_ter_estimates(out)
     for f in out:
         f["peer_bucket"] = compute_peer_bucket(f, rules)
+        f["fx_class"] = fx_class_of(f)
     compute_mdd_peers(out, rules, today or today_ict())
     for f in out:
         score_12_gates(f, rules)
@@ -2334,7 +2575,8 @@ def main():
         stats["api_calls"] = api.calls
         stats["api_errors"] = api.errors
 
-    funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso, today=today)
+    funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso, today=today,
+                     perf_seed=load_perf_seed())
 
     if args.mode != "rescore" and effective in LIVE_MODES:
         problems = check_sanity(funds, stats, prev_funds, prev_mode, pins, rules)

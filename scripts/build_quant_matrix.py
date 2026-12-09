@@ -13,6 +13,7 @@ import json
 import math
 import os
 import random
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -110,8 +111,26 @@ def _is_dividend_class_key(ck: str) -> bool:
     return bool(u.endswith("(D)") or u.endswith("-D") or u.endswith(" D"))
 
 
-def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list, min_own_for_no_proxy: int = 36):
-    """Return (m_ret, proxy_used) splicing earlier non-dividend sibling months if own series < 36 months."""
+def _fx_token(class_key: str) -> str:
+    """Currency variant of a class name: 'UH' (unhedged), 'H' (hedged) or '' (not stated)."""
+    u = (class_key or "").upper()
+    if re.search(r"(?<![A-Z])UH(?![A-Z]{2})|UH(?=$|[-(\s])|UNHEDGE", u):   # not UHCRMF
+        return "UH"
+    if re.search(r"(?<![A-Z])H(?![A-Z])|(?<![A-Z])HEDGED?(?![A-Z])", u):
+        return "H"
+    return ""
+
+
+def _ccy_token(class_key: str) -> str:
+    """'USD' for a US-dollar class (NAV in USD), '' for a baht class."""
+    return "USD" if re.search(r"USD|\$", (class_key or "").upper()) else ""
+
+
+def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list, min_own_for_no_proxy: int = 36,
+                        fx_by_class: dict = None):
+    """Return (m_ret, proxy_used) splicing earlier non-dividend sibling months if own series < 36 months.
+    v4.1.0: the sibling must be the same project (= same master fund) AND the same currency policy —
+    an unhedged class is never back-filled with a hedged sibling's history (or the reverse)."""
     own_ck = ds.class_key(fund.get("sec_fund_class_name"))
     own_nav = proj_classes_map.get(own_ck)
     if own_nav is None and len(proj_classes_map) == 1:
@@ -122,9 +141,19 @@ def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list,
         return own_ret, None
 
     first_own_idx = next((i for i, v in enumerate(own_ret) if v is not None), len(target_months))
+    # A class name without its own currency tag inherits the project's (e.g. the project-level 'main' series of
+    # TLUS500-UH is unhedged); a USD class is never mixed with a baht class.
+    proj_tok = _fx_token(fund.get("proj_abbr_name") or "")
+    own_tok = _fx_token(own_ck) or proj_tok
+    own_ccy = _ccy_token(own_ck) or _ccy_token(fund.get("sec_fund_class_name"))
     best_sib, best_ret, best_gain = None, None, 0
     for sib_ck, sib_nav in proj_classes_map.items():
         if sib_ck == own_ck or _is_dividend_class_key(sib_ck):
+            continue
+        if (_fx_token(sib_ck) or proj_tok) != own_tok or _ccy_token(sib_ck) != own_ccy:
+            continue
+        own_fx, sib_fx = (fx_by_class or {}).get(own_ck), (fx_by_class or {}).get(sib_ck)
+        if own_fx and sib_fx and own_fx != sib_fx:
             continue
         s_ret = compute_monthly_returns(sib_nav or {}, target_months)
         gain = sum(1 for i in range(first_own_idx) if s_ret[i] is not None)
@@ -142,7 +171,7 @@ def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list,
             merged[i] = best_ret[i]
     proxy_info = {
         "class_key": best_sib,
-        "reason": "sibling_class_same_proj",
+        "reason": "sibling_class_same_proj_same_fx",
         "own_months": own_n,
         "proxy_months": best_gain,
     }
@@ -195,6 +224,11 @@ def _strip_cache_internal(cache_doc: dict) -> dict:
 def build_quant_from_cache(universe_funds: list, cache_doc: dict, target_months: list, rf_pct: float, is_demo: bool = False) -> dict:
     projects = cache_doc.get("projects") or {}
     entries = {}
+    fx_maps = {}     # proj_id -> {class_key: fx_class} for classes we know from the universe
+    for g in universe_funds:
+        fxc = g.get("fx_class") or ds.fx_class_of(g)
+        if fxc:
+            fx_maps.setdefault(g.get("proj_id"), {})[ds.class_key(g.get("sec_fund_class_name"))] = fxc
     for f in universe_funds:
         if f.get("eligibility") != "ELIGIBLE" and not f.get("in_portfolio"):
             continue
@@ -203,7 +237,8 @@ def build_quant_from_cache(universe_funds: list, cache_doc: dict, target_months:
         proj_classes = (projects.get(pid) or {}).get("classes") or {}
         if not proj_classes:
             continue
-        m_ret, proxy_used = apply_sibling_proxy(f, proj_classes, target_months)
+        fx_by_class = fx_maps.get(pid, {})
+        m_ret, proxy_used = apply_sibling_proxy(f, proj_classes, target_months, fx_by_class=fx_by_class)
         if not any(x is not None for x in m_ret):
             continue
         stats = summarize_return_series(m_ret)

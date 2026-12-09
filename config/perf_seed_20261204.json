@@ -1,0 +1,1991 @@
+{
+"_note": "One-time seed: factsheet performance (TD / peer) and dividend policy as of the 2026-12-04 sync. The 2026-12-06 discover run got no rows from SEC /factsheet/performance and /factsheet/dividend-policy, which blanked these fields for re-enriched funds. finalize() fills a field only when the fund has no value of its own, marks it perf_carried_since, and stops using it after PERF_CARRY_MAX_DAYS.",
+"as_of": "2026-12-04",
+"missing_since": "2026-12-06",
+"funds": {
+"M0465_2564|SCBWORLD(E)": {
+"code": "SCBWORLD(E)",
+"td_pct": 0.26,
+"td_period": "3y",
+"peer_diff_pct": 6.36,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0301_2567|KKP US500-UH-E": {
+"code": "KKP US500-UH-E",
+"td_pct": -0.54,
+"td_period": "1y",
+"peer_diff_pct": 11.37,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0414_2547|KKP INRMF": {
+"code": "KKP INRMF",
+"td_pct": 0.68,
+"td_period": "3y",
+"peer_diff_pct": 0.97,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0840_2566|main": {
+"code": "KKP GB THAI ESG",
+"td_pct": 0.31,
+"td_period": "1y",
+"peer_diff_pct": -0.23,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0643_2555|SCBS&P500E": {
+"code": "SCBS&P500E",
+"td_pct": -0.01,
+"td_period": "3y",
+"peer_diff_pct": 2.67,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0257_2564|K-US500X-C(A)": {
+"code": "K-US500X-C(A)",
+"td_pct": 8.08,
+"td_period": "3y",
+"peer_diff_pct": 11.83,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0688_2562|main": {
+"code": "K-WORLDX",
+"td_pct": -1.38,
+"td_period": "3y",
+"peer_diff_pct": 5.75,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0257_2564|K-US500X-A(A)": {
+"code": "K-US500X-A(A)",
+"td_pct": -1.22,
+"td_period": "3y",
+"peer_diff_pct": 2.53,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0465_2564|SCBWORLD(A)": {
+"code": "SCBWORLD(A)",
+"td_pct": -0.92,
+"td_period": "3y",
+"peer_diff_pct": 5.18,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0643_2555|SCBS&P500A": {
+"code": "SCBS&P500A",
+"td_pct": -1.19,
+"td_period": "3y",
+"peer_diff_pct": 1.49,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0789_2568|main": {
+"code": "K-US500XUH",
+"td_pct": -1.99,
+"td_period": "1y",
+"peer_diff_pct": 9.93,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0405_2567|main": {
+"code": "M-US500H",
+"td_pct": -1.49,
+"td_period": "1y",
+"peer_diff_pct": 3.72,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M1077_2568|main": {
+"code": "SCBUSDS&P500",
+"dividend_policy": "N"
+},
+"M0513_2564|SCBAXJ(E)": {
+"code": "SCBAXJ(E)",
+"td_pct": -1.87,
+"td_period": "3y",
+"peer_diff_pct": 3.8,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0182_2565|SCBGQUAL(E)": {
+"code": "SCBGQUAL(E)",
+"td_pct": 0.21,
+"td_period": "3y",
+"peer_diff_pct": 4.5,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0311_2564|SCBNDQ(E)": {
+"code": "SCBNDQ(E)",
+"td_pct": 0.13,
+"td_period": "3y",
+"peer_diff_pct": 5.44,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M1261_2557|main": {
+"code": "K-CHX",
+"td_pct": -2.4,
+"td_period": "3y",
+"peer_diff_pct": 0.1,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0074_2558|K-JPX-A(A)": {
+"code": "K-JPX-A(A)",
+"td_pct": -0.52,
+"td_period": "3y",
+"peer_diff_pct": 0.71,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0311_2564|SCBNDQ(A)": {
+"code": "SCBNDQ(A)",
+"td_pct": -0.2,
+"td_period": "3y",
+"peer_diff_pct": 5.11,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0253_2558|main": {
+"code": "K-INDX",
+"td_pct": -2.04,
+"td_period": "3y",
+"peer_diff_pct": -1.44,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0668_2558|main": {
+"code": "K-EUX",
+"td_pct": -0.53,
+"td_period": "3y",
+"peer_diff_pct": 4.42,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0369_2555|K-USXNDQ-A(A)": {
+"code": "K-USXNDQ-A(A)",
+"td_pct": -0.76,
+"td_period": "3y",
+"peer_diff_pct": 5.02,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0135_2566|TNASDAQ-A": {
+"code": "TNASDAQ-A",
+"td_pct": -2.83,
+"td_period": "3y",
+"peer_diff_pct": 3.56,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0182_2565|SCBGQUAL(A)": {
+"code": "SCBGQUAL(A)",
+"td_pct": -1.03,
+"td_period": "3y",
+"peer_diff_pct": 3.26,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0513_2564|SCBAXJ(A)": {
+"code": "SCBAXJ(A)",
+"td_pct": -3.04,
+"td_period": "3y",
+"peer_diff_pct": 2.63,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0074_2558|K-JPX-C(A)": {
+"code": "K-JPX-C(A)",
+"td_pct": -0.35,
+"td_period": "3y",
+"peer_diff_pct": 0.88,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0787_2568|main": {
+"code": "K-USXNDQUH",
+"td_pct": -1.37,
+"td_period": "1y",
+"peer_diff_pct": 8.85,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M1039_2568|main": {
+"code": "MSILVER",
+"dividend_policy": "N"
+},
+"M0361_2569|main": {
+"code": "M-Global Islamic",
+"dividend_policy": "N"
+},
+"M0900_2569|main": {
+"code": "M-GMEMORY",
+"dividend_policy": "N"
+},
+"M0913_2569|main": {
+"code": "K-SEMI",
+"dividend_policy": "N"
+},
+"M0536_2559|main": {
+"code": "TISCOGC",
+"td_pct": -2.6,
+"td_period": "3y",
+"peer_diff_pct": -1.06,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0091_2560|main": {
+"code": "TISCOGEM",
+"td_pct": -3.16,
+"td_period": "3y",
+"peer_diff_pct": -2.58,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0884_2547|main": {
+"code": "K-TREASURY",
+"td_pct": -0.4,
+"td_period": "3y",
+"peer_diff_pct": -0.13,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0377_2556|K-SF-A": {
+"code": "K-SF-A",
+"td_pct": -1.04,
+"td_period": "3y",
+"peer_diff_pct": -0.1,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0145_2549|main": {
+"code": "ABFTH",
+"td_pct": 0.35,
+"td_period": "3y",
+"peer_diff_pct": 2.08,
+"peer_period": "3y",
+"dividend_policy": "Y"
+},
+"M0732_2556|SCBSFFPLUS-A": {
+"code": "SCBSFFPLUS-A",
+"td_pct": 0.1,
+"td_period": "3y",
+"peer_diff_pct": -0.21,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0140_2557|main": {
+"code": "MMM-PLUS",
+"td_pct": -0.49,
+"td_period": "3y",
+"peer_diff_pct": 0.05,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0390_2559|TISCOFIX-A": {
+"code": "TISCOFIX-A",
+"td_pct": 0.28,
+"td_period": "3y",
+"peer_diff_pct": -0.7,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0154_2561|SCBFIXEDA": {
+"code": "SCBFIXEDA",
+"td_pct": 0.07,
+"td_period": "3y",
+"peer_diff_pct": 0.06,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0023_2563|main": {
+"code": "K-AB22B",
+"td_pct": 0.19,
+"td_period": "3y",
+"peer_diff_pct": -0.19,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0489_2553|SCBFP": {
+"code": "SCBFP",
+"td_pct": 0.0,
+"td_period": "3y",
+"peer_diff_pct": -0.34,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0006_2539|SCBRF": {
+"code": "SCBRF",
+"td_pct": 0.07,
+"td_period": "3y",
+"peer_diff_pct": 0.19,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0154_2541|K-CBOND-A": {
+"code": "K-CBOND-A",
+"td_pct": 0.71,
+"td_period": "3y",
+"peer_diff_pct": 0.28,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0447_2547|main": {
+"code": "TISCOSTF",
+"td_pct": -0.51,
+"td_period": "3y",
+"peer_diff_pct": -0.2,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0017_2540|main": {
+"code": "MFF",
+"td_pct": 0.22,
+"td_period": "3y",
+"peer_diff_pct": 0.07,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0054_2560|K-FIXEDPLUS-A": {
+"code": "K-FIXEDPLUS-A",
+"td_pct": 0.05,
+"td_period": "3y",
+"peer_diff_pct": -0.43,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0017_2538|K-FIXED-A": {
+"code": "K-FIXED-A",
+"td_pct": 0.2,
+"td_period": "3y",
+"peer_diff_pct": -0.41,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0415_2562|main": {
+"code": "K-FIXEDPRO",
+"td_pct": -0.54,
+"td_period": "3y",
+"peer_diff_pct": 0.43,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0581_2566|ABGFIX-A": {
+"code": "ABGFIX-A",
+"td_pct": 3.39,
+"td_period": "1y",
+"peer_diff_pct": 7.05,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0121_2564|main": {
+"code": "MCBOND",
+"td_pct": -1.36,
+"td_period": "3y",
+"peer_diff_pct": -2.16,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0029_2559|main": {
+"code": "TUSFIX",
+"td_pct": -0.5,
+"td_period": "3y",
+"peer_diff_pct": -0.95,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0212_2550|main": {
+"code": "K-SFIXED",
+"td_pct": -9.66,
+"td_period": "3y",
+"peer_diff_pct": -2.62,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0352_2564|K-GDBOND-A(A)": {
+"code": "K-GDBOND-A(A)",
+"td_pct": -0.67,
+"td_period": "1y",
+"peer_diff_pct": 0.94,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0285_2564|SCBABOND(A)": {
+"code": "SCBABOND(A)",
+"td_pct": -0.6,
+"td_period": "3y",
+"peer_diff_pct": -3.3,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0768_2565|MUBOND-A": {
+"code": "MUBOND-A",
+"td_pct": -2.05,
+"td_period": "3y",
+"peer_diff_pct": -2.13,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0061_2561|SCBFINA": {
+"code": "SCBFINA",
+"peer_diff_pct": 1.36,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0382_2560|M-SMART INCOME-AC": {
+"code": "M-SMART INCOME-AC",
+"td_pct": -0.13,
+"td_period": "3y",
+"peer_diff_pct": 1.74,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0256_2550|main": {
+"code": "AEOB",
+"td_pct": -4.59,
+"td_period": "3y",
+"peer_diff_pct": 0.66,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0866_2554|SCBGLOB": {
+"code": "SCBGLOB",
+"td_pct": -1.33,
+"td_period": "3y",
+"peer_diff_pct": -2.37,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0352_2564|K-GDBOND-Z(A)": {
+"code": "K-GDBOND-Z(A)",
+"dividend_policy": "N"
+},
+"M0400_2555|SCBTMFPLUS-E": {
+"code": "SCBTMFPLUS-E",
+"td_pct": 0.08,
+"td_period": "3y",
+"peer_diff_pct": 0.2,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0400_2555|SCBTMFPLUS-A": {
+"code": "SCBTMFPLUS-A",
+"td_pct": -0.03,
+"td_period": "3y",
+"peer_diff_pct": 0.09,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0306_2552|main": {
+"code": "SCBTMF",
+"td_pct": -0.13,
+"td_period": "3y",
+"peer_diff_pct": -0.04,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0860_2566|main": {
+"code": "MGOV-Roll6M",
+"td_pct": 0.82,
+"td_period": "1y",
+"peer_diff_pct": 0.82,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0846_2567|main": {
+"code": "MGOV-Roll6M3",
+"td_pct": 1.01,
+"td_period": "1y",
+"peer_diff_pct": 1.01,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0044_2567|main": {
+"code": "MGOV-Roll3M",
+"td_pct": 0.86,
+"td_period": "1y",
+"peer_diff_pct": 0.86,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0003_2539|main": {
+"code": "SCBSFF",
+"td_pct": -0.13,
+"td_period": "3y",
+"peer_diff_pct": -0.64,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0640_2566|SCBDBOND(A)": {
+"code": "SCBDBOND(A)",
+"dividend_policy": "N"
+},
+"M0368_2568|SCBDLITE(A)": {
+"code": "SCBDLITE(A)",
+"dividend_policy": "N"
+},
+"M0579_2568|main": {
+"code": "K-GSF(UH)",
+"td_pct": -0.41,
+"td_period": "1y",
+"peer_diff_pct": 8.21,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0140_2569|main": {
+"code": "K-GSF(USD)",
+"dividend_policy": "N"
+},
+"M0676_2558|SCBFST": {
+"code": "SCBFST",
+"td_pct": -0.34,
+"td_period": "3y",
+"peer_diff_pct": -0.58,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0622_2562|main": {
+"code": "SMART-PLUS",
+"td_pct": -0.18,
+"td_period": "3y",
+"peer_diff_pct": 0.15,
+"peer_period": "3y",
+"dividend_policy": "Y"
+},
+"M0406_2565|main": {
+"code": "TUSTREASURY",
+"td_pct": -0.34,
+"td_period": "3y",
+"peer_diff_pct": -1.72,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0070_2557|K-GB-C(A)": {
+"code": "K-GB-C(A)",
+"td_pct": 0.09,
+"td_period": "3y",
+"peer_diff_pct": -0.07,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0278_2562|main": {
+"code": "K-AHY",
+"td_pct": 1.02,
+"td_period": "3y",
+"peer_diff_pct": 4.38,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0688_2568|main": {
+"code": "K-GDBONDUH",
+"td_pct": -0.28,
+"td_period": "1y",
+"peer_diff_pct": 4.27,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0588_2560|K-APB-C(A)": {
+"code": "K-APB-C(A)",
+"td_pct": 18.94,
+"td_period": "1y",
+"peer_diff_pct": 16.71,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0161_2569|SCBGOFIX(IA)": {
+"code": "SCBGOFIX(IA)",
+"dividend_policy": "N"
+},
+"M0161_2569|SCBGOFIX(A)": {
+"code": "SCBGOFIX(A)",
+"dividend_policy": "N"
+},
+"M0588_2560|K-APB-A(A)": {
+"code": "K-APB-A(A)",
+"td_pct": -0.88,
+"td_period": "3y",
+"peer_diff_pct": 2.57,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0024_2560|SCBUSHYA": {
+"code": "SCBUSHYA",
+"peer_diff_pct": -1.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0630_2566|MUBONDUH-A": {
+"code": "MUBONDUH-A",
+"td_pct": 0.11,
+"td_period": "3y",
+"peer_diff_pct": 0.66,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0173_2552|SCBAUD": {
+"code": "SCBAUD",
+"td_pct": -0.98,
+"td_period": "3y",
+"peer_diff_pct": 1.47,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0994_2568|main": {
+"code": "SCBUSDINC",
+"dividend_policy": "N"
+},
+"M0279_2564|main": {
+"code": "K-WPBALANCED",
+"td_pct": -2.11,
+"td_period": "3y",
+"peer_diff_pct": 1.75,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0328_2564|SCBGA(A)": {
+"code": "SCBGA(A)",
+"td_pct": -2.39,
+"td_period": "3y",
+"peer_diff_pct": -0.78,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0021_2538|main": {
+"code": "RKBC",
+"td_pct": -3.15,
+"td_period": "3y",
+"peer_diff_pct": -3.35,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0279_2560|main": {
+"code": "K-FITM",
+"td_pct": 4.86,
+"td_period": "3y",
+"peer_diff_pct": 4.9,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0080_2545|K-GA-A(A)": {
+"code": "K-GA-A(A)",
+"td_pct": 3.28,
+"td_period": "3y",
+"peer_diff_pct": 1.92,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0282_2560|main": {
+"code": "K-FITXL",
+"td_pct": 5.84,
+"td_period": "3y",
+"peer_diff_pct": 9.11,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0191_2550|main": {
+"code": "SCBLTS",
+"td_pct": -0.7,
+"td_period": "3y",
+"dividend_policy": "N"
+},
+"M0281_2560|main": {
+"code": "K-FITL",
+"td_pct": 5.78,
+"td_period": "3y",
+"peer_diff_pct": 7.55,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0004_2564|SCBAAA": {
+"code": "SCBAAA",
+"peer_diff_pct": -2.26,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0325_2562|SCBCLASSICA": {
+"code": "SCBCLASSICA",
+"td_pct": 0.68,
+"td_period": "3y",
+"peer_diff_pct": 1.32,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0529_2559|main": {
+"code": "ABMIX70",
+"td_pct": -8.34,
+"td_period": "3y",
+"peer_diff_pct": -7.34,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0776_2567|K-BL30-THAIESG": {
+"code": "K-BL30-ThaiESG",
+"td_pct": -1.51,
+"td_period": "1y",
+"peer_diff_pct": 4.33,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M1022_2569|main": {
+"code": "SCBCA-MODERATE",
+"dividend_policy": "N"
+},
+"M0712_2569|main": {
+"code": "SCBCA-ENHANCED",
+"dividend_policy": "N"
+},
+"M0610_2568|main": {
+"code": "MGALL-H",
+"td_pct": 2.76,
+"td_period": "1y",
+"peer_diff_pct": -2.06,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0611_2568|main": {
+"code": "MGALL-UH",
+"td_pct": 1.56,
+"td_period": "1y",
+"peer_diff_pct": 3.1,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M1020_2569|main": {
+"code": "SCBCA-LIGHT",
+"dividend_policy": "N"
+},
+"M0341_2562|SCBRAAA": {
+"code": "SCBRAAA",
+"td_pct": -0.79,
+"td_period": "3y",
+"peer_diff_pct": -0.6,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0327_2562|SCBSPICYA": {
+"code": "SCBSPICYA",
+"td_pct": -0.15,
+"td_period": "3y",
+"peer_diff_pct": 2.79,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0324_2562|SCBMILDA": {
+"code": "SCBMILDA",
+"td_pct": 0.58,
+"td_period": "3y",
+"peer_diff_pct": -0.83,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0787_2554|main": {
+"code": "SCBRMS50",
+"td_pct": -0.61,
+"td_period": "3y",
+"peer_diff_pct": 0.19,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0059_2544|main": {
+"code": "TSFIRMF",
+"td_pct": 0.09,
+"td_period": "3y",
+"peer_diff_pct": -0.46,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0573_2566|main": {
+"code": "K-WPBALRMF",
+"td_pct": -2.81,
+"td_period": "1y",
+"peer_diff_pct": -3.0,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0063_2544|main": {
+"code": "K-SFRMF",
+"td_pct": 0.16,
+"td_period": "3y",
+"peer_diff_pct": 0.43,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0738_2556|main": {
+"code": "K-S50RMF",
+"td_pct": -0.91,
+"td_period": "3y",
+"peer_diff_pct": -0.11,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0095_2545|TFIRMF-B": {
+"code": "TFIRMF-B",
+"td_pct": 0.37,
+"td_period": "3y",
+"peer_diff_pct": -0.18,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0113_2561|main": {
+"code": "M-TWSUK RMF",
+"td_pct": 0.1,
+"td_period": "3y",
+"peer_diff_pct": 1.03,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0141_2545|main": {
+"code": "ABSI-RMF",
+"td_pct": -0.3,
+"td_period": "3y",
+"peer_diff_pct": -0.03,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0057_2545|main": {
+"code": "M-FIX",
+"td_pct": 0.12,
+"td_period": "3y",
+"peer_diff_pct": 0.04,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0079_2544|main": {
+"code": "SCBRM1",
+"td_pct": 0.47,
+"td_period": "3y",
+"peer_diff_pct": 0.36,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0580_2560|main": {
+"code": "M-S50 RMF",
+"td_pct": -0.8,
+"td_period": "3y",
+"peer_diff_pct": 0.0,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0426_2564|TSFRMF-A": {
+"code": "TSFRMF-A",
+"td_pct": -6.68,
+"td_period": "3y",
+"peer_diff_pct": -2.71,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0095_2545|TFIRMF-A": {
+"code": "TFIRMF-A",
+"td_pct": 0.28,
+"td_period": "3y",
+"peer_diff_pct": -0.27,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0064_2544|main": {
+"code": "K-GBRMF",
+"td_pct": -0.7,
+"td_period": "3y",
+"peer_diff_pct": 0.0,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0065_2544|main": {
+"code": "K-FIRMF",
+"td_pct": 0.43,
+"td_period": "3y",
+"peer_diff_pct": 0.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0181_2564|main": {
+"code": "SCBRMCHA",
+"td_pct": -0.55,
+"td_period": "3y",
+"peer_diff_pct": 0.77,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0084_2545|main": {
+"code": "MMF-RMF",
+"td_pct": -0.2,
+"td_period": "3y",
+"peer_diff_pct": -0.21,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0237_2561|TINRMF-B": {
+"code": "TINRMF-B",
+"td_pct": 2.08,
+"td_period": "1y",
+"peer_diff_pct": 0.98,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0552_2565|main": {
+"code": "K-GINCOMERMF",
+"td_pct": -1.29,
+"td_period": "3y",
+"peer_diff_pct": -0.32,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0522_2558|main": {
+"code": "SCBRMEU",
+"td_pct": -0.9,
+"td_period": "3y",
+"peer_diff_pct": 3.36,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0317_2565|SCBRMWORLD(A)": {
+"code": "SCBRMWORLD(A)",
+"td_pct": -0.86,
+"td_period": "3y",
+"peer_diff_pct": 5.24,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0074_2544|main": {
+"code": "SCBRM2",
+"td_pct": 0.35,
+"td_period": "3y",
+"dividend_policy": "N"
+},
+"M0082_2545|main": {
+"code": "M-BOND",
+"td_pct": -0.36,
+"td_period": "3y",
+"peer_diff_pct": -0.42,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0596_2566|main": {
+"code": "K-WPULTIRMF",
+"td_pct": -7.95,
+"td_period": "1y",
+"peer_diff_pct": -8.9,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0074_2545|TFPRMF-A": {
+"code": "TFPRMF-A",
+"td_pct": -1.6,
+"td_period": "3y",
+"peer_diff_pct": -1.82,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0511_2558|main": {
+"code": "SCBRMJP",
+"td_pct": -1.42,
+"td_period": "3y",
+"peer_diff_pct": 6.34,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0570_2560|main": {
+"code": "SCBRMPOP",
+"td_pct": -10.23,
+"td_period": "3y",
+"peer_diff_pct": -0.06,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0935_2554|main": {
+"code": "SCBRMGWP",
+"td_pct": -0.21,
+"td_period": "3y",
+"peer_diff_pct": 3.59,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0593_2558|main": {
+"code": "SCBRMGHC",
+"td_pct": 3.25,
+"td_period": "3y",
+"peer_diff_pct": 3.4,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0861_2553|main": {
+"code": "K-GARMF",
+"td_pct": 3.23,
+"td_period": "3y",
+"peer_diff_pct": 1.87,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0547_2564|SCBRMNDQ(A)": {
+"code": "SCBRMNDQ(A)",
+"td_pct": -1.04,
+"td_period": "3y",
+"peer_diff_pct": 4.27,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0096_2545|TEGRMF-B": {
+"code": "TEGRMF-B",
+"td_pct": -5.69,
+"td_period": "3y",
+"peer_diff_pct": -4.68,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0529_2563|main": {
+"code": "K-2035RMF",
+"td_pct": -2.06,
+"td_period": "3y",
+"peer_diff_pct": 4.44,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0608_2557|main": {
+"code": "K-JPRMF",
+"td_pct": -8.07,
+"td_period": "3y",
+"peer_diff_pct": -4.53,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0545_2563|main": {
+"code": "K-2040RMF",
+"td_pct": -1.97,
+"td_period": "3y",
+"peer_diff_pct": 4.53,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0425_2562|main": {
+"code": "SCBRMLEQ",
+"td_pct": -7.76,
+"td_period": "3y",
+"peer_diff_pct": -0.83,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0062_2544|main": {
+"code": "K-BLRMF",
+"td_pct": -2.57,
+"td_period": "3y",
+"peer_diff_pct": -1.63,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0426_2562|main": {
+"code": "SCBRMS&P500",
+"td_pct": -0.91,
+"td_period": "3y",
+"peer_diff_pct": 1.77,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0933_2554|main": {
+"code": "SCBRMGW",
+"td_pct": -0.18,
+"td_period": "3y",
+"peer_diff_pct": 0.26,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0237_2561|TINRMF-A": {
+"code": "TINRMF-A",
+"td_pct": 0.09,
+"td_period": "3y",
+"peer_diff_pct": -0.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0410_2558|main": {
+"code": "K-GHRMF",
+"td_pct": -2.09,
+"td_period": "3y",
+"peer_diff_pct": -1.89,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0570_2565|main": {
+"code": "ABGDD-RMF",
+"td_pct": -10.54,
+"td_period": "3y",
+"peer_diff_pct": 0.13,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0457_2565|SCBRMDIGI(A)": {
+"code": "SCBRMDIGI(A)",
+"td_pct": 5.24,
+"td_period": "3y",
+"peer_diff_pct": 0.39,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0045_2565|main": {
+"code": "K-VIETNAMRMF",
+"td_pct": -12.14,
+"td_period": "3y",
+"peer_diff_pct": 1.23,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0512_2550|main": {
+"code": "TCIRMF",
+"td_pct": -2.96,
+"td_period": "3y",
+"peer_diff_pct": -11.28,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0061_2544|main": {
+"code": "K-SELECTRMF",
+"td_pct": -7.03,
+"td_period": "3y",
+"peer_diff_pct": -2.77,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0140_2545|main": {
+"code": "ABSC-RMF",
+"td_pct": -6.67,
+"td_period": "3y",
+"peer_diff_pct": -2.69,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0374_2565|SCBRMJAPAN(A)": {
+"code": "SCBRMJAPAN(A)",
+"td_pct": -3.25,
+"td_period": "3y",
+"peer_diff_pct": -2.5,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0468_2563|main": {
+"code": "K-CHANGERMF",
+"td_pct": -6.86,
+"td_period": "3y",
+"peer_diff_pct": -2.38,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0599_2566|main": {
+"code": "K-GTECHRMF",
+"td_pct": 15.68,
+"td_period": "1y",
+"peer_diff_pct": 26.42,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0550_2563|main": {
+"code": "MGFRMF",
+"td_pct": -2.14,
+"td_period": "3y",
+"peer_diff_pct": 4.36,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0146_2565|SCBRMPGF(A)": {
+"code": "SCBRMPGF(A)",
+"td_pct": -10.5,
+"td_period": "3y",
+"peer_diff_pct": -2.82,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0081_2544|main": {
+"code": "SCBRM4",
+"td_pct": -3.45,
+"td_period": "3y",
+"peer_diff_pct": 0.53,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0295_2564|main": {
+"code": "SCBRMCTECH",
+"td_pct": -0.32,
+"td_period": "3y",
+"peer_diff_pct": -2.97,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0405_2549|main": {
+"code": "K-VALUERMF",
+"td_pct": -5.47,
+"td_period": "3y",
+"peer_diff_pct": -0.62,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0310_2564|main": {
+"code": "SCBRMMLCA",
+"td_pct": -1.51,
+"td_period": "3y",
+"peer_diff_pct": 2.51,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0445_2558|TGHRMF-B": {
+"code": "TGHRMF-B",
+"td_pct": 0.65,
+"td_period": "1y",
+"peer_diff_pct": 2.06,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0512_2563|main": {
+"code": "K-CHINARMF",
+"td_pct": -5.24,
+"td_period": "3y",
+"peer_diff_pct": -1.54,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0445_2558|TGHRMF-A": {
+"code": "TGHRMF-A",
+"td_pct": -1.71,
+"td_period": "3y",
+"peer_diff_pct": -1.37,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0004_2556|main": {
+"code": "TCHRMF",
+"td_pct": -1.75,
+"td_period": "3y",
+"peer_diff_pct": 6.54,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0555_2564|SCBRMASHARES(A)": {
+"code": "SCBRMASHARES(A)",
+"td_pct": -4.74,
+"td_period": "3y",
+"peer_diff_pct": 4.51,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0080_2544|main": {
+"code": "SCBRM3",
+"td_pct": -0.48,
+"td_period": "3y",
+"peer_diff_pct": -0.43,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0096_2545|TEGRMF-A": {
+"code": "TEGRMF-A",
+"td_pct": -6.23,
+"td_period": "3y",
+"peer_diff_pct": -5.22,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0470_2563|main": {
+"code": "K-USARMF",
+"td_pct": -1.73,
+"td_period": "3y",
+"peer_diff_pct": -9.11,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0548_2564|SCBRMVIET(A)": {
+"code": "SCBRMVIET(A)",
+"td_pct": -9.79,
+"td_period": "3y",
+"peer_diff_pct": 0.43,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0679_2557|main": {
+"code": "K-EURMF",
+"td_pct": -8.41,
+"td_period": "3y",
+"peer_diff_pct": -8.87,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0396_2565|main": {
+"code": "MHEALTHRMF",
+"td_pct": -1.51,
+"td_period": "3y",
+"peer_diff_pct": -2.25,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0093_2545|main": {
+"code": "M-VALUE",
+"td_pct": -0.08,
+"td_period": "3y",
+"peer_diff_pct": 0.12,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0409_2563|TTECHRMF-A": {
+"code": "TTECHRMF-A",
+"td_pct": -2.38,
+"td_period": "3y",
+"peer_diff_pct": 5.22,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0152_2561|main": {
+"code": "HI-DIV RMF",
+"td_pct": -0.87,
+"td_period": "3y",
+"peer_diff_pct": 3.11,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0505_2563|TCHARMF-A": {
+"code": "TCHARMF-A",
+"td_pct": -1.5,
+"td_period": "3y",
+"peer_diff_pct": 2.3,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0479_2564|main": {
+"code": "MRENEWRMF",
+"td_pct": -7.76,
+"td_period": "3y",
+"peer_diff_pct": 7.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0049_2565|SCBRMUSA(A)": {
+"code": "SCBRMUSA(A)",
+"td_pct": -1.59,
+"td_period": "3y",
+"peer_diff_pct": 6.51,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0774_2554|main": {
+"code": "ABAPAC-RMF",
+"td_pct": -7.87,
+"td_period": "3y",
+"peer_diff_pct": -2.02,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0088_2565|SCBRMCLEAN(A)": {
+"code": "SCBRMCLEAN(A)",
+"td_pct": -16.76,
+"td_period": "3y",
+"peer_diff_pct": -9.85,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0459_2564|TNEXTGENRMF-A": {
+"code": "TNEXTGENRMF-A",
+"td_pct": -3.56,
+"td_period": "3y",
+"peer_diff_pct": 8.33,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0706_2568|main": {
+"code": "SCBRMMONEY",
+"td_pct": -0.12,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0426_2564|TSFRMF-P": {
+"code": "TSFRMF-P",
+"td_pct": -6.68,
+"td_period": "3y",
+"peer_diff_pct": -2.71,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0095_2545|TFIRMF-P": {
+"code": "TFIRMF-P",
+"td_pct": 0.28,
+"td_period": "3y",
+"peer_diff_pct": -0.27,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0592_2567|main": {
+"code": "K-USXNDQRMF",
+"td_pct": -1.11,
+"td_period": "1y",
+"peer_diff_pct": 2.16,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0408_2567|main": {
+"code": "K-US500XRMF",
+"td_pct": -1.1,
+"td_period": "1y",
+"peer_diff_pct": 3.88,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0074_2545|TFPRMF-P": {
+"code": "TFPRMF-P",
+"td_pct": -1.6,
+"td_period": "3y",
+"peer_diff_pct": -1.82,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0065_2568|main": {
+"code": "K-WORLDXRMF",
+"td_pct": -1.44,
+"td_period": "1y",
+"peer_diff_pct": 5.77,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0135_2568|main": {
+"code": "K-GDBONDRMF",
+"td_pct": -0.62,
+"td_period": "1y",
+"peer_diff_pct": -2.19,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0455_2567|main": {
+"code": "K-WPSPEEDRMF",
+"td_pct": -6.03,
+"td_period": "1y",
+"peer_diff_pct": -10.97,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0237_2561|TINRMF-P": {
+"code": "TINRMF-P",
+"td_pct": 0.09,
+"td_period": "3y",
+"peer_diff_pct": -0.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0807_2569|main": {
+"code": "SCBRMSEMI",
+"dividend_policy": "N"
+},
+"M0445_2558|TGHRMF-P": {
+"code": "TGHRMF-P",
+"td_pct": -1.71,
+"td_period": "3y",
+"peer_diff_pct": -1.37,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0096_2545|TEGRMF-P": {
+"code": "TEGRMF-P",
+"td_pct": -6.23,
+"td_period": "3y",
+"peer_diff_pct": -5.22,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0505_2563|TCHARMF-P": {
+"code": "TCHARMF-P",
+"td_pct": -1.5,
+"td_period": "3y",
+"peer_diff_pct": 2.3,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0409_2563|TTECHRMF-P": {
+"code": "TTECHRMF-P",
+"td_pct": -2.4,
+"td_period": "3y",
+"peer_diff_pct": 5.2,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0907_2566|main": {
+"code": "K-INDIARMF",
+"td_pct": 0.57,
+"td_period": "1y",
+"peer_diff_pct": 0.01,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0612_2567|main": {
+"code": "K-GSELECTRMF",
+"td_pct": -8.94,
+"td_period": "1y",
+"peer_diff_pct": -1.87,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0152_2567|TGQUALITYRMF-B": {
+"code": "TGQUALITYRMF-B",
+"td_pct": -1.93,
+"td_period": "1y",
+"peer_diff_pct": 8.22,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0992_2568|main": {
+"code": "MGALL-RMF",
+"dividend_policy": "N"
+},
+"M0459_2564|TNEXTGENRMF-P": {
+"code": "TNEXTGENRMF-P",
+"td_pct": -3.62,
+"td_period": "3y",
+"peer_diff_pct": 8.27,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0152_2567|TGQUALITYRMF-A": {
+"code": "TGQUALITYRMF-A",
+"td_pct": -2.28,
+"td_period": "1y",
+"peer_diff_pct": 7.87,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0152_2567|TGQUALITYRMF-P": {
+"code": "TGQUALITYRMF-P",
+"td_pct": -2.27,
+"td_period": "1y",
+"peer_diff_pct": 7.88,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0830_2548|main": {
+"code": "M-CR",
+"td_pct": 0.54,
+"td_period": "3y",
+"peer_diff_pct": -1.58,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0250_2569|main": {
+"code": "K-WPLIGHTRMF",
+"dividend_policy": "N"
+},
+"M0468_2558|TEURMF-A": {
+"code": "TEURMF-A",
+"td_pct": -2.75,
+"td_period": "3y",
+"peer_diff_pct": 3.18,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0468_2558|TEURMF-P": {
+"code": "TEURMF-P",
+"td_pct": -2.75,
+"td_period": "3y",
+"peer_diff_pct": 3.18,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0827_2569|main": {
+"code": "SCBRMKEQ",
+"dividend_policy": "N"
+},
+"M0327_2569|main": {
+"code": "SCBRMAXJ",
+"dividend_policy": "N"
+},
+"M0580_2566|main": {
+"code": "K-PLANETRMF",
+"td_pct": -8.01,
+"td_period": "1y",
+"peer_diff_pct": 0.22,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0439_2566|TNASDAQRMF-B": {
+"code": "TNASDAQRMF-B",
+"td_pct": -1.68,
+"td_period": "1y",
+"peer_diff_pct": 1.3,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0439_2566|TNASDAQRMF-A": {
+"code": "TNASDAQRMF-A",
+"td_pct": -2.84,
+"td_period": "3y",
+"peer_diff_pct": 3.55,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0439_2566|TNASDAQRMF-P": {
+"code": "TNASDAQRMF-P",
+"td_pct": -2.87,
+"td_period": "3y",
+"peer_diff_pct": 3.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0438_2566|TWBRMF-A": {
+"code": "TWBRMF-A",
+"td_pct": 0.54,
+"td_period": "3y",
+"peer_diff_pct": -11.21,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0438_2566|TWBRMF-P": {
+"code": "TWBRMF-P",
+"td_pct": 0.54,
+"td_period": "3y",
+"peer_diff_pct": -11.21,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0569_2565|main": {
+"code": "ABSM-RMF",
+"td_pct": -10.98,
+"td_period": "3y",
+"peer_diff_pct": 0.87,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0843_2569|main": {
+"code": "K-ATECHRMF",
+"dividend_policy": "N"
+},
+"M0721_2569|main": {
+"code": "K-GNEXTRMF",
+"dividend_policy": "N"
+},
+"M0848_2566|SCBTA(THAIESGE)": {
+"code": "SCBTA(ThaiESGE)",
+"td_pct": -7.18,
+"td_period": "1y",
+"dividend_policy": "Y"
+},
+"M0843_2566|SCBTM(THAIESGE)": {
+"code": "SCBTM(ThaiESGE)",
+"td_pct": -1.96,
+"td_period": "1y",
+"dividend_policy": "Y"
+},
+"M0850_2566|SCBTP(THAIESGE)": {
+"code": "SCBTP(ThaiESGE)",
+"td_pct": -0.7,
+"td_period": "1y",
+"dividend_policy": "Y"
+},
+"M0822_2567|SCBTD(THAIESGE)": {
+"code": "SCBTD(ThaiESGE)",
+"td_pct": -5.31,
+"td_period": "1y",
+"dividend_policy": "Y"
+},
+"M0571_2567|SCBTB(THAIESGE)": {
+"code": "SCBTB(ThaiESGE)",
+"td_pct": -1.02,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0095_2567|K-ESGSI-THAIESG": {
+"code": "K-ESGSI-ThaiESG",
+"td_pct": -2.15,
+"td_period": "1y",
+"peer_diff_pct": -2.56,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0838_2568|K-ESGBF-THAIESG": {
+"code": "K-ESGBF-ThaiESG",
+"dividend_policy": "N"
+},
+"M0571_2567|SCBTB(THAIESGA)": {
+"code": "SCBTB(ThaiESGA)",
+"td_pct": -1.34,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0850_2566|SCBTP(THAIESG)": {
+"code": "SCBTP(ThaiESG)",
+"td_pct": -1.36,
+"td_period": "1y",
+"peer_diff_pct": 8.31,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0850_2566|SCBTP(THAIESGA)": {
+"code": "SCBTP(ThaiESGA)",
+"td_pct": -1.36,
+"td_period": "1y",
+"peer_diff_pct": 8.31,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0799_2566|K-TNZ-THAIESG": {
+"code": "K-TNZ-ThaiESG",
+"td_pct": -1.91,
+"td_period": "1y",
+"peer_diff_pct": 2.72,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0703_2567|main": {
+"code": "MSOV-ThaiESG",
+"td_pct": -2.03,
+"td_period": "1y",
+"peer_diff_pct": -1.13,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0450_2568|SCBTS100X(25A)": {
+"code": "SCBTS100X(25A)",
+"td_pct": -0.5,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0450_2568|SCBTS100X(26A)": {
+"code": "SCBTS100X(26A)",
+"dividend_policy": "N"
+},
+"M0446_2568|TTHAI70ESGX-A": {
+"code": "TThai70ESGX-A",
+"dividend_policy": "N"
+},
+"M0455_2568|K-70THAIESGX-68": {
+"code": "K-70ThaiESGX-68",
+"td_pct": -3.35,
+"td_period": "1y",
+"peer_diff_pct": 9.06,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0455_2568|K-70THAIESGX-L": {
+"code": "K-70ThaiESGX-L",
+"td_pct": -3.34,
+"td_period": "1y",
+"peer_diff_pct": 9.07,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0455_2568|K-70THAIESGX-N": {
+"code": "K-70ThaiESGX-N",
+"dividend_policy": "Y"
+},
+"M0443_2568|SCBT70X(25A)": {
+"code": "SCBT70X(25A)",
+"td_pct": -2.02,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0443_2568|SCBT70X(26A)": {
+"code": "SCBT70X(26A)",
+"dividend_policy": "N"
+},
+"M0843_2566|SCBTM(THAIESG)": {
+"code": "SCBTM(ThaiESG)",
+"td_pct": -3.88,
+"td_period": "1y",
+"peer_diff_pct": 3.71,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0843_2566|SCBTM(THAIESGA)": {
+"code": "SCBTM(ThaiESGA)",
+"td_pct": -3.87,
+"td_period": "1y",
+"peer_diff_pct": 3.72,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0429_2568|K-HDTHAIESGX-68": {
+"code": "K-HDThaiESGX-68",
+"td_pct": -5.73,
+"td_period": "1y",
+"peer_diff_pct": 12.43,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0429_2568|K-HDTHAIESGX-L": {
+"code": "K-HDThaiESGX-L",
+"td_pct": -5.72,
+"td_period": "1y",
+"peer_diff_pct": 12.44,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0429_2568|K-HDTHAIESGX-N": {
+"code": "K-HDThaiESGX-N",
+"dividend_policy": "Y"
+},
+"M0848_2566|SCBTA(THAIESG)": {
+"code": "SCBTA(ThaiESG)",
+"td_pct": -9.49,
+"td_period": "1y",
+"peer_diff_pct": 0.18,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0848_2566|SCBTA(THAIESGA)": {
+"code": "SCBTA(ThaiESGA)",
+"td_pct": -9.49,
+"td_period": "1y",
+"peer_diff_pct": 0.18,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0445_2568|SCBTAPX(25A)": {
+"code": "SCBTAPX(25A)",
+"td_pct": 0.99,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0445_2568|SCBTAPX(26A)": {
+"code": "SCBTAPX(26A)",
+"dividend_policy": "N"
+},
+"M0822_2567|SCBTD(THAIESG)": {
+"code": "SCBTD(ThaiESG)",
+"td_pct": -7.33,
+"td_period": "1y",
+"dividend_policy": "Y"
+},
+"M0822_2567|SCBTD(THAIESGA)": {
+"code": "SCBTD(ThaiESGA)",
+"td_pct": -7.33,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0452_2568|SCBTAX(25A)": {
+"code": "SCBTAX(25A)",
+"td_pct": -1.18,
+"td_period": "1y",
+"dividend_policy": "N"
+},
+"M0452_2568|SCBTAX(26A)": {
+"code": "SCBTAX(26A)",
+"dividend_policy": "N"
+},
+"M0836_2566|main": {
+"code": "MT25-ThaiESG",
+"td_pct": -2.24,
+"td_period": "1y",
+"peer_diff_pct": 6.2,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0849_2566|main": {
+"code": "MFLEX-ThaiESG",
+"td_pct": -3.85,
+"td_period": "1y",
+"peer_diff_pct": 3.63,
+"peer_period": "1y",
+"dividend_policy": "Y"
+},
+"M0439_2568|TTHAIESGX-A": {
+"code": "TThaiESGX-A",
+"dividend_policy": "N"
+},
+"M0439_2568|TTHAIESGX-L": {
+"code": "TThaiESGX-L",
+"td_pct": -2.2,
+"td_period": "1y",
+"peer_diff_pct": 7.47,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0439_2568|TTHAIESGX-S": {
+"code": "TThaiESGX-S",
+"td_pct": -2.2,
+"td_period": "1y",
+"peer_diff_pct": 7.47,
+"peer_period": "1y",
+"dividend_policy": "N"
+},
+"M0241_2554|SCBGOLDE": {
+"code": "SCBGOLDE",
+"td_pct": 0.45,
+"td_period": "3y",
+"peer_diff_pct": 2.87,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0856_2553|SCBGOLDHE": {
+"code": "SCBGOLDHE",
+"td_pct": 0.02,
+"td_period": "3y",
+"peer_diff_pct": 1.04,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0241_2554|SCBGOLD": {
+"code": "SCBGOLD",
+"td_pct": -0.09,
+"td_period": "3y",
+"peer_diff_pct": 2.33,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0856_2553|SCBGOLDH": {
+"code": "SCBGOLDH",
+"td_pct": -0.5,
+"td_period": "3y",
+"peer_diff_pct": 0.52,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0778_2554|main": {
+"code": "SCBGOLDHRMF",
+"td_pct": -1.08,
+"td_period": "3y",
+"peer_diff_pct": -0.06,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0652_2551|IGOLD-G": {
+"code": "IGOLD-G",
+"td_pct": -5.11,
+"td_period": "3y",
+"peer_diff_pct": -0.1,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0447_2551|K-GOLD-A(A)": {
+"code": "K-GOLD-A(A)",
+"td_pct": -1.88,
+"td_period": "3y",
+"peer_diff_pct": -0.45,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0714_2552|main": {
+"code": "K-GDRMF",
+"td_pct": -2.19,
+"td_period": "3y",
+"peer_diff_pct": -0.76,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0286_2553|main": {
+"code": "I-GOLDRMF",
+"td_pct": -2.9,
+"td_period": "3y",
+"peer_diff_pct": -0.33,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0128_2552|main": {
+"code": "TGOLD",
+"td_pct": -4.58,
+"td_period": "3y",
+"peer_diff_pct": -0.23,
+"peer_period": "3y",
+"dividend_policy": "N"
+},
+"M0762_2569|main": {
+"code": "K-GOLDUH",
+"dividend_policy": "N"
+},
+"M1084_2568|main": {
+"code": "SCBUSDGOLD",
+"dividend_policy": "N"
+}
+}
+}

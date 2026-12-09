@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.0.12</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.2.1</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    #bHedgeCostRow.hedge-on { background: rgba(245, 158, 11, 0.10); border-radius: 0.5rem; padding: 0.5rem 0.6rem; }
     :root {
       color-scheme: dark;
     }
@@ -217,7 +218,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.0.12 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.2.1 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -533,6 +534,10 @@
             <button type="button" data-preset="growth80" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">80/20 Growth</button>
             <button type="button" data-preset="def60" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">60/40 Defensive</button>
             <button type="button" data-preset="gold10" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">65/25/10 + Gold</button>
+            <button type="button" data-preset="acwiUh65" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200"
+                    title="หุ้น 65% (หุ้นโลกกองเดียว ไม่ hedge) · ตราสารหนี้ 25% (ไม่รวมตลาดเงิน) · ทอง 10% — คงค่า RMF / Thai ESG ที่เลือกไว้">65/25/10 DCA ACWI-UH</button>
+            <button type="button" data-preset="acwiUh75" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200"
+                    title="สำหรับ DCA ยาว 25–35 ปี: หุ้น 75% (หุ้นโลกกองเดียว ไม่ hedge) · ตราสารหนี้ 15% (ไม่รวมตลาดเงิน) · ทอง 10% — คงค่า RMF / Thai ESG ที่เลือกไว้">75/15/10 DCA ACWI-UH (Long)</button>
             </span>
             <button id="copyForAiBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">คัดลอกให้ AI วิเคราะห์</button>
           </div>
@@ -559,7 +564,7 @@
             <input id="bWorld" type="number" min="0" max="100" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
           <label class="space-y-1"><span class="block font-semibold text-slate-700">ค่าเงิน (ฝั่งหุ้น)</span>
             <select id="bFx" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-              <option value="ANY">ไม่ระบุ</option><option value="UNHEDGED">ไม่ hedge</option><option value="HEDGED">hedge</option></select></label>
+              <option value="ANY">ไม่ระบุ</option><option value="UNHEDGED">ไม่ hedge</option><option value="UNHEDGED_DYNAMIC">ไม่ hedge + ดุลยพินิจ</option><option value="HEDGED">hedge</option></select></label>
           <label class="space-y-1"><span class="block font-semibold text-slate-700">ตราสารหนี้กันชน</span>
             <select id="bBondWrap" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
               <option value="RMF">ผ่าน RMF (ลดหย่อน)</option><option value="NORMAL">กองตราสารหนี้ทั่วไป</option></select></label>
@@ -590,6 +595,22 @@
             <input id="bEsgQuota" type="number" min="0" step="10000" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-right" /></label>
           <label class="flex items-end gap-2 pb-1.5"><input id="bPreferE" type="checkbox" class="builder-input rounded border-slate-300" />
             <span class="font-semibold text-slate-700">เลือก E-Class ก่อน (ถ้าเพดาน &lt; 85%)</span></label>
+        </div>
+
+        <!-- Row 3 (v4.2.0): what-if only — never part of the Quality Score, Screener or 12-Gate Audit -->
+        <div id="bHedgeCostRow" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs pt-2 border-t border-dashed border-amber-300">
+          <label class="flex items-center gap-2 font-semibold text-amber-800 cursor-pointer">
+            <input id="bHedgeCostOn" type="checkbox" class="builder-input rounded border-amber-400" />
+            What-if: Est. FX Hedge Cost
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-700">
+            <input id="bHedgeCostPct" type="number" min="0" max="10" step="0.05" class="builder-input w-20 border border-amber-300 rounded-lg px-2 py-1 bg-white text-right" />
+            <span>%/ปี</span>
+          </label>
+          <span id="bHedgeCostNote" class="text-[11px] text-slate-500 leading-snug">
+            สมมติฐานส่วนต่างดอกเบี้ย USD–THB ปัจจุบัน (ไม่ใช่ข้อมูล ก.ล.ต.) · บวกเข้า Effective Cost: hedge 100% · ดุลยพินิจ 50% · ไม่ hedge 0%
+            (กองผสมไทย+ต่างประเทศคิดครึ่งเดียว · กองลงทุนในไทยล้วนไม่บวก) · ใช้เฉพาะจัดอันดับ/เทียบต้นทุนในแท็บนี้ — คะแนนคุณภาพ, Screener และ 12-Gate Audit ยังใช้ All-in จริง
+          </span>
         </div>
 
         </div>
@@ -702,7 +723,7 @@
 
         <div id="quantWarningBox" class="hidden"></div>
 
-        <div id="quantKpiRow" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+        <div id="quantKpiRow" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2.5"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
@@ -972,6 +993,8 @@
     };
     // v4.0.1 single verdict (overwritten from config/radar_rules.json → quality_score_v4)
     const V401 = { passMin: 70, minConf: 60 };
+    // v4.2.0: cost anchors of the Quality Score (overwritten from config) — used only by the Combiner hedge-cost what-if
+    const COST_ANCHORS = { EQUITY: [0.15, 1.50], BOND: [0.15, 1.20], BALANCED: [0.30, 1.80], GOLD: [0.25, 1.50] };
     const VERDICT_TH = { PASS: "PASS", CAUTION: "CAUTION", INCOMPLETE: "ข้อมูลไม่พอ", HARD_FAIL: "HARD FAIL" };
     const PROFILE_LABELS = {
       SP500: "S&P 500", NASDAQ100: "Nasdaq-100", US_TOTAL: "หุ้นสหรัฐทั้งตลาด", MSCI_WORLD: "MSCI World (หุ้นโลก)",
@@ -1114,7 +1137,7 @@
         ? (isTerUpperBound(f)
           ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
           : ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${confChip}${hfChip}${usdChip}${estChip}`;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${confChip}${hfChip}${usdChip}${estChip}`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
     // E-Class, plus E-type classes filed under another class: SCBRM...(E) (RMF), SCBTB(ThaiESGE) (ThaiESG)
@@ -1311,6 +1334,15 @@
         data_confidence_pct: f.data_confidence_pct ?? availW,
         quality_breakdown: breakdown
       };
+    }
+
+    // v4.2.0: a TD / peer-return value re-based on same-FX peers (pipeline compute_fx_peer_offsets)
+    function fxPeerNote(d) {
+      const x = d?.method === "fx_peer" ? d.fx_peer : null;
+      if (!x || d.adj == null) return "";
+      const sign = v => `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
+      return ` → เทียบกับกองค่าเงินแบบเดียวกัน (${x.group}, ${x.n} โครงการ): ค่ากลางกลุ่มนี้ ${sign(x.median)} เทียบทั้งดัชนี ${sign(x.ref_median)} (${x.ref_n} โครงการ) ` +
+        `ส่วนต่าง ${sign(x.offset)} ถือเป็นผลจากค่าเงินบาท จึงให้คะแนนจาก ${sign(d.adj)} (ตัวเลขดิบไม่เปลี่ยน)`;
     }
 
     function scoreFundClient(f) {
@@ -1888,12 +1920,12 @@
         const qb = f.quality_breakdown || {};
         const dims = [
           ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "UPPER_BOUND_E" ? ` — ไม่เกินนี้ (TER คลาส ${escapeHtml(f.ter_est_from || "อื่น")} ใช้เป็นเพดาน · คลาส E จริงมักถูกกว่า คะแนนจริงจึงสูงกว่า)` : (d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : "")}` : "รอข้อมูล"],
-          ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล (Renormalized)"],
+          ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล (Renormalized)"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
             : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
               : d.method === "short_history" ? "กองอายุ < 3 ปี — ไม่นับ (ถ่วงน้ำหนักใหม่)"
               : d.method === "anomaly" ? "ค่าผิดปกติ — ไม่นับ" : "เทียบเกณฑ์หมวด (กลุ่มเทียบไม่พอ)"})`],
-          ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}` : "รอข้อมูล"],
+          ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล"],
           ["aum", "AUM / สภาพคล่อง", d => d.raw != null ? `${Number(d.raw).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ลบ.` : "รอข้อมูล"]
         ];
         const hfList = Array.isArray(f.hard_fail_reasons) && f.hard_fail_reasons.length
@@ -2643,7 +2675,7 @@
           },
           {
             step: "แผนที่ 2: คัดกองทดแทนในหมวดเดียวกันจาก 12-Gate Screener",
-            detail: "เปิดแท็บ '3. 12-Gate Screener' กรองเฉพาะหมวดเดียวกันที่สถานะ PASS (เช่น ถ้ากองตราสารหนี้ติด Hard-Fail ให้เทียบ K-FIXEDPLUS-A หรือ KKP ACT FIXED ที่มี AUM แข็งแรงและ Drawdown <= -10%)"
+            detail: "เปิดแท็บ '4. 12-Gate Screener' กรองเฉพาะหมวดเดียวกันที่สถานะ PASS (เช่น ถ้ากองตราสารหนี้ติด Hard-Fail ให้เทียบ K-FIXEDPLUS-A หรือ KKP ACT FIXED ที่มี AUM แข็งแรงและ Drawdown <= -10%)"
           },
           {
             step: "แผนที่ 3: สลับออกอย่างถูกเงื่อนไขภาษี (สำคัญมากสำหรับ RMF / Thai ESG)",
@@ -2774,13 +2806,18 @@
     const BUILDER_DEFAULTS = {
       eq: 70, gold: 0, world: 60, fx: "ANY", preferE: true,
       bondWrap: "RMF", bufferType: "BOND", esg: "BOND", amcMode: "ANY_BEST",
-      lumpSum: 0, rmfQuota: 0, esgQuota: 0
+      lumpSum: 0, rmfQuota: 0, esgQuota: 0,
+      // v4.2.0 what-if: off by default; ~ USD–THB policy-rate gap (Fed 3.75–4.00% vs BOT 1.00%, Oct 2026) — user-editable
+      hedgeCostOn: false, hedgeCostPct: 2.75
     };
     const BUILDER_PRESETS = {
       core70: { eq: 70, gold: 0, world: 60, fx: "ANY", bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST" },
       growth80: { eq: 80, gold: 0, world: 50, fx: "ANY", bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST" },
       def60: { eq: 60, gold: 0, world: 70, fx: "ANY", bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST" },
-      gold10: { eq: 65, gold: 10, world: 60, fx: "ANY", bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST" }
+      gold10: { eq: 65, gold: 10, world: 60, fx: "ANY", bondWrap: "RMF", esg: "BOND", amcMode: "ANY_BEST" },
+      // v4.1.0: one global fund for the whole equity side, unhedged; bond/RMF/Thai ESG choices are left as the user set them
+      acwiUh65: { eq: 65, gold: 10, world: 100, fx: "UNHEDGED", bufferType: "BOND" },
+      acwiUh75: { eq: 75, gold: 10, world: 100, fx: "UNHEDGED", bufferType: "BOND" }
     };
 
     function gateStats(f) {
@@ -2788,13 +2825,45 @@
       const c = st => g.filter(x => x.status === st).length;
       return { pass: c("PASS"), caution: c("CAUTION"), nodata: c("NO_DATA"), fail: c("HARD_FAIL"), total: g.length };
     }
+    // v4.1.0: UNHEDGED / DYNAMIC / HEDGED (null = Thai-only or not stated). Same rules as fx_class_of() in the pipeline;
+    // the pipeline value wins when present.
     function fxClass(f) {
-      if (f.fx_hedging_pct != null) return f.fx_hedging_pct >= 50 ? "HEDGED" : (f.fx_hedging_pct <= 10 ? "UNHEDGED" : null);
-      const t = `${f.fx_policy_sec || ""} ${f.fx_policy || ""} ${f.code || ""}`.toUpperCase();
-      if (/ไม่ป้องกัน|UNHEDGED|-UH\b|-UH-/.test(t)) return "UNHEDGED";
-      if (/ป้องกันความเสี่ยง.*(ทั้งหมด|เกือบทั้งหมด|ไม่น้อยกว่า)|FULLY HEDGED|-H\b/.test(t)) return "HEDGED";
+      if (!f) return null;
+      if (f.fx_class !== undefined) return f.fx_class || null;
+      if (String(f.invest_country_flag || "") === "3") return null;
+      const code = String(f.code || "").toUpperCase();
+      const names = `${f.name_en || ""} ${f.name_th || ""}`.toUpperCase();
+      if (/(?<![A-Z])UH(?![A-Z]{2})|UH(?=$|[-(\s])|UNHEDGE/.test(code) || /UNHEDGE|อันเฮดจ์/.test(names)) return "UNHEDGED";   // not UHCRMF
+      const pol = String(f.fx_policy_sec || f.fx_policy || "").toLowerCase();
+      if (pol) {
+        if ((pol.includes("ไม่ป้องกัน") || pol.includes("unhedged")) && !pol.includes("ทั้งหมด")) return "UNHEDGED";
+        if (/ทั้งหมด|ทั้งจำนวน|เต็มจำนวน|fully hedged|full hedge/.test(pol)) return "HEDGED";
+        if (/ดุลยพินิจ|dynamic|บางส่วน|partial/.test(pol)) return "DYNAMIC";
+      }
+      if (/(?<![A-Z])H(?![A-Z])|(?<![A-Z])HEDGED?(?![A-Z])/.test(code)) return "HEDGED";
+      const h = f.fx_hedging_pct;
+      if (h != null && h >= 90) return "HEDGED";
+      if (h != null && h > 10 && h < 90) return "DYNAMIC";
       return null;
     }
+    const FX_BADGE = {
+      UNHEDGED: { label: "UNHEDGED", cls: "bg-orange-50 text-orange-700 border border-orange-200", tip: "ไม่ป้องกันความเสี่ยงค่าเงิน — รับผลบาท/ดอลลาร์เต็มที่" },
+      DYNAMIC: { label: "DYNAMIC", cls: "bg-sky-50 text-sky-700 border border-sky-200", tip: "ป้องกันค่าเงินตามดุลยพินิจผู้จัดการกองทุน (บางส่วน ปรับได้)" },
+      HEDGED: { label: "HEDGED", cls: "bg-indigo-50 text-indigo-700 border border-indigo-200", tip: "ป้องกันความเสี่ยงค่าเงินทั้งหมด/เกือบทั้งหมด" }
+    };
+    function fxChip(f) {
+      const b = FX_BADGE[fxClass(f)];
+      if (!b) return "";
+      const h = f.fx_hedging_pct != null ? ` · สถิติ SEC hedge ${Number(f.fx_hedging_pct).toFixed(0)}%` : "";
+      return ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${b.cls}" title="${escapeHtml(b.tip + h)}">${b.label}</span>`;
+    }
+    const fxMatchRank = (f, want) => {
+      if (!want || want === "ANY") return 0;
+      const c = fxClass(f);
+      if (want === "UNHEDGED_DYNAMIC") return (c === "UNHEDGED" || c === "DYNAMIC") ? 0 : (c ? 2 : 1);
+      return c === want ? 0 : (c ? 2 : 1);
+    };
+    const fxLabelTh = c => ({ UNHEDGED: "ไม่ hedge", DYNAMIC: "ดุลยพินิจ", HEDGED: "hedge" }[c] || "FX ไม่ทราบ");
     const isBondFund = f => f.asset_type === "BOND" || f.peer_bucket === "BOND" || (!f.asset_type && suggestBucket(f) === "BOND");
     const isFundEligible = f => f.eligibility ? f.eligibility === "ELIGIBLE" : gateStats(f).fail === 0;
 
@@ -2811,6 +2880,10 @@
       if (!["ANY_BEST", "MAX_2_AMC", "SINGLE_AMC"].includes(p.amcMode)) p.amcMode = "ANY_BEST";
       if (!["QUALITY", "COST"].includes(p.rankMode)) p.rankMode = "QUALITY";
       if (!["BOND", "WITH_MM"].includes(p.bufferType)) p.bufferType = "BOND";
+      if (!["ANY", "UNHEDGED", "UNHEDGED_DYNAMIC", "HEDGED"].includes(p.fx)) p.fx = "ANY";
+      p.hedgeCostOn = p.hedgeCostOn === true || p.hedgeCostOn === "true";
+      const hc = Number(p.hedgeCostPct);
+      p.hedgeCostPct = Number.isFinite(hc) ? Math.round(Math.min(10, Math.max(0, hc)) * 100) / 100 : BUILDER_DEFAULTS.hedgeCostPct;
       return p;
     }
 
@@ -2874,15 +2947,105 @@
       return Math.round(ov * 1000) / 10;
     }
 
+    // v4.1.0: a young class with < 60% data may borrow TD / MDD / peer-return from an older sibling class of the SAME
+    // project (= same master fund, same rule as the X-Ray sibling proxy) with the SAME currency policy and the same
+    // currency ("Proxy จากกองพี่"). Combiner only — the fund's own verdict elsewhere stays "ข้อมูลไม่พอ".
+    // Cost and AUM are never borrowed (they belong to the class itself).
+    function applyCombinerProxies(funds) {
+      const minConf = V401.minConf;
+      const keyOf = f => {
+        const fx = fxClass(f);
+        return (f.proj_id && fx) ? `${f.proj_id}|${fx}|${isUsdClass(f) ? "USD" : "THB"}` : null;
+      };
+      const donors = {};
+      (funds || []).forEach(f => {
+        delete f.proxy_quality;
+        const k = keyOf(f);
+        if (k && isFundEligible(f) && (f.data_confidence_pct ?? 0) >= minConf && f.quality_breakdown) (donors[k] = donors[k] || []).push(f);
+      });
+      (funds || []).forEach(f => {
+        if (!f.quality_breakdown || !isFundEligible(f) || (f.data_confidence_pct ?? 100) >= minConf) return;
+        const list = (donors[keyOf(f)] || []).filter(d => d !== f)
+          .sort((a, b) => (b.data_confidence_pct - a.data_confidence_pct) || String(a.regis_date || "9").localeCompare(String(b.regis_date || "9")) || ((b.quality_score ?? 0) - (a.quality_score ?? 0)));
+        const d = list[0];
+        if (!d) return;
+        let wAll = 0, wHave = 0, sum = 0;
+        const borrowed = [];
+        Object.entries(f.quality_breakdown).forEach(([key, c]) => {
+          const w = Number(c.weight) || 0;
+          wAll += w;
+          let sc = c.score;
+          if (sc == null && !["cost", "aum"].includes(key)) {
+            const dc = d.quality_breakdown?.[key];
+            if (dc && dc.score != null) { sc = dc.score; borrowed.push(key); }
+          }
+          if (sc != null) { wHave += w; sum += w * sc; }
+        });
+        const conf = wAll ? Math.round(100 * wHave / wAll) : 0;
+        if (!borrowed.length || conf < minConf || !wHave) return;
+        f.proxy_quality = { from: d.code, quality: Math.round(10 * sum / wHave) / 10, conf, borrowed };
+      });
+      return funds;
+    }
+    const effQ = f => f?.proxy_quality?.quality ?? f?.quality_score ?? null;
+    const effConf = f => f?.proxy_quality?.conf ?? f?.data_confidence_pct ?? 0;
+    // Q used for ranking inside the Combiner. With the hedge-cost what-if on, only the cost component (weight 40) is
+    // re-scored from Effective Cost on the same anchors; every other component and the fund's real Q stay as they are.
+    function rankQ(f, prefs) {
+      const q = effQ(f);
+      const p = prefs || state.builder || {};
+      if (q == null || !p.hedgeCostOn) return q;
+      const add = hedgeCostAdd(f, p);
+      const c = f.quality_breakdown?.cost;
+      if (!add || !c || c.score == null || c.raw == null) return q;
+      const [best, worst] = COST_ANCHORS[f.peer_bucket] || COST_ANCHORS.EQUITY;
+      const s2 = Math.max(0, Math.min(1, (Number(c.raw) + add - worst) / (best - worst))) * 100;
+      const w = effConf(f) || 100;
+      return Math.round((q + (s2 - Number(c.score)) * Number(c.weight) / w) * 10) / 10;
+    }
+    const effVerdict = (f, prefs) => {
+      if (!f?.proxy_quality && !(prefs || state.builder || {}).hedgeCostOn) return f?.verdict;
+      if (!["PASS", "CAUTION"].includes(f?.verdict) && !f?.proxy_quality) return f?.verdict;
+      return rankQ(f, prefs) >= V401.passMin ? "PASS" : "CAUTION";
+    };
+    const PROXY_DIM_TH = { td: "TD", mdd: "MDD", peer_ret: "ผลตอบแทนเทียบกลุ่ม" };
+    function proxyChip(f) {
+      const px = f?.proxy_quality;
+      if (!px) return "";
+      const dims = px.borrowed.map(k => PROXY_DIM_TH[k] || k).join(" / ");
+      return ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded badge-info" title="${escapeHtml(`กองนี้ข้อมูลยังไม่พอ (${f.data_confidence_pct ?? 0}%) จึงยืม ${dims} จาก ${px.from} ซึ่งเป็นคลาสพี่ในโครงการเดียวกัน (Master Fund เดียวกัน) และนโยบายค่าเงินเดียวกัน — ใช้จัดอันดับใน Combiner เท่านั้น`)}">Proxy จากกองพี่: ${escapeHtml(px.from)} · Q ${px.quality.toFixed(1)} (${px.conf}%)</span>`;
+    }
+
+    // v4.2.0 what-if: Effective All-in Cost = real All-in (TER + front-end + WHT, from SEC data) + assumed FX hedge
+    // cost x share. Share by FX policy (HEDGED 1 / DYNAMIC 0.5 / UNHEDGED 0) x foreign exposure (feeder/FIF 1,
+    // Thai+foreign mixed 0.5, Thai-only 0). Combiner only: f.all_in_cost_pct itself is never changed.
+    const HEDGE_COST_SHARE = { HEDGED: 1, DYNAMIC: 0.5, UNHEDGED: 0 };
+    function hedgeCostShare(f) {
+      const flag = String(f?.invest_country_flag || "");
+      if (flag === "3") return 0;
+      const s = HEDGE_COST_SHARE[fxClass(f)] ?? 0;
+      return flag === "4" ? s * 0.5 : s;
+    }
+    const baseCost = f => f?.all_in_cost_pct ?? f?.ter_pct ?? f?.ter_est_pct ?? null;
+    function hedgeCostAdd(f, prefs) {
+      const p = prefs || state.builder || {};
+      return p.hedgeCostOn ? Math.round(Number(p.hedgeCostPct || 0) * hedgeCostShare(f) * 10000) / 10000 : 0;
+    }
+    function effCost(f, prefs) {
+      const b = baseCost(f);
+      return b == null ? null : Math.round((b + hedgeCostAdd(f, prefs)) * 10000) / 10000;
+    }
+
     function scoreSortKey(f, slot, p, full) {
-      const fx = slot.equity && p.fx !== "ANY" ? (fxClass(f) === p.fx ? 0 : (fxClass(f) ? 2 : 1)) : 0;
-      const confRank = (f.data_confidence_pct ?? 100) >= V401.minConf ? 0 : 1;
+      const fx = slot.equity ? fxMatchRank(f, p.fx) : 0;
+      const confRank = effConf(f) >= V401.minConf ? 0 : 1;
       const isE = f.share_class === "E-Class";
       const eRank = p.preferE ? (isE && !full.has(f.amc) ? 0 : (isE ? 2 : 1)) : (isE && full.has(f.amc) ? 2 : 0);
-      const qScore = f.quality_score != null ? -f.quality_score : 999;
-      const cost = f.all_in_cost_pct ?? f.ter_pct ?? f.ter_est_pct ?? 99;
+      const q = rankQ(f, p);
+      const qScore = q != null ? -q : 999;
+      const cost = effCost(f, p) ?? 99;
       const aum = -(f.aum_thb_m ?? 0);
-      if (p.rankMode === "COST") return [fx, confRank, verdictRank(f.verdict), cost, qScore, eRank, aum];
+      if (p.rankMode === "COST") return [fx, confRank, verdictRank(effVerdict(f, p)), cost, qScore, eRank, aum];
       return [fx, confRank, eRank, qScore, cost, aum];
     }
 
@@ -2975,14 +3138,15 @@
       const weighted = (res || []).filter(r => r.pick && (r.slot.weight || 0) > 0);
       const totalW = weighted.reduce((s, r) => s + r.slot.weight, 0);
 
-      let wQual = 0, qualW = 0, wCost = 0, costW = 0, wTer = 0, terW = 0;
+      let wQual = 0, qualW = 0, wCost = 0, costW = 0, wTer = 0, terW = 0, wEff = 0, effW = 0, wRankQ = 0;
       let eqPct = 0, bondPct = 0, goldPct = 0;
-      let unhedgedPct = 0, hedgedOrThbPct = 0, unknownFxPct = 0;
+      let unhedgedPct = 0, hedgedOrThbPct = 0, unknownFxPct = 0, dynamicPct = 0;
 
       weighted.forEach(({ slot, pick }) => {
         const w = totalW > 0 ? (slot.weight / totalW) * 100 : 0;
-        if (pick.quality_score != null) { wQual += w * pick.quality_score; qualW += w; }
+        if (effQ(pick) != null) { wQual += w * effQ(pick); qualW += w; wRankQ += w * rankQ(pick, p); }
         if (pick.all_in_cost_pct != null) { wCost += w * pick.all_in_cost_pct; costW += w; }
+        if (p.hedgeCostOn && effCost(pick, p) != null) { wEff += w * effCost(pick, p); effW += w; }
         if (pick.ter_pct != null) { wTer += w * pick.ter_pct; terW += w; }
 
         if (slot.bucket === "GOLD") goldPct += w;
@@ -2994,6 +3158,7 @@
         const fx = fxClass(pick);
         if (flag === "3" || fx === "HEDGED") hedgedOrThbPct += w;
         else if (fx === "UNHEDGED") unhedgedPct += w;
+        else if (fx === "DYNAMIC") dynamicPct += w;
         else unknownFxPct += w;
       });
 
@@ -3026,6 +3191,9 @@
       return {
         qualityScore: qualW > 0 ? Math.round((wQual / qualW) * 10) / 10 : null,
         allInCostPct: costW > 0 ? Math.round((wCost / costW) * 1000) / 1000 : null,
+        effCostPct: p.hedgeCostOn && effW > 0 ? Math.round((wEff / effW) * 1000) / 1000 : null,
+        whatIfQualityScore: p.hedgeCostOn && qualW > 0 ? Math.round((wRankQ / qualW) * 10) / 10 : null,
+        hedgeCostPct: p.hedgeCostOn ? p.hedgeCostPct : null,
         terPct: terW > 0 ? Math.round((wTer / terW) * 1000) / 1000 : null,
         eqPct: Math.round(eqPct * 10) / 10,
         bondPct: Math.round(bondPct * 10) / 10,
@@ -3033,6 +3201,7 @@
         unhedgedPct: Math.round(unhedgedPct * 10) / 10,
         hedgedOrThbPct: Math.round(hedgedOrThbPct * 10) / 10,
         unknownFxPct: Math.round(unknownFxPct * 10) / 10,
+        dynamicPct: Math.round(dynamicPct * 10) / 10,
         maxOverlapPct,
         maxOverlapPair,
         amcs,
@@ -3114,7 +3283,7 @@
     function recommendedBundleVariants(base) {
       const b = normalizeBuilderPrefs({ ...base, rankMode: "QUALITY" });
       // FX variant = the opposite of what the quality bundle's equity picks already are (so it adds a real choice)
-      let fxAlt = b.fx === "HEDGED" ? "UNHEDGED" : "HEDGED";
+      let fxAlt = b.fx === "HEDGED" ? "UNHEDGED" : "HEDGED";      // UNHEDGED / UNHEDGED_DYNAMIC -> show a hedged alternative
       if (b.fx === "ANY") {
         const eqPicks = runBuilder({ ...b, amcMode: "ANY_BEST" }, {}).filter(r => r.pick && r.slot.equity).map(r => fxClass(r.pick));
         if (eqPicks.length && eqPicks.filter(x => x === "HEDGED").length * 2 >= eqPicks.length) fxAlt = "UNHEDGED";
@@ -3181,7 +3350,7 @@
             const xr = b.xr;
             const xrTxt = !xr ? "X-Ray: กำลังโหลดข้อมูล"
               : xr.insufficientData ? `X-Ray: ข้อมูล NAV ไม่พอ${xr.missingCodes?.length ? ` (${escapeHtml(xr.missingCodes.join(", "))})` : ""}`
-              : `X-Ray ${xr.overlapMonths} ด.${xr.ownMonths > xr.overlapMonths ? ` (ชุดนี้มีข้อมูล ${xr.ownMonths} ด.)` : ""}: CAGR ${fmtPct(xr.cagrPct)} · Vol ${fmtPct(xr.annVolPct)} · Sharpe ${xr.sharpe ?? "-"} · MDD ${fmtPct(xr.trueMddPct)}`;
+              : `X-Ray ${xr.overlapMonths} ด.${xr.ownMonths > xr.overlapMonths ? ` (ชุดนี้มีข้อมูล ${xr.ownMonths} ด.)` : ""}: CAGR ${fmtPct(xr.cagrPct)} · Vol ${fmtPct(xr.annVolPct)} · Sharpe ${xr.sharpe ?? "-"} · MDD ${fmtPct(xr.trueMddPct)} · DCA ติดลบนานสุด ${xr.dcaSeries.maxUnderwaterMonths} ด. / ลึกสุด ${fmtPct(xr.dcaSeries.maxLossVsCostPct)}`;
             return `
             <div class="rec-card p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 flex flex-col ${b.key === activeKey ? "rec-active" : ""}">
               <div class="flex items-start justify-between gap-2">
@@ -3191,12 +3360,14 @@
                 </div>
                 <div class="text-right">
                   <div class="text-sm font-bold text-slate-900">${s.qualityScore != null ? s.qualityScore : "-"}<span class="text-[10px] font-medium text-slate-500">/100</span></div>
+                  ${s.whatIfQualityScore != null ? `<div class="text-[10px] font-semibold text-amber-700" title="คะแนนเมื่อคิดต้นทุนจาก Effective Cost (ใช้จัดอันดับในแท็บนี้เท่านั้น)">What-if ${s.whatIfQualityScore}</div>` : ""}
                   <div class="text-[10px] text-slate-500">ต้นทุน ${fmtPct(s.allInCostPct)}/ปี</div>
+                  ${s.effCostPct != null ? `<div class="text-[10px] font-semibold text-amber-700" title="All-in จริง + ค่า hedge สมมติ ${s.hedgeCostPct}%/ปี">Effective ${fmtPct(s.effCostPct)}/ปี</div>` : ""}
                 </div>
               </div>
               ${b.sameAs ? `<div class="text-[11px] text-slate-500">ผลลัพธ์เหมือนชุด "${escapeHtml(b.sameAs)}"</div>` : `
               <div class="space-y-0.5 text-[11px]">
-                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold ${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? "rec-diff" : "text-slate-800"} hover:text-emerald-700 hover:underline truncate" title="${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? `ต่างจากชุดคุณภาพสูงสุด (${escapeHtml(refPicks[x.key])})` : ""}">${escapeHtml(x.code)}</button><span class="text-slate-500 whitespace-nowrap">${x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
+                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold ${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? "rec-diff" : "text-slate-800"} hover:text-emerald-700 hover:underline truncate" title="${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? `ต่างจากชุดคุณภาพสูงสุด (${escapeHtml(refPicks[x.key])})` : ""}">${escapeHtml(x.code)}</button><span class="text-slate-500 whitespace-nowrap"${x.fund.proxy_quality ? ` title="ยืมข้อมูลจาก ${escapeHtml(x.fund.proxy_quality.from)} (Proxy จากกองพี่)"` : ""}>${x.fund.proxy_quality ? `Q ${Math.round(x.fund.proxy_quality.quality)}ᵖ` : x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
               </div>`}
               <div class="text-[10px] text-slate-500">บลจ. ${s.amcs.length} (${escapeHtml(s.amcs.join(", "))}) · ไม่ hedge ${Math.round(s.unhedgedPct ?? 0)}% · ซ้อนสูงสุด ${fmtPct(s.maxOverlapPct, 1)}</div>
               <div class="text-[10px] text-slate-500">${xrTxt}</div>
@@ -3228,7 +3399,8 @@
           weight: r.slot.weight,
           code: r.pick ? r.pick.code : null,
           amc: r.pick ? r.pick.amc : null,
-          quality_score: r.pick ? r.pick.quality_score : null,
+          quality_score: r.pick ? (effQ(r.pick) ?? null) : null,
+          proxy_from: r.pick?.proxy_quality?.from || null,
           all_in_cost_pct: r.pick ? r.pick.all_in_cost_pct : null
         }))
       };
@@ -3261,7 +3433,7 @@
         </tr>`;
 
       const fundsList = snap => snap ? snap.slots.map(s =>
-        `<div class="text-[11px]"><span class="text-slate-400">${escapeHtml(s.key)}:</span> <strong class="text-slate-800">${escapeHtml(s.code || "-")}</strong>${s.quality_score != null ? ` <span class="text-emerald-700">(Q ${s.quality_score.toFixed(1)})</span>` : ""}</div>`
+        `<div class="text-[11px]"><span class="text-slate-400">${escapeHtml(s.key)}:</span> <strong class="text-slate-800">${escapeHtml(s.code || "-")}</strong>${s.quality_score != null ? ` <span class="text-emerald-700">(Q ${s.quality_score.toFixed(1)}${s.proxy_from ? ` · proxy จาก ${escapeHtml(s.proxy_from)}` : ""})</span>` : ""}</div>`
       ).join("") : "-";
 
       const spillTxt = snap => !snap ? "-" : (snap.spillover.length
@@ -3286,8 +3458,9 @@
             <tbody>
               ${row("Weighted Quality Score", sA ? `<strong class="text-emerald-700">${fmtVal(sA.qualityScore, "/100")}</strong>` : "-", sB ? `<strong class="text-emerald-700">${fmtVal(sB.qualityScore, "/100")}</strong>` : "-")}
               ${row("Weighted All-in Cost", sA ? `${fmtVal(sA.allInCostPct?.toFixed(2), "%/ปี")} <span class="text-slate-400">(TER ${fmtVal(sA.terPct?.toFixed(2), "%")})</span>` : "-", sB ? `${fmtVal(sB.allInCostPct?.toFixed(2), "%/ปี")} <span class="text-slate-400">(TER ${fmtVal(sB.terPct?.toFixed(2), "%")})</span>` : "-")}
+              ${(sA?.effCostPct != null || sB?.effCostPct != null) ? row("Effective Cost (what-if hedge)", sA?.effCostPct != null ? `<span class="text-amber-700">${fmtVal(sA.effCostPct.toFixed(2), "%/ปี")}</span> <span class="text-slate-400">(สมมติ ${sA.hedgeCostPct}%)</span>` : "ปิดอยู่ตอนบันทึก", sB?.effCostPct != null ? `<span class="text-amber-700">${fmtVal(sB.effCostPct.toFixed(2), "%/ปี")}</span> <span class="text-slate-400">(สมมติ ${sB.hedgeCostPct}%)</span>` : "ปิดอยู่ตอนบันทึก") : ""}
               ${row("สัดส่วน หุ้น / หนี้ / ทอง", sA ? `${sA.eqPct}% / ${sA.bondPct}% / ${sA.goldPct}%` : "-", sB ? `${sB.eqPct}% / ${sB.bondPct}% / ${sB.goldPct}%` : "-")}
-              ${row("FX (Unhedged / Hedged+THB)", sA ? `${sA.unhedgedPct}% / ${sA.hedgedOrThbPct}%` : "-", sB ? `${sB.unhedgedPct}% / ${sB.hedgedOrThbPct}%` : "-")}
+              ${row("FX (Unhedged / Dynamic / Hedged+THB)", sA ? `${sA.unhedgedPct}% / ${sA.dynamicPct ?? 0}% / ${sA.hedgedOrThbPct}%` : "-", sB ? `${sB.unhedgedPct}% / ${sB.dynamicPct ?? 0}% / ${sB.hedgedOrThbPct}%` : "-")}
               ${row("Max Pairwise Overlap", sA ? `${sA.maxOverlapPct}% <span class="text-[10px] text-slate-400">(${escapeHtml(sA.maxOverlapPair)})</span>` : "-", sB ? `${sB.maxOverlapPct}% <span class="text-[10px] text-slate-400">(${escapeHtml(sB.maxOverlapPair)})</span>` : "-")}
               ${row("จำนวน บลจ.", sA ? `${sA.amcs.length} (${escapeHtml(sA.amcs.join(", "))})` : "-", sB ? `${sB.amcs.length} (${escapeHtml(sB.amcs.join(", "))})` : "-")}
               ${row("E-Class Spillover", spillTxt(a), spillTxt(b))}
@@ -3303,11 +3476,14 @@
       if (opts.withVerdict) bits.push(`ผล ${verdictText(f)}${f.verdict === "INCOMPLETE" && f.incomplete_reason ? ` (${f.incomplete_reason})` : ""}`);
       if (f.quality_score != null) bits.push(`Q ${qText(f)}/100 (${f.data_confidence_pct ?? 0}%)`);
       if (f.all_in_cost_pct != null) bits.push(`All-in ${isTerUpperBound(f) ? "≤" : ""}${Number(f.all_in_cost_pct).toFixed(2)}%`);
+      if (state.builder?.hedgeCostOn && baseCost(f) != null) bits.push(`Effective ${effCost(f, state.builder).toFixed(2)}% (+hedge ${hedgeCostAdd(f, state.builder).toFixed(2)})`);
       bits.push(terText(f));
       if (f.td_pct != null) bits.push(`TD ${f.td_pct > 0 ? "+" : ""}${f.td_pct.toFixed(2)}%/ปี`);
       if (f.max_dd_5y_pct != null) bits.push(`MDD5Y ${f.max_dd_5y_pct.toFixed(1)}%`);
       if (f.aum_thb_m != null) bits.push(`AUM ${Math.round(f.aum_thb_m).toLocaleString("th-TH")} ลบ.`);
-      if (f.fx_hedging_pct != null) bits.push(`FX hedge ${f.fx_hedging_pct.toFixed(0)}%`);
+      if (fxClass(f)) bits.push(`FX ${FX_BADGE[fxClass(f)].label}${f.fx_hedging_pct != null ? ` (hedge ${f.fx_hedging_pct.toFixed(0)}%)` : ""}`);
+      else if (f.fx_hedging_pct != null) bits.push(`FX hedge ${f.fx_hedging_pct.toFixed(0)}%`);
+      if (f.proxy_quality) bits.push(`Proxy Q ${f.proxy_quality.quality.toFixed(1)} (${f.proxy_quality.conf}%) จาก ${f.proxy_quality.from}`);
       bits.push(f.share_class || "-");
       if (opts.withProfile && f.overlap_profile) bits.push(f.overlap_profile);
       return bits;
@@ -3324,10 +3500,14 @@
           </div>`;
         const ovCls = summary.maxOverlapPct >= 80 ? "text-rose-700" : "text-emerald-700";
         sumBar.innerHTML = [
-          kpi("Weighted Quality", summary.qualityScore != null ? `${summary.qualityScore}/100` : "-", sub0, "text-emerald-700"),
-          kpi("Weighted All-in Cost", summary.allInCostPct != null ? `${summary.allInCostPct.toFixed(2)}%/ปี` : "-", summary.terPct != null ? `TER เฉลี่ย ${summary.terPct.toFixed(2)}%` : "รวม WHT & ค่าซื้อ", "text-cyan-300"),
+          kpi("Weighted Quality", summary.qualityScore != null ? `${summary.qualityScore}/100` : "-",
+            summary.whatIfQualityScore != null ? `<span class="text-amber-700 font-semibold">What-if ${summary.whatIfQualityScore}/100</span> (ด้านต้นทุนใช้ Effective)` : sub0, "text-emerald-700"),
+          kpi("Weighted All-in Cost", summary.allInCostPct != null ? `${summary.allInCostPct.toFixed(2)}%/ปี` : "-",
+            summary.effCostPct != null
+              ? `<span class="text-amber-700 font-semibold">Effective ${summary.effCostPct.toFixed(2)}%/ปี</span> (สมมติ hedge ${summary.hedgeCostPct}%/ปี)${summary.terPct != null ? ` · TER ${summary.terPct.toFixed(2)}%` : ""}`
+              : (summary.terPct != null ? `TER เฉลี่ย ${summary.terPct.toFixed(2)}%` : "รวม WHT & ค่าซื้อ"), "text-cyan-300"),
           kpi("สัดส่วนจริงของชุด", `${summary.eqPct}/${summary.bondPct}/${summary.goldPct}`, "หุ้น / หนี้ / ทอง (%)", "text-slate-900"),
-          kpi("FX Exposure", `${summary.unhedgedPct}% Unhedged`, `Hedged/THB ${summary.hedgedOrThbPct}%`, "text-indigo-700"),
+          kpi("FX Exposure", `${summary.unhedgedPct}% Unhedged`, `Dynamic ${summary.dynamicPct ?? 0}% · Hedged/THB ${summary.hedgedOrThbPct}%`, "text-indigo-700"),
           kpi("Max Overlap ในชุด", `${summary.maxOverlapPct}%`, escapeHtml(summary.maxOverlapPair), ovCls),
           kpi("บลจ. & ลดหย่อนภาษี", `${summary.amcs.length} บลจ.`, escapeHtml(summary.amcs.join(", ") || "-") + (summary.fallbackCount ? ` (ผ่อนปรน ${summary.fallbackCount})` : ""), "text-slate-900")
         ].join("");
@@ -3352,7 +3532,7 @@
                       ? `<span class="text-[11px] font-semibold text-indigo-700">คาดว่าชนเพดานใน ~${sp.monthsToCap} เดือน</span>`
                       : `<span class="text-[11px] text-slate-500">ใส่ยอด DCA เพื่อคำนวณจำนวนเดือน</span>`);
                   const ovHtml = sp.overflowPicks.map(op => op.overflow
-                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${qText(op.overflow)} · ${escapeHtml(op.overflow.share_class)} · ${fxClass(op.overflow) === "HEDGED" ? "hedge" : fxClass(op.overflow) === "UNHEDGED" ? "ไม่ hedge" : "FX ไม่ทราบ"})${op.fxMismatch ? ` <span class="text-amber-700 font-semibold">⚠ ค่าเงินต่างจาก ${escapeHtml(op.sourceCode)} (${op.fxSrc === "HEDGED" ? "hedge" : "ไม่ hedge"}) — ไม่มีตัวเลือกที่ตรงกัน</span>` : ""}</div>`
+                    ? `<div class="text-[11px] mt-1">รับไม้ต่อจาก <strong>${escapeHtml(op.sourceCode)}</strong> → <button type="button" data-inspect="${escapeHtml(op.overflow.code)}" class="inspect-trigger font-bold text-emerald-700 hover:underline">${escapeHtml(op.overflow.code)}</button> (Q ${qText(op.overflow)} · ${escapeHtml(op.overflow.share_class)} · ${fxLabelTh(fxClass(op.overflow))})${op.fxMismatch ? ` <span class="text-amber-700 font-semibold">⚠ ค่าเงินต่างจาก ${escapeHtml(op.sourceCode)} (${fxLabelTh(op.fxSrc)}) — ไม่มีตัวเลือกที่ตรงกัน</span>` : ""}</div>`
                     : `<div class="text-[11px] mt-1 text-slate-500">ยังไม่มีกองรับไม้ต่อที่ไม่ใช่ E-Class สำหรับ ${escapeHtml(op.sourceCode)}</div>`
                   ).join("");
                   return `
@@ -3383,6 +3563,11 @@
       setVal("bAmcMode", p.amcMode); setVal("bLumpSum", p.lumpSum); setVal("bRmfQuota", p.rmfQuota); setVal("bEsgQuota", p.esgQuota);
       const prefEl = document.getElementById("bPreferE");
       if (prefEl) prefEl.checked = !!p.preferE;
+      const hcOn = document.getElementById("bHedgeCostOn");
+      if (hcOn) hcOn.checked = !!p.hedgeCostOn;
+      setVal("bHedgeCostPct", p.hedgeCostPct);
+      const hcRow = document.getElementById("bHedgeCostRow");
+      if (hcRow) hcRow.classList.toggle("hedge-on", !!p.hedgeCostOn);
       const bondLbl = document.getElementById("bBondComputed");
       if (bondLbl) bondLbl.textContent = `หนี้ ${Math.max(0, 100 - p.eq - p.gold)}%`;
 
@@ -3421,12 +3606,12 @@
           : (others.length ? `<span class="text-[11px] font-semibold text-amber-700">↔ ต่างจากที่ถือ (${escapeHtml(others.join(", "))})</span>`
                            : `<span class="text-[11px] font-semibold text-indigo-700">＋ ยังไม่มีในพอร์ต</span>`);
         const alts = r.alts.map(a => `<button type="button" class="builder-alt text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${qText(a)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span></button>`).join("");
+            data-slot="${s.key}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.proxy_quality ? `Q ${a.proxy_quality.quality.toFixed(1)} (proxy)` : a.quality_score != null ? `Q ${qText(a)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span> <span class="text-[10px] text-slate-400">${FX_BADGE[fxClass(a)]?.label || ""}</span></button>`).join("");
         return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">${head}
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-bold text-emerald-700">${escapeHtml(f.code)}</span>
             <span class="text-[10px] font-semibold text-slate-500">(${escapeHtml(f.amc)})</span>
-            ${qualityBadgeHtml(f)}
+            ${qualityBadgeHtml(f)}${proxyChip(f)}
             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
             ${status}
             <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12-Gate</button>
@@ -3444,7 +3629,7 @@
 
       const note = document.getElementById("builderNote");
       const scanned = (state.universe?.funds || []).length;
-      note.textContent = `คัดจาก ${scanned} กองที่สแกนแล้ว · เกณฑ์: ผ่านด่านโครงสร้าง → ฝั่งหุ้น/ทองซ้อนกัน < 80% → ข้อมูลครบ ≥ ${V401.minConf}% → E-Class → ${state.builder?.rankMode === "COST" ? "ต้นทุนรวมต่ำสุด → คะแนนคุณภาพ" : "คะแนนคุณภาพสูงสุด → ต้นทุนรวมต่ำสุด"}`;
+      note.textContent = `คัดจาก ${scanned} กองที่สแกนแล้ว · เกณฑ์: ผ่านด่านโครงสร้าง → ค่าเงินตามที่เลือก → ฝั่งหุ้น/ทองซ้อนกัน < 80% → ข้อมูลครบ ≥ ${V401.minConf}% (กองเปิดใหม่ยืมข้อมูลจากกองพี่ Master + ค่าเงินเดียวกันได้) → E-Class → ${state.builder?.rankMode === "COST" ? "ต้นทุนรวมต่ำสุด → คะแนนคุณภาพ" : "คะแนนคุณภาพสูงสุด → ต้นทุนรวมต่ำสุด"}`;
       document.getElementById("builderReplaceBtn").textContent = state.builderConfirm ? "กดอีกครั้งเพื่อยืนยันแทนที่ทั้งหมด" : "แทนที่พอร์ตทั้งหมด";
       renderBundleCompare();
       renderQuantXray();
@@ -3564,6 +3749,8 @@
       // Also simulate DCA curve over same commonIdx
       let dcaVals = targetW.map(() => 0);
       let dcaInvestedTotal = 0;
+      // v4.1.0: DCA staying power — how long and how deep the plan sat below the money put in
+      let underwaterRun = 0, maxUnderwaterMonths = 0, maxLossVsCost = 0;
       const dcaValues = [];
       const dcaInvested = [];
 
@@ -3590,8 +3777,15 @@
         lumpMonths.push(ym);
         lumpValues.push(Math.round(newLump));
         investedLump.push(initialLump);
-        dcaValues.push(Math.round(dcaVals.reduce((s, v) => s + v, 0)));
+        const dcaNow = dcaVals.reduce((s, v) => s + v, 0);
+        dcaValues.push(Math.round(dcaNow));
         dcaInvested.push(Math.round(dcaInvestedTotal));
+        if (dcaInvestedTotal > 0) {
+          const vsCost = dcaNow / dcaInvestedTotal - 1;
+          if (vsCost < maxLossVsCost) maxLossVsCost = vsCost;
+          underwaterRun = vsCost < 0 ? underwaterRun + 1 : 0;
+          if (underwaterRun > maxUnderwaterMonths) maxUnderwaterMonths = underwaterRun;
+        }
       });
 
       const T = portRets.length;
@@ -3631,7 +3825,8 @@
         divBenefitPct,
         months: lumpMonths,
         lumpSeries: { values: lumpValues, invested: investedLump, finalValue: endLump, gainPct: Math.round(((endLump / initialLump) - 1) * 1000) / 10 },
-        dcaSeries: { values: dcaValues, invested: dcaInvested, finalValue: dcaFinal, totalInvested: dcaInvestedTotal, gainPct: Math.round(dcaGainPct * 10) / 10 }
+        dcaSeries: { values: dcaValues, invested: dcaInvested, finalValue: dcaFinal, totalInvested: dcaInvestedTotal, gainPct: Math.round(dcaGainPct * 10) / 10,
+                     maxUnderwaterMonths, maxLossVsCostPct: Math.round(maxLossVsCost * 10000) / 100 }
       };
     }
 
@@ -3672,6 +3867,7 @@
       if (!box) return;
       if (!xray || !xray.items || !xray.items.length) {
         box.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">ยังไม่มีรายการกองทุนสำหรับคำนวณ Correlation</div>`;
+        renderCorrReading(null);       // v4.1.0: clear the previous bundle's reading
         return;
       }
       const items = xray.items;
@@ -3825,7 +4021,11 @@
             kpi("Annualized Volatility", `${xr.annVolPct.toFixed(2)}%`, cmpSub(xr.annVolPct, xrB?.annVolPct?.toFixed(2), "%") || "ความผันผวนรายปี (SD × √12)", "text-cyan-300"),
             kpi("Sharpe Ratio", xr.sharpe != null ? xr.sharpe.toFixed(2) : "-", cmpSub(xr.sharpe, xrB?.sharpe?.toFixed(2), "") || `Rf = ${opts.riskFreeRate.toFixed(2)}%/ปี`, "text-indigo-700"),
             kpi("True Portfolio MDD", `${xr.trueMddPct.toFixed(2)}%`, cmpSub(xr.trueMddPct, xrB?.trueMddPct?.toFixed(2), "%") || `เฉลี่ยรายกอง ${xr.weightedAvgMddPct.toFixed(2)}%`, "text-rose-700"),
-            kpi("Diversification Benefit", `${xr.divBenefitPct >= 0 ? "+" : ""}${xr.divBenefitPct.toFixed(2)}%`, cmpSub(xr.divBenefitPct, xrB?.divBenefitPct?.toFixed(2), "%") || "ลด Max Drawdown จริงเทียบถือแยก", xr.divBenefitPct >= 0 ? "text-emerald-700" : "text-amber-700")
+            kpi("Diversification Benefit", `${xr.divBenefitPct >= 0 ? "+" : ""}${xr.divBenefitPct.toFixed(2)}%`, cmpSub(xr.divBenefitPct, xrB?.divBenefitPct?.toFixed(2), "%") || "ลด Max Drawdown จริงเทียบถือแยก", xr.divBenefitPct >= 0 ? "text-emerald-700" : "text-amber-700"),
+            kpi("Max Underwater (DCA)", `${xr.dcaSeries.maxUnderwaterMonths} เดือน`,
+              cmpSub(null, xrB?.dcaSeries?.maxUnderwaterMonths, " เดือน") || "นานสุดติดต่อกันที่มูลค่าพอร์ต < เงินต้นที่ DCA สะสม", "text-amber-700"),
+            kpi("Max Loss vs Cost (DCA)", `${xr.dcaSeries.maxLossVsCostPct.toFixed(2)}%`,
+              cmpSub(null, xrB?.dcaSeries?.maxLossVsCostPct?.toFixed(2), "%") || "ติดลบลึกสุดเทียบเงินต้นสะสม (ต่างจาก MDD ที่วัดจากยอดสูงสุด)", "text-rose-700")
           ].join("");
         }
       }
@@ -4051,7 +4251,7 @@
       const fx = fxClass(f);
       return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${escapeHtml(verdictText(f))}</span>
         ${f.quality_score != null ? `<span class="text-emerald-700 font-semibold">Q ${qText(f)}${f.verdict === "INCOMPLETE" ? "?" : ""}</span>` : ""}
-        <span class="text-slate-500">${escapeHtml(CAT_LABELS[f.category] || f.category || "")} · ${escapeHtml(f.amc || "")}${fx ? ` · ${fx === "HEDGED" ? "Hedged" : "Unhedged"}` : ""}${f.all_in_cost_pct != null ? ` · ต้นทุน ~${Number(f.all_in_cost_pct).toFixed(2)}%` : ""}</span>`;
+        <span class="text-slate-500">${escapeHtml(CAT_LABELS[f.category] || f.category || "")} · ${escapeHtml(f.amc || "")}${fx ? ` · ${FX_BADGE[fx]?.label || fx}` : ""}${f.all_in_cost_pct != null ? ` · ต้นทุน ~${Number(f.all_in_cost_pct).toFixed(2)}%` : ""}</span>`;
     }
 
     function renderCustomRows() {
@@ -4109,6 +4309,7 @@
             <tbody>
               ${row("คะแนนคุณภาพเฉลี่ยถ่วงน้ำหนัก", q(comb), q(mine), better(comb.qualityScore, mine.qualityScore, true))}
               ${row("ต้นทุนรวมเฉลี่ย (All-in)", c(comb), c(mine), better(comb.allInCostPct, mine.allInCostPct, false))}
+              ${comb.effCostPct != null || mine.effCostPct != null ? row(`Effective Cost (สมมติ hedge ${comb.hedgeCostPct ?? mine.hedgeCostPct}%/ปี)`, comb.effCostPct != null ? `${comb.effCostPct.toFixed(2)}%/ปี` : "-", mine.effCostPct != null ? `${mine.effCostPct.toFixed(2)}%/ปี` : "-", better(comb.effCostPct, mine.effCostPct, false)) : ""}
               ${row("หุ้น / หนี้ / ทอง", `${comb.eqPct}% / ${comb.bondPct}% / ${comb.goldPct}%`, `${mine.eqPct}% / ${mine.bondPct}% / ${mine.goldPct}%`)}
               ${row("ค่าเงิน Unhedged / Hedged+THB", `${comb.unhedgedPct}% / ${comb.hedgedOrThbPct}%`, `${mine.unhedgedPct}% / ${mine.hedgedOrThbPct}%`)}
               ${row("ซ้อนกันสูงสุด", `${Math.round(comb.maxOverlapPct)}% <span class="text-slate-400">(${escapeHtml(comb.maxOverlapPair)})</span>`, `${Math.round(mine.maxOverlapPct)}% <span class="text-slate-400">(${escapeHtml(mine.maxOverlapPair)})</span>`, better(comb.maxOverlapPct, mine.maxOverlapPct, false))}
@@ -4138,7 +4339,7 @@
         : (others.length ? `<span class="text-[11px] font-semibold text-amber-700">↔ ต่างจากที่ถือ (${escapeHtml(others.join(", "))})</span>`
                          : `<span class="text-[11px] font-semibold text-indigo-700">＋ ยังไม่มีในพอร์ต</span>`);
       const alts = r.alts.map(a => `<button type="button" class="custom-alt text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
-          data-custom-idx="${s.rowIdx}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.quality_score != null ? `Q ${qText(a)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span></button>`).join("");
+          data-custom-idx="${s.rowIdx}" data-code="${escapeHtml(a.code)}" title="${escapeHtml(fundMetrics(a).join(" · "))}">${escapeHtml(a.code)} <span class="text-emerald-700 font-semibold">${a.proxy_quality ? `Q ${a.proxy_quality.quality.toFixed(1)} (proxy)` : a.quality_score != null ? `Q ${qText(a)}${a.verdict === "INCOMPLETE" ? "?" : ""}` : verdictText(a)}</span> <span class="text-[10px] text-slate-400">${FX_BADGE[fxClass(a)]?.label || ""}</span></button>`).join("");
       return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">${head}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-bold text-emerald-700">${escapeHtml(f.code)}</span>
@@ -4252,7 +4453,7 @@
       res.forEach(r => lines.push(`- ${r.pick.code} ${r.slot.weight}% (${r.pick.amc}) · ${fundMetrics(r.pick, { withProfile: true, withVerdict: true }).join(" · ")}`));
       state.customCombo.filter(r => r.code && !fundByCode(r.code)).forEach(r => lines.push(`- ${r.code} ${r.weight}% · ไม่พบในระบบ`));
       lines.push("");
-      lines.push(`[สรุปชุด] คุณภาพเฉลี่ย ${mine.qualityScore ?? "-"}/100 · ต้นทุนรวม ${mine.allInCostPct != null ? mine.allInCostPct.toFixed(2) + "%/ปี" : "-"} · หุ้น/หนี้/ทอง ${mine.eqPct}/${mine.bondPct}/${mine.goldPct}% · Unhedged ${mine.unhedgedPct}% · ซ้อนสูงสุด ${Math.round(mine.maxOverlapPct)}% (${mine.maxOverlapPair}) · บลจ. ${mine.amcs.join(", ")}`);
+      lines.push(`[สรุปชุด] คุณภาพเฉลี่ย ${mine.qualityScore ?? "-"}/100 · ต้นทุนรวม ${mine.allInCostPct != null ? mine.allInCostPct.toFixed(2) + "%/ปี" : "-"}${mine.effCostPct != null ? ` (Effective ${mine.effCostPct.toFixed(2)}%/ปี เมื่อสมมติค่า hedge ${mine.hedgeCostPct}%/ปี)` : ""} · หุ้น/หนี้/ทอง ${mine.eqPct}/${mine.bondPct}/${mine.goldPct}% · Unhedged ${mine.unhedgedPct}% · ซ้อนสูงสุด ${Math.round(mine.maxOverlapPct)}% (${mine.maxOverlapPair}) · บลจ. ${mine.amcs.join(", ")}`);
       lines.push("");
       lines.push(CUSTOM_ANSWER_FORMAT);
       return lines.join("\n");
@@ -4330,7 +4531,7 @@
         if (f && bad) lines.push(`    ข้อสังเกต: ${bad}`);
       });
       lines.push("");
-      lines.push(`[ผลคัดจาก Hybrid Portfolio Combiner] Weighted Quality ${sum.qualityScore ?? "-"}/100 · Weighted All-in ${sum.allInCostPct != null ? sum.allInCostPct.toFixed(2) + "%/ปี" : "-"} · Max Overlap ${sum.maxOverlapPct}% (${sum.maxOverlapPair}) · FX Unhedged ${sum.unhedgedPct}%`);
+      lines.push(`[ผลคัดจาก Hybrid Portfolio Combiner] Weighted Quality ${sum.qualityScore ?? "-"}/100 · Weighted All-in ${sum.allInCostPct != null ? sum.allInCostPct.toFixed(2) + "%/ปี" : "-"}${sum.effCostPct != null ? ` (Effective ${sum.effCostPct.toFixed(2)}%/ปี เมื่อสมมติค่า hedge ${sum.hedgeCostPct}%/ปี)` : ""} · Max Overlap ${sum.maxOverlapPct}% (${sum.maxOverlapPair}) · FX Unhedged ${sum.unhedgedPct}%`);
       res.forEach(r => {
         if (!r.pick) { lines.push(`- ${r.slot.label}: ไม่พบกองที่ตรงเงื่อนไข`); return; }
         lines.push(`- ${r.slot.label}${r.slot.weight != null ? ` (เป้า ${r.slot.weight.toFixed(0)}%)` : ""}: ${r.pick.code} (${r.pick.amc}) · ${fundMetrics(r.pick, { withProfile: true, withVerdict: true }).join(" · ")}`);
@@ -4363,7 +4564,10 @@
         lumpSum: gEl("bLumpSum")?.value,
         rmfQuota: gEl("bRmfQuota")?.value,
         esgQuota: gEl("bEsgQuota")?.value,
-        preferE: gEl("bPreferE")?.checked
+        preferE: gEl("bPreferE")?.checked,
+        hedgeCostOn: gEl("bHedgeCostOn")?.checked,
+        hedgeCostPct: gEl("bHedgeCostPct")?.value,
+        rankMode: state.builder?.rankMode          // v4.2.1: not a form control — keep the chosen bundle's ranking
       };
       state.builder = normalizeBuilderPrefs(raw);
       setBuilderBase(state.builder);
@@ -4426,6 +4630,7 @@
           if (Array.isArray(uJson.funds) && uJson.funds.length) {
             state.universe = { ...uJson, funds: uJson.funds.map(scoreFundClient) };
             computeCategoryRanks(state.universe.funds);
+            applyCombinerProxies(state.universe.funds);
             state.changelogRaw = Array.isArray(cJson) ? cJson : [];
             state.changelog = changelogForHoldings(state.changelogRaw, state.holdings);
             loadedLive = true;
@@ -4453,7 +4658,8 @@
           const qv = rules.quality_score_v4 || {};
           V401.passMin = Number(qv.verdict_pass_min_quality ?? V401.passMin);
           V401.minConf = Number(qv.min_confidence_pct ?? V401.minConf);
-          if (state.universe?.funds) state.universe.funds = computeCategoryRanks(state.universe.funds.map(normalizeV401));
+          Object.assign(COST_ANCHORS, qv.cost_anchors_pct || {});
+          if (state.universe?.funds) state.universe.funds = applyCombinerProxies(computeCategoryRanks(state.universe.funds.map(normalizeV401)));
           const g = rules.gates_v2_8 || {};
           state.passMinGates = g.verdict_pass_min_gates ?? 9;
           state.passMaxCautionOrNodata = g.verdict_pass_max_caution_or_nodata ?? 2;
@@ -5064,6 +5270,11 @@
       computeCategoryRanks,
       migrateChangelogEntry,
       changelogForHoldings,
+      applyCombinerProxies,
+      effCost,
+      hedgeCostShare,
+      fxPeerNote,
+      BUILDER_PRESETS,
       buildRecommendedBundles,
       overlapBlocks,
       fxClass,

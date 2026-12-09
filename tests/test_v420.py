@@ -1,0 +1,162 @@
+"""v4.2.0 (Phase 2): same-FX peer re-basing of TD / peer return for UNHEDGED index funds."""
+import datetime
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import discover_and_sync as ds  # noqa: E402
+
+
+def fund(pid, fx, td=None, peer=None, period="3y", prof="SP500", cat="GLOBAL_US_INDEX", code=None):
+    return {"uid": f"{pid}|{code or pid}", "proj_id": pid, "code": code or f"{pid}-{fx[:2]}", "fx_class": fx,
+            "overlap_profile": prof, "category": cat, "management_style": "PN",
+            "td_pct": td, "td_period": period if td is not None else None,
+            "peer_diff_pct": peer, "peer_period": period if peer is not None else None}
+
+
+class TestFxPeerOffsets(unittest.TestCase):
+    def base_set(self, uh_td=(-3.0, -3.2, -2.8), other_td=(-0.5, -0.6, -0.4, -0.7)):
+        out = [fund(f"U{i}", "UNHEDGED", td=v) for i, v in enumerate(uh_td)]
+        out += [fund(f"H{i}", "HEDGED" if i % 2 else "DYNAMIC", td=v) for i, v in enumerate(other_td)]
+        return out
+
+    def test_offset_is_uh_median_minus_all_median(self):
+        off = ds.compute_fx_peer_offsets(self.base_set())
+        info = off[("td", "SP500", "3y", "UNHEDGED")]
+        # UH median -3.0, all 7 medians -> median -0.7
+        self.assertEqual((info["n"], info["ref_n"], info["median"], info["ref_median"]), (3, 7, -3.0, -0.7))
+        self.assertEqual(info["offset"], -2.3)
+        self.assertNotIn(("td", "SP500", "3y", "HEDGED"), off, "only UNHEDGED is re-based by default")
+
+    def test_needs_three_projects_on_both_sides(self):
+        self.assertEqual(ds.compute_fx_peer_offsets(self.base_set(uh_td=(-3.0, -3.2))), {})
+        self.assertEqual(ds.compute_fx_peer_offsets(self.base_set(other_td=(-0.5, -0.6))), {})
+
+    def test_classes_of_one_project_count_once(self):
+        funds = self.base_set(uh_td=(-3.0, -3.2))
+        funds.append(fund("U0", "UNHEDGED", td=-3.1, code="U0-UH-E"))          # second class, same project
+        self.assertEqual(ds.compute_fx_peer_offsets(funds), {}, "2 projects only, even with 3 classes")
+
+    def test_small_gap_is_real_tracking_not_fx(self):
+        funds = self.base_set(uh_td=(-0.4, -0.5, -0.3))
+        self.assertEqual(ds.compute_fx_peer_offsets(funds, min_offset=1.0), {})
+
+    def test_periods_and_indices_are_separate(self):
+        funds = self.base_set()
+        funds += [fund(f"X{i}", "HEDGED", td=-0.5, period="1y") for i in range(5)]
+        funds += [fund(f"N{i}", "DYNAMIC", td=-0.5, prof="NASDAQ100") for i in range(5)]
+        info = ds.compute_fx_peer_offsets(funds)[("td", "SP500", "3y", "UNHEDGED")]
+        self.assertEqual(info["ref_n"], 7)
+
+    def test_active_funds_are_not_peers(self):
+        funds = self.base_set()
+        funds += [dict(fund(f"A{i}", "DYNAMIC", td=-9.0), category="RMF", management_style="AM") for i in range(10)]
+        info = ds.compute_fx_peer_offsets(funds)[("td", "SP500", "3y", "UNHEDGED")]
+        self.assertEqual(info["ref_n"], 7, "active funds' TD is alpha, not tracking — excluded")
+
+
+class TestQualityScoreIntegration(unittest.TestCase):
+    def setUp(self):
+        self.rules = json.loads((ROOT / "config" / "radar_rules.json").read_text(encoding="utf-8"))
+        self.today = datetime.date(2026, 12, 9)
+
+    def score(self, funds):
+        for f in funds:
+            f.update({"ter_pct": 0.5, "frontend_fee_pct": 0.0, "aum_thb_m": 2000.0, "peer_bucket": "EQUITY",
+                      "max_dd_5y_pct": None, "regis_date": "2015-01-01"})
+        ds.compute_quality_scores(funds, self.rules, self.today)
+        return {f["code"]: f for f in funds}
+
+    def test_uh_fund_scored_on_adjusted_value_raw_kept(self):
+        funds = [fund(f"U{i}", "UNHEDGED", td=v, peer=p) for i, (v, p) in enumerate([(-3.0, -2.0), (-3.2, -2.5), (-2.8, -1.5)])]
+        funds += [fund(f"H{i}", "HEDGED", td=v, peer=p) for i, (v, p) in enumerate([(-0.5, 1.0), (-0.6, 1.5), (-0.4, 0.5), (-0.7, 2.0)])]
+        by = self.score(funds)
+        td = by["U0-UN"]["quality_breakdown"]["td"]
+        self.assertEqual(td["method"], "fx_peer")
+        self.assertEqual(td["raw"], -3.0, "raw SEC number unchanged")
+        self.assertEqual(td["adj"], -0.7)
+        self.assertEqual(td["score"], ds._lin_score(-0.7, 0.0, -2.5))
+        peer = by["U0-UN"]["quality_breakdown"]["peer_ret"]
+        self.assertEqual(peer["method"], "fx_peer")
+        self.assertEqual(by["H0-HE"]["quality_breakdown"]["td"]["method"], "absolute")
+        self.assertEqual(by["H0-HE"]["quality_breakdown"]["td"]["score"], ds._lin_score(-0.5, 0.0, -2.5))
+
+    def test_without_enough_peers_nothing_changes(self):
+        funds = [fund("U0", "UNHEDGED", td=-3.0), fund("H0", "HEDGED", td=-0.5)]
+        by = self.score(funds)
+        td = by["U0-UN"]["quality_breakdown"]["td"]
+        self.assertEqual((td["method"], td["score"]), ("absolute", ds._lin_score(-3.0, 0.0, -2.5)))
+        self.assertNotIn("adj", td)
+
+    def test_universe_breakdown_is_consistent(self):
+        doc = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))
+        rows = [(f, k) for f in doc["funds"] for k in ("td", "peer_ret")
+                if (f.get("quality_breakdown") or {}).get(k, {}).get("method") == "fx_peer"]
+        if not rows:
+            self.skipTest("universe.json not yet rescored by v4.2.0 (or no group qualifies)")
+        for f, k in rows:
+            e = f["quality_breakdown"][k]
+            self.assertEqual(f["fx_class"], "UNHEDGED")
+            self.assertAlmostEqual(e["adj"], round(e["raw"] - e["fx_peer"]["offset"], 2), places=2)
+            self.assertGreaterEqual(e["fx_peer"]["n"], 3)
+            self.assertGreaterEqual(abs(e["fx_peer"]["offset"]), 1.0)
+
+
+class TestV420Js(unittest.TestCase):
+    def test_v420_js_suite(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        res = subprocess.run([node, str(ROOT / "tests" / "test_v420.js")], cwd=str(ROOT), capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, f"v4.2.0 JS suite failed:\n{res.stdout}\n{res.stderr}")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestV421Fixes(unittest.TestCase):
+    """v4.2.1: factsheet 0.00 placeholders, periods longer than the fund's life, UHCRMF, carry-over only on outage."""
+
+    def perf(self, fund=None, bench=None, peer=None):
+        return {"fund": fund or {}, "bench": bench or {}, "peer": peer or {}, "pctl": {}}
+
+    def test_zero_placeholder_is_not_a_return(self):
+        m = ds.perf_metrics(self.perf(fund={"3y": 0.0, "1y": 12.4}, bench={"3y": 11.0, "1y": 13.0}, peer={"3y": 11.63, "1y": 9.0}))
+        self.assertEqual((m["td_period"], m["td_pct"]), ("1y", -0.6), "falls back to the 1y figure")
+        self.assertEqual((m["peer_period"], m["peer_diff_pct"]), ("1y", 3.4))
+
+    def test_period_longer_than_fund_life_is_ignored(self):
+        m = ds.perf_metrics(self.perf(fund={"3y": 5.0, "1y": 8.0}, peer={"3y": 4.0, "1y": 7.0}), max_years=1.7)
+        self.assertEqual(m["peer_period"], "1y")
+        self.assertEqual(ds.perf_metrics(self.perf(fund={"3y": 5.0}, peer={"3y": 4.0}), max_years=2.9), {})
+
+    def test_stored_impossible_period_dropped(self):
+        f = {"regis_date": "2025-04-01", "peer_diff_pct": -16.2, "peer_period": "3y", "td_pct": -1.9, "td_period": "1y",
+             "perf_carried_since": "2026-12-06"}
+        dropped = ds.drop_impossible_periods(f, datetime.date(2026, 12, 9))
+        self.assertEqual(dropped, ["peer_diff_pct:3y"])
+        self.assertIsNone(f["peer_diff_pct"])
+        self.assertEqual(f["td_pct"], -1.9)
+        self.assertEqual(f["perf_carried_since"], "2026-12-06", "td still carried")
+
+    def test_uhc_prefix_is_not_unhedged(self):
+        self.assertNotEqual(ds.fx_class_of({"code": "UHCRMF", "fx_hedging_pct": 92.5}), "UNHEDGED")
+        self.assertEqual(ds.fx_class_of({"code": "KT-S&P500-UHA"}), "UNHEDGED")
+        self.assertEqual(ds.fx_class_of({"code": "KT-GOLDUH-A"}), "UNHEDGED")
+
+    def test_carry_only_when_endpoint_was_empty(self):
+        prev = {"td_pct": -11.63, "td_period": "3y", "dividend_policy": "N"}
+        f = {"_perf_api": True, "_div_api": True}           # SEC answered, no figure for this class
+        self.assertFalse(ds.carry_perf(f, prev, None, "2026-12-09"))
+        self.assertIsNone(f.get("td_pct"))
+        self.assertNotIn("_perf_api", f)
+        self.assertNotIn("_div_api", f)
+        g = {"_perf_api": False, "_div_api": False}         # outage
+        self.assertTrue(ds.carry_perf(g, prev, None, "2026-12-09"))
+        self.assertEqual((g["td_pct"], g["dividend_policy"]), (-11.63, "N"))
