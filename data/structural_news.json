@@ -1,18 +1,18 @@
 {
   "schema_version": "4.1-structural-news",
-  "last_sync": "2026-12-09 08:20 ICT",
+  "last_sync": "2026-12-09 09:30 ICT",
   "mode": "live",
   "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
   "sources": {
     "sec_data": {
       "ok": true,
-      "items": 44,
-      "last_update": "2026-12-09 08:20 ICT",
+      "items": 45,
+      "last_update": "2026-12-09 09:30 ICT",
       "portfolio_or_related": 7
     },
     "sec_web": {
       "ok": false,
-      "checked_at": "2026-12-09 08:20 ICT",
+      "checked_at": "2026-12-09 09:30 ICT",
       "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
       "http_status": 403,
       "bytes": 0,
@@ -24,6 +24,25 @@
     }
   },
   "items": [
+    {
+      "id": "sig-fee_up-M07192569MAIN-20261209",
+      "date": "2026-12-09",
+      "type": "FEE_UP",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "DAOL-FPLUS",
+      "uid": "M0719_2569|main",
+      "amc": "DAOL",
+      "fund_category": "THAI_GLOBAL_BOND",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "ค่าธรรมเนียมรวม (TER) เพิ่มขึ้น: DAOL-FPLUS",
+      "summary": "TER 0.03% → 0.13% (+0.11)",
+      "impact": "ต้นทุนรวมต่อปีเปลี่ยน → คะแนนคุณภาพมิติต้นทุนเปลี่ยนตาม",
+      "old": 0.026,
+      "new": 0.133,
+      "url": "https://www.daolinvestment.co.th/downloads/fund/DAOL-FPLUS/DAOL-FPLUS_Prospectus.pdf?v=2"
+    },
     {
       "id": "sig-aum_floor-M02982567KKPUS500H-20261208",
       "date": "2026-12-08",

@@ -1,8 +1,27 @@
 {
   "schema_version": "1.0-structural-signals",
-  "last_update": "2026-12-09 08:20 ICT",
+  "last_update": "2026-12-09 09:30 ICT",
   "note": "การเปลี่ยนแปลงเชิงโครงสร้างจาก SEC Open Data (เทียบกับรอบซิงก์ก่อนหน้า)",
   "items": [
+    {
+      "id": "sig-fee_up-M07192569MAIN-20261209",
+      "date": "2026-12-09",
+      "type": "FEE_UP",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "DAOL-FPLUS",
+      "uid": "M0719_2569|main",
+      "amc": "DAOL",
+      "fund_category": "THAI_GLOBAL_BOND",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "ค่าธรรมเนียมรวม (TER) เพิ่มขึ้น: DAOL-FPLUS",
+      "summary": "TER 0.03% → 0.13% (+0.11)",
+      "impact": "ต้นทุนรวมต่อปีเปลี่ยน → คะแนนคุณภาพมิติต้นทุนเปลี่ยนตาม",
+      "old": 0.026,
+      "new": 0.133,
+      "url": "https://www.daolinvestment.co.th/downloads/fund/DAOL-FPLUS/DAOL-FPLUS_Prospectus.pdf?v=2"
+    },
     {
       "id": "sig-aum_floor-M02982567KKPUS500H-20261208",
       "date": "2026-12-08",
