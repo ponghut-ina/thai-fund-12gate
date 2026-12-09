@@ -117,6 +117,10 @@ if (scb && scb.quality_breakdown?.cost?.score != null) {
 
 // 6. same-FX peer note (pipeline breakdown) is explained in the modal
 assert.strictEqual(api.fxPeerNote({ method: "absolute" }), "");
+if (api.qualityBadgeHtml) {
+  assert(api.qualityBadgeHtml({ code: "TLUS500-UH-X", special_channel: true, quality_score: 70, verdict: "PASS", eligibility: "ELIGIBLE", data_confidence_pct: 100 }).includes("ช่องทางพิเศษ"), "special-channel chip");
+  assert(!api.qualityBadgeHtml({ code: "X", quality_score: 70, verdict: "PASS", eligibility: "ELIGIBLE", data_confidence_pct: 100 }).includes("ช่องทางพิเศษ"));
+}
 const note = api.fxPeerNote({ method: "fx_peer", adj: 0.64, fx_peer: { group: "GOLD · ไม่ hedge · 3y", n: 3, ref_n: 16, median: 2.06, ref_median: -0.17, offset: 2.23 } });
 assert(note.includes("+2.23%") && note.includes("+0.64%") && note.includes("3 โครงการ"), note);
 

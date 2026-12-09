@@ -160,3 +160,88 @@ class TestV421Fixes(unittest.TestCase):
         g = {"_perf_api": False, "_div_api": False}         # outage
         self.assertTrue(ds.carry_perf(g, prev, None, "2026-12-09"))
         self.assertEqual((g["td_pct"], g["dividend_policy"]), (-11.63, "N"))
+
+
+class TestV422SpecialClasses(unittest.TestCase):
+    """v4.2.2: a currency tag must not let institutional / portfolio-service classes in; X = retail special channel."""
+
+    def test_currency_classes(self):
+        cases = {
+            ("TLUS500-UH-X", "TLUS500-UH"): "General",      # WealthX 'Series X' retail class
+            ("ONE-GOLD-X-UH", "ONE-GOLD"): "General",       # ONE 'ชนิดช่องทางพิเศษ'
+            ("TLUS500-UH-I", "TLUS500-UH"): "OTHER",
+            ("TLUS500-UH-P", "TLUS500-UH"): "OTHER",
+            ("ES-GINCOME-UH-S", "ES-GINCOME-UH"): "OTHER",  # portfolio-service only
+            ("KKP PGE-UH", "KKP PGE-UH"): "General",
+            ("KKP G-UBOND-H", "KKP G-UBOND-H FUND"): "General",
+            ("TLUS500-UH-A", "TLUS500-UH"): "A-Class",
+            ("KKP US500-UH-E", "KKP US500-UH"): "E-Class",
+            ("FOO-UH-D", ""): "D-Class",
+        }
+        for (code, abbr), want in cases.items():
+            self.assertEqual(ds.detect_share_class(code, abbr), want, code)
+
+    def test_class_detail_cannot_admit_special_classes(self):
+        self.assertEqual(ds.detect_share_class("PRINCIPAL MYRFIUH-C", "PRINCIPAL MYRFIUH", "ชนิดไม่ป้องกันความเสี่ยงอัตราแลกเปลี่ยน"), "OTHER")
+        self.assertEqual(ds.detect_share_class("ABC", "ABC-UH", "ไม่ป้องกันความเสี่ยง สำหรับผู้ลงทุนสถาบัน"), "OTHER")
+
+    def test_special_channel_flag(self):
+        self.assertTrue(ds.is_special_channel_class("TLUS500-UH-X", "TLUS500-UH"))
+        self.assertTrue(ds.is_special_channel_class("ONE-GOLD-X-H", "ONE-GOLD"))
+        self.assertFalse(ds.is_special_channel_class("TLUS500-UH-A", "TLUS500-UH"))
+        self.assertFalse(ds.is_special_channel_class("TLUS500-UH-I", "TLUS500-UH"))
+
+    def test_universe_has_no_special_currency_classes(self):
+        doc = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))
+        if not str(doc.get("schema_version", "")).startswith(("4.2.2", "4.3", "5.")):
+            self.skipTest("universe.json not yet rescored by v4.2.2")
+        bad = [f["code"] for f in doc["funds"] if f.get("share_class") == "General" and not f.get("in_portfolio")
+               and (f.get("project_class_count") or 1) > 1 and ds.currency_class_rule(f["code"], f.get("proj_abbr_name")) == "OTHER"]
+        self.assertEqual(bad, [])
+
+    def test_seed_not_reapplied_after_reenrichment(self):
+        seed = {"since": "2026-12-06", "td_pct": 0.82, "td_period": "3y"}
+        prev_style = {"last_enriched": "2026-12-09T10:00:00+07:00"}    # enriched after the outage, no TD of its own
+        f = dict(prev_style)
+        row = seed if (f.get("last_enriched") or "")[:10] <= seed["since"] else None
+        ds.carry_perf(f, None, row, "2026-12-09")
+        self.assertIsNone(f.get("td_pct"))
+        g = {"last_enriched": "2026-12-06T09:00:00+07:00"}               # enriched during the outage
+        row = seed if (g.get("last_enriched") or "")[:10] <= seed["since"] else None
+        ds.carry_perf(g, None, row, "2026-12-09")
+        self.assertEqual(g["td_pct"], 0.82)
+
+
+class TestV422SeedCleanup(unittest.TestCase):
+    """Values a v4.2.1 daily / rescore run put back from the seed on a fund re-enriched after the outage are removed
+    by the next run, in live mode too (where the previous record is the same record)."""
+
+    def run_finalize(self, f, mode):
+        rules = json.loads((ROOT / "config" / "radar_rules.json").read_text(encoding="utf-8"))
+        overrides = ds.Overrides({})
+        pins = ds.Pins({"holdings": []}, overrides)
+        seed = {f["uid"]: {"since": "2026-12-06", "td_pct": 0.82, "td_period": "1y", "peer_diff_pct": 0.82, "peer_period": "1y"}}
+        prev = {f["uid"]: dict(f)}
+        out = ds.finalize([dict(f)], rules, overrides, pins, prev, {}, mode, "2026-12-10", today=datetime.date(2026, 12, 10),
+                          perf_seed=seed)
+        return out[0] if out else None
+
+    def test_stale_seed_values_removed(self):
+        base = {"uid": "M0860_2566|main", "proj_id": "M0860_2566", "code": "MGOV-Roll6M", "amc": "X", "category": "THAI_GLOBAL_BOND",
+                "share_class": "OTHER", "regis_date": "2023-01-01", "last_enriched": "2026-12-09T12:00:00+07:00",
+                "td_pct": 0.82, "td_period": "1y", "peer_diff_pct": 0.82, "peer_period": "1y", "perf_carried_since": "2026-12-06"}
+        for mode in ("daily", "discover"):
+            g = self.run_finalize(base, mode)
+            if g is None:
+                self.skipTest("fund filtered by scope rules in this config")
+            self.assertIsNone(g.get("td_pct"), mode)
+            self.assertNotIn("perf_carried_since", g, mode)
+
+    def test_outage_era_values_kept(self):
+        base = {"uid": "M0001_2560|main", "proj_id": "M0001_2560", "code": "ABC", "amc": "X", "category": "THAI_GLOBAL_BOND",
+                "share_class": "OTHER", "regis_date": "2015-01-01", "last_enriched": "2026-12-06T09:00:00+07:00",
+                "td_pct": 0.82, "td_period": "1y", "peer_diff_pct": 0.82, "peer_period": "1y", "perf_carried_since": "2026-12-06"}
+        g = self.run_finalize(base, "daily")
+        if g is None:
+            self.skipTest("fund filtered by scope rules in this config")
+        self.assertEqual(g.get("td_pct"), 0.82)

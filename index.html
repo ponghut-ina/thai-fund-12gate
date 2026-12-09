@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.2.1</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.2.2</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -218,7 +218,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.2.1 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.2.2 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -1131,13 +1131,15 @@
       const hfChip = elig === "HARD_FAIL"
         ? ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full badge-fail">HARD FAIL</span>`
         : "";
+      const channelChip = f.special_channel
+        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200" title="คลาสรายย่อยที่ซื้อได้เฉพาะช่องทาง/แอปที่ บลจ. กำหนด (เช่น Series X) — เช็คช่องทางซื้อใน Fact Sheet ก่อน">ช่องทางพิเศษ</span>` : "";
       const usdChip = isUsdClass(f)
         ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="ซื้อขายเป็นดอลลาร์ — ผู้ลงทุนรับความเสี่ยงค่าเงินเอง">คลาส USD</span>` : "";
       const estChip = f.ter_pct == null && f.ter_est_pct != null
         ? (isTerUpperBound(f)
           ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
           : ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${confChip}${hfChip}${usdChip}${estChip}`;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${channelChip}${confChip}${hfChip}${usdChip}${estChip}`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
     // E-Class, plus E-type classes filed under another class: SCBRM...(E) (RMF), SCBTB(ThaiESGE) (ThaiESG)
@@ -5274,6 +5276,7 @@
       effCost,
       hedgeCostShare,
       fxPeerNote,
+      qualityBadgeHtml,
       BUILDER_PRESETS,
       buildRecommendedBundles,
       overlapBlocks,

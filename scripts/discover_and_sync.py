@@ -40,7 +40,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.2.1-hybrid"
+SCHEMA_VERSION = "4.2.2-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -50,6 +50,10 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    "4.2.2-hybrid": ("อัปเดต v4.2.2: ตัดคลาสพิเศษที่หลุดเข้ามา (-UH-I, -UH-P, -UH-S, -C)",
+                     "กฎคลาสค่าเงินของ v4.1.0 ทำให้คลาสสำหรับผู้ลงทุนสถาบัน / บริการบริหารพอร์ต (เช่น TLUS500-UH-I, "
+                     "TLUS500-UH-P, ES-GINCOME-UH-S) เข้ามาในเรดาร์ — ตัดออกแล้ว · คลาส X (เช่น TLUS500-UH-X, ONE-GOLD-X-UH) "
+                     "เป็นคลาสรายย่อยที่ซื้อได้เฉพาะช่องทางพิเศษ จึงยังอยู่ พร้อมป้าย 'ช่องทางพิเศษ'"),
     "4.2.1-hybrid": ("อัปเดต v4.2.1: แก้ TD / ผลตอบแทนเทียบกลุ่มของกองอายุน้อยที่คำนวณจากช่องว่าง",
                      "Fact Sheet ใส่ผลตอบแทน 0.00% แทน 'ไม่มีข้อมูล' ในช่วง 3 ปี/5 ปีของกองที่อายุยังไม่ถึง ทำให้บางกองติดลบเทียบกลุ่ม −11% ถึง −24% "
                      "(เช่น กลุ่ม KT-… ที่เปิดปี 2024) — ตอนนี้ไม่นับช่วงที่ยาวกว่าอายุกอง และไม่นับค่า 0.00% · "
@@ -231,6 +235,49 @@ def asset_type(policy_desc):
     return "OTHER"
 
 
+CCY_TOKENS = {"UH", "H", "UNHEDGE", "UNHEDGED", "HEDGE", "HEDGED"}
+RETAIL_LETTERS = {"A", "E", "D", "R"}
+# Words in an SEC class detail that mark a class not sold to ordinary retail investors
+NON_RETAIL_DETAIL_RE = re.compile(r"สถาบัน|institution|สำรองเลี้ยงชีพ|provident|กลุ่มพิเศษ|บริหารพอร์ต|discretionary|asset allocation model")
+
+
+def class_suffix_tokens(code, abbr=""):
+    """Class tokens of a code. 'TLUS500-UH-I' / 'TLUS500-UH' -> ['I']; 'ONE-GOLD-X-UH' / 'ONE-GOLD' -> ['X', 'UH'].
+    When the project abbreviation is not a prefix of the code ('KKP G-UBOND-H' / 'KKP G-UBOND-H FUND'), only the
+    tokens after the last currency tag are class tokens."""
+    c, a = (code or "").upper().strip(), (abbr or "").upper().strip()
+    if a and c.startswith(a):
+        return [t for t in re.split(r"[-()\s]+", c[len(a):]) if t]
+    parts = [t for t in re.split(r"[-()\s]+", c) if t]
+    last = max((i for i, t in enumerate(parts) if t in CCY_TOKENS), default=None)
+    return parts[last + 1:] if last is not None else []
+
+
+def special_class_letters(code, abbr=""):
+    """Short class letters that are neither a currency tag nor a retail A/E/D/R letter ('I', 'P', 'S', 'C', 'X' ...)."""
+    return [t for t in class_suffix_tokens(code, abbr) if len(t) <= 2 and t not in CCY_TOKENS and t not in RETAIL_LETTERS]
+
+
+def currency_class_rule(code, abbr=""):
+    """v4.2.2. 'General' for a retail currency class (-UH, -H, (UH), and the special-channel X classes such as
+    TLUS500-UH-X / ONE-GOLD-X-UH that retail buys through one app), 'OTHER' for a class that carries a currency
+    tag but is meant for other investors (-UH-I institutional, -UH-P, -UH-S portfolio-service ...), None when the
+    code has no currency tag."""
+    c = (code or "").upper().strip()
+    tokens = [t for t in re.split(r"[-()\s]+", c) if t]
+    if not any(t in CCY_TOKENS for t in tokens):
+        return None
+    special = special_class_letters(c, abbr)
+    if not special or set(special) <= {"X"}:
+        return "General"
+    return "OTHER"
+
+
+def is_special_channel_class(code, abbr=""):
+    """Retail class sold only through a particular channel / app (the 'X' classes)."""
+    return "X" in special_class_letters(code, abbr) and currency_class_rule(code, abbr) == "General"
+
+
 def is_dividend_class_code(code_upper, class_detail_lower=""):
     """Dividend unit class inside a tax-wrapper project (Thai ESG / ESGX)."""
     c = (code_upper or "").upper().strip()
@@ -282,8 +329,12 @@ def detect_share_class(code, proj_abbr="", class_detail="", tax_type="", name=""
         return "D-Class"
     # Currency-variant retail classes ("KKP PGE-UH", "XYZ-H", "...(UH)") — accumulation or not is decided by
     # the SEC dividend policy in Gate 3, so they must not be dropped just for lacking an -A / -E suffix.
-    if re.search(r"(?:^|[-(\s])(UH|H|UNHEDGED?|HEDGED?)(?:$|[-)\s])", c) or "ป้องกันความเสี่ยง" in det or "hedg" in det \
-            or "อันเฮดจ์" in (name or ""):
+    # v4.2.2: but a currency tag next to another class letter (-UH-I, -UH-P, -UH-S) is a special class.
+    rule = currency_class_rule(c, abbr)
+    if rule:
+        return rule
+    if not special_class_letters(c, abbr) and not NON_RETAIL_DETAIL_RE.search(det) \
+            and ("ป้องกันความเสี่ยง" in det or "hedg" in det or "อันเฮดจ์" in (name or "")):
         return "General"
     return "OTHER"
 
@@ -2114,7 +2165,20 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
                     if f.get(k) is None and prev.get(k) is not None and prev.get("sync_mode_src") in LIVE_MODES:
                         f[k] = prev[k]
                         f["nav_stale"] = True
-        carry_perf(f, prev if mode in LIVE_MODES else None, perf_seed.get(f.get("uid")), today_iso)
+        # v4.2.2: the one-time seed only fills funds not re-enriched since the outage (a fund enriched later with the
+        # endpoint working keeps its own result, even when that result has no TD / peer figure)
+        seed_row = perf_seed.get(f.get("uid"))
+        carry_prev = prev if mode in LIVE_MODES else None
+        if seed_row and (f.get("last_enriched") or "")[:10] > (seed_row.get("since") or "")[:10]:
+            # ...and values that a v4.2.1 daily / rescore run already put back from the seed are taken out again
+            # (also from the previous record, which is this same record in daily / rescore runs)
+            if f.get("perf_carried_since") == (seed_row.get("since") or "")[:10]:
+                for k in PERF_CARRY_KEYS:
+                    f.pop(k, None)
+                f.pop("perf_carried_since", None)
+                carry_prev = None
+            seed_row = None
+        carry_perf(f, carry_prev, seed_row, today_iso)
         drop_impossible_periods(f, today or today_ict())
         f.setdefault("first_seen", today_iso)
 
@@ -2179,6 +2243,15 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
             f["share_class"] = "D-Class"
         if f.get("share_class") in excl_classes and not f.get("in_portfolio"):
             continue      # e.g. dividend classes discovered by an older rule set
+        # v4.2.2: special classes admitted by the v4.1.0 currency-tag rule (-UH-I, -UH-P, -UH-S, MYRFIUH-C ...)
+        # (classes let in by the class-detail wording, e.g. PRINCIPAL MYRFIUH-C, leave at the next discover run)
+        if f.get("share_class") == "General" and (f.get("project_class_count") or 1) > 1 and not f.get("in_portfolio") \
+                and currency_class_rule(f.get("code"), f.get("proj_abbr_name")) == "OTHER":
+            continue
+        if is_special_channel_class(f.get("code"), f.get("proj_abbr_name")):
+            f["special_channel"] = True
+        else:
+            f.pop("special_channel", None)
         kept.append(f)
     out[:] = kept
     apply_ter_estimates(out)
