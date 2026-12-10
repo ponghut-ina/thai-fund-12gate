@@ -1,6 +1,6 @@
 {
-  "version": "4.0.11-hybrid",
-  "framework": "v4.0.11 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.3.0-hybrid",
+  "framework": "v4.3.0 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
@@ -233,6 +233,22 @@
     "caution_min_pct": 80,
     "detect": [
       [
+        "ACWI_EX_US",
+        [
+          "EX-US",
+          "EX US",
+          "EX-U.S.",
+          "EX U.S.",
+          "EX-USA",
+          "TOTAL INTERNATIONAL",
+          "ACWI EX",
+          "ALL-WORLD EX",
+          "ALL WORLD EX",
+          "WORLDXUS",
+          "WORLD XUS"
+        ]
+      ],
+      [
         "NASDAQ100",
         [
           "NASDAQ",
@@ -270,7 +286,12 @@
           "ALL COUNTRY",
           "ALL-COUNTRY",
           "ALL-WORLD",
-          "ALL WORLD"
+          "ALL WORLD",
+          "TOTAL WORLD",
+          "GLOBAL STOCK MARKET",
+          "ACWI IMI",
+          "GLOBAL ALL CAP",
+          "GLOBAL ALL-CAP"
         ]
       ],
       [
@@ -436,9 +457,22 @@
       },
       "GOLD": {
         "GOLD": 1.0
+      },
+      "ACWI_EX_US": {
+        "JP": 0.148,
+        "UK": 0.093,
+        "CA": 0.09,
+        "EU": 0.313,
+        "APAC_DM": 0.067,
+        "CN": 0.081,
+        "TW": 0.055,
+        "IN": 0.049,
+        "KR": 0.032,
+        "EM_OTHER": 0.072
       }
     },
-    "_detect_note": "คำอังกฤษต้องไม่ติดตัวอักษรต่อท้าย ('WORLD' ไม่จับ 'WORLDWIDE') · ขึ้นต้นด้วย ^ = ห้ามติดตัวอักษรด้านหน้าด้วย ('^NDX' ไม่จับ 'INDX')"
+    "_detect_note": "คำอังกฤษต้องไม่ติดตัวอักษรต่อท้าย ('WORLD' ไม่จับ 'WORLDWIDE') · ขึ้นต้นด้วย ^ = ห้ามติดตัวอักษรด้านหน้าด้วย ('^NDX' ไม่จับ 'INDX')",
+    "_detect_note_v430": "v4.3.0: ACWI_EX_US (VXUS, ACWI ex-US — ไม่มีหุ้นสหรัฐ) ตรวจก่อนทุกกลุ่ม · TOTAL WORLD (VT) / GLOBAL STOCK MARKET (SPGM) / ACWI IMI = MSCI_ACWI (ตรวจก่อน WORLD) · น้ำหนัก ACWI_EX_US = MSCI_ACWI ตัดสหรัฐแล้วปรับให้รวม 100%"
   },
   "quality_score_v4": {
     "weights": {
@@ -513,7 +547,11 @@
     "mdd_anomaly_pct": -70.0,
     "_verdict_note": "ผลประเมินชุดเดียว: ไม่ผ่านด่านโครงสร้าง = HARD_FAIL → ข้อมูลครบ < min_confidence_pct = INCOMPLETE (ข้อมูลไม่พอ) → คะแนน ≥ verdict_pass_min_quality = PASS → ต่ำกว่า = CAUTION · MDD เทียบเฉพาะกองดัชนี/กลุ่มเดียวกันที่อายุ ≥ mdd_min_history_years ปี",
     "mdd_anomaly_gap_pts": 40.0,
-    "_mdd_anomaly_note": "MDD ต่ำกว่า mdd_anomaly_pct ถือเป็นข้อมูลผิดเฉพาะกองดัชนี (หมวดดัชนี หรือบริหารแบบ passive) ที่ห่างจากค่ากลางกองดัชนีเดียวกันเกิน mdd_anomaly_gap_pts จุด — กองธีม/active ที่ร่วงจริงถูกหักคะแนนตามจริง"
+    "_mdd_anomaly_note": "MDD ต่ำกว่า mdd_anomaly_pct ถือเป็นข้อมูลผิดเฉพาะกองดัชนี (หมวดดัชนี หรือบริหารแบบ passive) ที่ห่างจากค่ากลางกองดัชนีเดียวกันเกิน mdd_anomaly_gap_pts จุด — กองธีม/active ที่ร่วงจริงถูกหักคะแนนตามจริง",
+    "td_positive_tolerance_pct": 1.5,
+    "missing_dimension_score": 50,
+    "include_master_fund_ter": true,
+    "_note_v430": "v4.3.0: มิติที่ไม่มีข้อมูลนับเป็นค่ากลาง 50 (เดิมตัดทิ้งแล้วหารด้วยน้ำหนักที่เหลือ) · TD บวกเกิน +1.5%/ปี ถูกหักคะแนนด้วยความชันเดียวกับฝั่งลบ · All-in Cost รวมค่าใช้จ่ายของ ETF หลักจาก master_fund_ter_pct"
   },
   "quant_pipeline": {
     "lookback_months": 60,
@@ -522,5 +560,212 @@
     "risk_free_rate_pct": 2.0,
     "max_backfill_projects_per_run": 30,
     "backfill_chunk_days": 365
+  },
+  "master_fund_ter_pct": {
+    "_note": "v4.3.0: ค่าใช้จ่ายรวม (expense ratio) ของ ETF หลักที่กองไทยแบบ feeder ลงทุน — TER ใน SEC ของกอง feeder นับเฉพาะกองไทย จึงบวกส่วนนี้เข้า All-in Cost · กองหลักที่ไม่อยู่ในตารางแสดงเป็น 'ไม่ทราบ' (ไม่บวก) · ตรวจค่าจาก Fact Sheet ของ ETF ปีละครั้ง · Amundi MSCI World II (ES-WDEQ) ยังไม่ใส่ เพราะแหล่งข้อมูลให้ค่าไม่ตรงกัน (0.18–0.30%)",
+    "as_of": "2026-12",
+    "table": [
+      {
+        "ticker": "IVV",
+        "ter": 0.03,
+        "match": [
+          "ISHARES CORE S&P 500 ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "CSPX",
+        "ter": 0.07,
+        "match": [
+          "ISHARES CORE S&P 500 UCITS ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "VOO",
+        "ter": 0.03,
+        "match": [
+          "VANGUARD S&P 500 ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "SPY",
+        "ter": 0.0945,
+        "match": [
+          "SPDR S&P 500 ETF"
+        ],
+        "not": [
+          "UCITS",
+          "PORTFOLIO"
+        ]
+      },
+      {
+        "ticker": "SPLG",
+        "ter": 0.02,
+        "match": [
+          "SPDR PORTFOLIO S&P 500 ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "URTH",
+        "ter": 0.24,
+        "match": [
+          "ISHARES MSCI WORLD ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "ACWI",
+        "ter": 0.32,
+        "match": [
+          "ISHARES MSCI ACWI ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "VT",
+        "ter": 0.06,
+        "match": [
+          "VANGUARD TOTAL WORLD STOCK ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "VXUS",
+        "ter": 0.05,
+        "match": [
+          "VANGUARD TOTAL INTERNATIONAL STOCK ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "SPGM",
+        "ter": 0.09,
+        "match": [
+          "SPDR PORTFOLIO MSCI GLOBAL STOCK MARKET ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "QQQ",
+        "ter": 0.2,
+        "match": [
+          "INVESCO QQQ TRUST"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "QQQM",
+        "ter": 0.15,
+        "match": [
+          "INVESCO NASDAQ 100 ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "RSP",
+        "ter": 0.2,
+        "match": [
+          "INVESCO S&P 500 EQUAL WEIGHT ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "SPMO",
+        "ter": 0.13,
+        "match": [
+          "INVESCO S&P 500 MOMENTUM ETF"
+        ],
+        "not": [
+          "UCITS"
+        ]
+      },
+      {
+        "ticker": "AOR",
+        "ter": 0.15,
+        "match": [
+          "ISHARES CORE 60/40 BALANCED ALLOCATION ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "GLD",
+        "ter": 0.4,
+        "match": [
+          "SPDR GOLD TRUST"
+        ],
+        "not": [
+          "MINISHARES"
+        ]
+      },
+      {
+        "ticker": "GLDM",
+        "ter": 0.1,
+        "match": [
+          "SPDR GOLD MINISHARES"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "IAU",
+        "ter": 0.25,
+        "match": [
+          "ISHARES GOLD TRUST"
+        ],
+        "not": [
+          "MICRO"
+        ]
+      },
+      {
+        "ticker": "IWQU",
+        "ter": 0.25,
+        "match": [
+          "MSCI WORLD QUALITY FACTOR UCITS ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "ISWD",
+        "ter": 0.3,
+        "match": [
+          "ISHARES MSCI WORLD ISLAMIC UCITS ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "IE00BKS7L097",
+        "ter": 0.09,
+        "match": [
+          "INVESCO S&P 500 SCORED & SCREENED UCITS ETF"
+        ],
+        "not": []
+      },
+      {
+        "ticker": "EEM",
+        "ter": 0.72,
+        "match": [
+          "ISHARES MSCI EMERGING MARKETS ETF"
+        ],
+        "not": [
+          "UCITS",
+          "IMI",
+          "CORE"
+        ]
+      }
+    ]
   }
 }

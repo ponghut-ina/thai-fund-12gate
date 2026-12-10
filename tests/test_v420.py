@@ -26,13 +26,19 @@ class TestFxPeerOffsets(unittest.TestCase):
         out += [fund(f"H{i}", "HEDGED" if i % 2 else "DYNAMIC", td=v) for i, v in enumerate(other_td)]
         return out
 
-    def test_offset_is_uh_median_minus_all_median(self):
+    def test_offset_is_uh_median_minus_other_fx_median(self):
         off = ds.compute_fx_peer_offsets(self.base_set())
         info = off[("td", "SP500", "3y", "UNHEDGED")]
-        # UH median -3.0, all 7 medians -> median -0.7
-        self.assertEqual((info["n"], info["ref_n"], info["median"], info["ref_median"]), (3, 7, -3.0, -0.7))
-        self.assertEqual(info["offset"], -2.3)
+        # v4.3.0: reference = the other FX classes only: UH median -3.0 vs median(-0.5, -0.6, -0.4, -0.7) = -0.55
+        self.assertEqual((info["n"], info["ref_n"], info["median"], info["ref_median"]), (3, 4, -3.0, -0.55))
+        self.assertEqual(info["offset"], -2.45)
         self.assertNotIn(("td", "SP500", "3y", "HEDGED"), off, "only UNHEDGED is re-based by default")
+
+    def test_crowded_uh_group_still_gets_its_offset(self):
+        # 7 UH projects vs 3 others: with the old 'all funds' reference the UH group pulled the median to itself
+        funds = self.base_set(uh_td=(-3.0, -3.1, -2.9, -3.2, -2.8, -3.05, -2.95), other_td=(-0.5, -0.6, -0.4))
+        info = ds.compute_fx_peer_offsets(funds)[("td", "SP500", "3y", "UNHEDGED")]
+        self.assertEqual(info["offset"], -2.5)
 
     def test_needs_three_projects_on_both_sides(self):
         self.assertEqual(ds.compute_fx_peer_offsets(self.base_set(uh_td=(-3.0, -3.2))), {})
@@ -52,13 +58,13 @@ class TestFxPeerOffsets(unittest.TestCase):
         funds += [fund(f"X{i}", "HEDGED", td=-0.5, period="1y") for i in range(5)]
         funds += [fund(f"N{i}", "DYNAMIC", td=-0.5, prof="NASDAQ100") for i in range(5)]
         info = ds.compute_fx_peer_offsets(funds)[("td", "SP500", "3y", "UNHEDGED")]
-        self.assertEqual(info["ref_n"], 7)
+        self.assertEqual(info["ref_n"], 4)
 
     def test_active_funds_are_not_peers(self):
         funds = self.base_set()
         funds += [dict(fund(f"A{i}", "DYNAMIC", td=-9.0), category="RMF", management_style="AM") for i in range(10)]
         info = ds.compute_fx_peer_offsets(funds)[("td", "SP500", "3y", "UNHEDGED")]
-        self.assertEqual(info["ref_n"], 7, "active funds' TD is alpha, not tracking — excluded")
+        self.assertEqual(info["ref_n"], 4, "active funds' TD is alpha, not tracking — excluded")
 
 
 class TestQualityScoreIntegration(unittest.TestCase):
@@ -80,8 +86,8 @@ class TestQualityScoreIntegration(unittest.TestCase):
         td = by["U0-UN"]["quality_breakdown"]["td"]
         self.assertEqual(td["method"], "fx_peer")
         self.assertEqual(td["raw"], -3.0, "raw SEC number unchanged")
-        self.assertEqual(td["adj"], -0.7)
-        self.assertEqual(td["score"], ds._lin_score(-0.7, 0.0, -2.5))
+        self.assertEqual(td["adj"], -0.55)
+        self.assertEqual(td["score"], ds._lin_score(-0.55, 0.0, -2.5))
         peer = by["U0-UN"]["quality_breakdown"]["peer_ret"]
         self.assertEqual(peer["method"], "fx_peer")
         self.assertEqual(by["H0-HE"]["quality_breakdown"]["td"]["method"], "absolute")

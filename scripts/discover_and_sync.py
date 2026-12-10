@@ -24,6 +24,7 @@ import json
 import math
 import os
 import re
+import urllib.parse
 import sys
 import tempfile
 from pathlib import Path
@@ -40,7 +41,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.2.2-hybrid"
+SCHEMA_VERSION = "4.3.0-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -50,6 +51,10 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    "4.3.0-hybrid": ("อัปเดต v4.3.0: แก้สูตรคะแนนและข้อมูลตามผลตรวจ (Critical/High)",
+                     "ตัดคลาสที่ไม่ได้ขายรายย่อย (-C, -Z, -IA, -PA, -P …) · Quality Score: กองที่ข้อมูลไม่ครบถูกดึงเข้าหาค่ากลาง 50 "
+                     "(ไม่ได้ 100 จากข้อมูลครึ่งเดียว) และ TD บวกเกิน +1.5%/ปี ถูกหักคะแนน · รวมค่าใช้จ่ายของ ETF หลักเข้า All-in Cost · "
+                     "แยกกลุ่ม 'หุ้นโลกไม่รวมสหรัฐ' ออกจาก MSCI World · ฝรั่งเศสนับเป็น UCITS · X-Ray เติมช่วงที่ NAV ขาดหายตามเวลาจริง"),
     "4.2.2-hybrid": ("อัปเดต v4.2.2: ตัดคลาสพิเศษที่หลุดเข้ามา (-UH-I, -UH-P, -UH-S, -C)",
                      "กฎคลาสค่าเงินของ v4.1.0 ทำให้คลาสสำหรับผู้ลงทุนสถาบัน / บริการบริหารพอร์ต (เช่น TLUS500-UH-I, "
                      "TLUS500-UH-P, ES-GINCOME-UH-S) เข้ามาในเรดาร์ — ตัดออกแล้ว · คลาส X (เช่น TLUS500-UH-X, ONE-GOLD-X-UH) "
@@ -238,19 +243,34 @@ def asset_type(policy_desc):
 CCY_TOKENS = {"UH", "H", "UNHEDGE", "UNHEDGED", "HEDGE", "HEDGED"}
 RETAIL_LETTERS = {"A", "E", "D", "R"}
 # Words in an SEC class detail that mark a class not sold to ordinary retail investors
-NON_RETAIL_DETAIL_RE = re.compile(r"สถาบัน|institution|สำรองเลี้ยงชีพ|provident|กลุ่มพิเศษ|บริหารพอร์ต|discretionary|asset allocation model")
+NON_RETAIL_DETAIL_RE = re.compile(r"สถาบัน|institution|สำรองเลี้ยงชีพ|provident|กลุ่มพิเศษ|บริหารพอร์ต|discretionary|asset allocation model"
+                                  r"|ผู้ลงทุนกลุ่ม|นิติบุคคล|\bpvd\b")
+# v4.3.0: class letters that mark a non-retail class, whatever else the code says (checked before A/E/RMF/ThaiESG):
+# C / Z (KAsset "ชนิด C/Z" — the retail class is "-A ชนิดผู้ลงทุนทั่วไป"), I / IA / IB (institutional),
+# P / PA / PB (provident-fund / "RMF for PVD" classes, group classes such as SCBGQUAL(P)).
+NON_RETAIL_CLASS_TOKENS = {"C", "Z", "I", "IA", "IB", "P", "PA", "PB"}
 
 
 def class_suffix_tokens(code, abbr=""):
     """Class tokens of a code. 'TLUS500-UH-I' / 'TLUS500-UH' -> ['I']; 'ONE-GOLD-X-UH' / 'ONE-GOLD' -> ['X', 'UH'].
     When the project abbreviation is not a prefix of the code ('KKP G-UBOND-H' / 'KKP G-UBOND-H FUND'), only the
-    tokens after the last currency tag are class tokens."""
+    tokens after the last currency tag, and tokens in brackets ('SCBRF(IA)'), are class tokens."""
     c, a = (code or "").upper().strip(), (abbr or "").upper().strip()
     if a and c.startswith(a):
         return [t for t in re.split(r"[-()\s]+", c[len(a):]) if t]
     parts = [t for t in re.split(r"[-()\s]+", c) if t]
     last = max((i for i, t in enumerate(parts) if t in CCY_TOKENS), default=None)
-    return parts[last + 1:] if last is not None else []
+    out = parts[last + 1:] if last is not None else []
+    out += [t for t in re.findall(r"\(([A-Z]{1,3})\)", c) if t not in out]
+    return out
+
+
+def is_non_retail_class(code, abbr="", class_detail=""):
+    """v4.3.0: institutional / provident-fund / group / special classes (K-US500X-C(A), M-RMF-P, K-GDBOND-Z(A),
+    SCBGOFIX(IA), LHWORLD-PA ...)."""
+    if NON_RETAIL_DETAIL_RE.search((class_detail or "").lower()):
+        return True
+    return any(t in NON_RETAIL_CLASS_TOKENS for t in class_suffix_tokens(code, abbr))
 
 
 def special_class_letters(code, abbr=""):
@@ -292,6 +312,9 @@ def detect_share_class(code, proj_abbr="", class_detail="", tax_type="", name=""
     flat = re.sub(r"[\s\-_]", "", c)
     tax = re.sub(r"\s", "", (tax_type or "").upper())
     det = (class_detail or "").lower()
+    # v4.3.0: a non-retail class is never A / E / RMF / ThaiESG(X), whatever its other letters say
+    if is_non_retail_class(c, proj_abbr, det):
+        return "OTHER"
     if ("THAIESG" in tax or "THAIESG" in flat) and is_dividend_class_code(c, det):
         return "D-Class"      # e.g. "KFGBTHAIESG-D", "ES-DIV70THAIESGX-68D", "SCBTP(ThaiESGD)"
     if "THAIESGX" in tax or "THAIESGX" in flat:
@@ -636,7 +659,8 @@ def compute_overlaps(funds, rules):
 # ---------------------------------------------------------------------------
 # 12-Gate scoring (v2.8 Apple-to-Apple) — no free PASS: missing data = NO_DATA
 # ---------------------------------------------------------------------------
-UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "ไอร์แลนด์", "ลักเซมเบิร์ก")
+UCITS_COUNTRIES = ("IRELAND", "LUXEMBOURG", "FRANCE", "GERMANY", "NETHERLANDS",
+                   "ไอร์แลนด์", "ลักเซมเบิร์ก", "ฝรั่งเศส", "เยอรมนี", "เยอรมัน", "เนเธอร์แลนด์")
 US_COUNTRIES = ("UNITED STATES", "USA", "U.S.", "สหรัฐ")
 
 
@@ -1021,6 +1045,10 @@ DEFAULT_QUALITY_V4 = {
     "fx_peer_classes": ["UNHEDGED"],
     "fx_peer_min_projects": 3,
     "fx_peer_min_offset_pct": 1.0,
+    # v4.3.0
+    "td_positive_tolerance_pct": 1.5,     # an index fund's TD above +1.5%/yr = benchmark / FX mismatch, not skill
+    "missing_dimension_score": 50.0,      # NO_DATA dimensions count as neutral instead of being dropped
+    "include_master_fund_ter": True,
 }
 
 
@@ -1124,7 +1152,7 @@ def estimate_wht_drag(fund: dict, peer_bucket: str, wht_cfg: dict) -> float:
     return dom_0
 
 
-EQUITY_PROFILES = {"SP500", "NASDAQ100", "US_TOTAL", "MSCI_WORLD", "MSCI_ACWI", "MSCI_EM", "CHINA", "INDIA", "JAPAN",
+EQUITY_PROFILES = {"SP500", "NASDAQ100", "US_TOTAL", "MSCI_WORLD", "MSCI_ACWI", "ACWI_EX_US", "MSCI_EM", "CHINA", "INDIA", "JAPAN",
                    "EUROPE", "VIETNAM", "THAI_EQUITY", "GOLD"}
 
 
@@ -1282,14 +1310,17 @@ def compute_fx_peer_offsets(funds, classes=("UNHEDGED",), min_projects=3, min_of
                 n_rest = len(everyone) - len(same)
                 if len(same) < min_projects or n_rest < min_projects:
                     continue
-                med_same, med_all = statistics.median(same), statistics.median(everyone)
-                if abs(med_same - med_all) < min_offset:
+                # v4.3.0: reference = the other FX classes only (HEDGED + DYNAMIC). With UNHEDGED inside the reference
+                # a crowded UNHEDGED group pulled the reference towards itself and the offset vanished.
+                rest = [m for k, ms in meds.items() if k != fx for m in ms]
+                med_same, med_ref = statistics.median(same), statistics.median(rest)
+                if abs(med_same - med_ref) < min_offset:
                     continue
                 out[(metric, prof, per, fx)] = {
                     "group": f"{prof} · {FX_LABEL_TH[fx]} · {per}",
-                    "n": len(same), "ref_n": len(everyone),
-                    "median": round(med_same, 2), "ref_median": round(med_all, 2),
-                    "offset": round(med_same - med_all, 2),
+                    "n": len(same), "ref_n": len(rest),
+                    "median": round(med_same, 2), "ref_median": round(med_ref, 2),
+                    "offset": round(med_same - med_ref, 2),
                 }
     return out
 
@@ -1305,8 +1336,32 @@ def _fx_peer_entry(f, metric, raw, offsets):
     return round(float(raw) - info["offset"], 2), info
 
 
+def master_fund_ter(fund, table):
+    """v4.3.0: (ter_pct, ticker) of the fund's master ETF from config master_fund_ter_pct, else (None, None).
+    SEC's ter_pct of a Thai feeder covers the Thai fund only (e.g. SCBWORLD(E) 0.10% + URTH 0.24%)."""
+    hay = " " + " ".join(str(fund.get(k) or "") for k in ("master_fund_sec", "master_fund")).upper() + " "
+    if not hay.strip():
+        return None, None
+    hay = re.sub(r"[®™\xa0]", " ", hay)
+    hay = re.sub(r"\s+", " ", hay)
+    for row in table or []:
+        if any(kw_in(hay, k) for k in row.get("match", [])) and not any(kw_in(hay, k) for k in row.get("not", [])):
+            return float(row["ter"]), row.get("ticker")
+    return None, None
+
+
+def score_td(td, best, worst, tolerance):
+    """v4.3.0: TD up to `best` .. `worst` scored linearly; positive TD is fine up to +tolerance, beyond it the score
+    falls at the same slope as on the negative side (a +8% 'TD' means the benchmark or currency basis is off)."""
+    if td is None:
+        return None
+    if td > tolerance:
+        return _lin_score(best - (td - tolerance), best, worst)
+    return _lin_score(td, best, worst)
+
+
 def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None):
-    """Compute 0-100 Quality Score (40/25/15/10/10) with NO_DATA renormalization."""
+    """Compute 0-100 Quality Score (40/25/15/10/10). v4.3.0: missing dimensions count as a neutral score."""
     today = today or today_ict()
     qcfg = rules.get("quality_score_v4") or {}
     weights = qcfg.get("weights") or DEFAULT_QUALITY_V4["weights"]
@@ -1322,6 +1377,10 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
     aum_cap = float(aum_cfg.get("cap", 1000.0))
     young_days = int(qcfg.get("young_fund_zero_ter_days", 365))
     e_caps = (rules.get("gates_v2_8") or {}).get("e_class_caps_thb", {})
+    td_tol = float(qcfg.get("td_positive_tolerance_pct", DEFAULT_QUALITY_V4["td_positive_tolerance_pct"]))
+    neutral = float(qcfg.get("missing_dimension_score", DEFAULT_QUALITY_V4["missing_dimension_score"]))
+    mter_on = bool(qcfg.get("include_master_fund_ter", DEFAULT_QUALITY_V4["include_master_fund_ter"]))
+    mter_table = ((rules.get("master_fund_ter_pct") or {}).get("table") or []) if mter_on else []
 
     if any("mdd_peer_group" not in f for f in funds):
         compute_mdd_peers(funds, rules, today)
@@ -1350,7 +1409,8 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         else:
             fe_ann = round(fe / horizon, 4) if fe is not None else 0.0
             wht = estimate_wht_drag(f, pb, wht_cfg)
-            all_in = round(ter + fe_ann + wht, 4)
+            m_ter, m_tick = master_fund_ter(f, mter_table)
+            all_in = round(ter + fe_ann + wht + (m_ter or 0.0), 4)
             c_best, c_worst = cost_anchors.get(pb, [0.15, 1.50])
             cost_score = _lin_score(all_in, float(c_best), float(c_worst))
             cost_status = ("UPPER_BOUND_E" if f.get("ter_est_kind") == "UPPER_BOUND_E" else "ESTIMATED_SIBLING") if ter_estimated else "OK"
@@ -1360,13 +1420,20 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
                 "wht_drag_pct": wht,
                 "horizon_years": int(horizon) if horizon.is_integer() else horizon,
             }
+            if m_ter is not None:
+                cost_comp.update({"master_ter_pct": m_ter, "master_ticker": m_tick})
+            elif f.get("master_fund_sec") or f.get("master_fund"):
+                cost_comp["master_ter_pct"] = None       # feeder whose master is not in the table (shown as unknown)
+        f["master_ter_pct"] = cost_comp.get("master_ter_pct") if cost_comp else None
 
         # 2. Tracking Difference (weight 25)
         td = f.get("td_pct")
         td_eff, td_fx = _fx_peer_entry(f, "td", td, fx_offsets)
-        td_score = _lin_score(td_eff, float(td_best), float(td_worst)) if td_eff is not None else None
+        td_score = score_td(td_eff, float(td_best), float(td_worst), td_tol) if td_eff is not None else None
         td_entry = {"raw": td, "score": td_score, "weight": weights["td"], "status": "OK" if td_score is not None else "NO_DATA",
                     "method": "fx_peer" if td_fx else "absolute"}
+        if td_eff is not None and td_eff > td_tol:
+            td_entry["status"] = "TD_SUSPECT"             # positive beyond tolerance: benchmark / FX basis mismatch
         if td_fx:
             td_entry.update({"adj": td_eff, "fx_peer": td_fx})
         if f.get("td_period"):
@@ -1447,8 +1514,12 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         }
 
         avail_w = sum(int(entry["weight"]) for entry in breakdown.values() if entry["score"] is not None)
+        total_w = sum(int(entry["weight"]) for entry in breakdown.values()) or 100
+        # v4.3.0: a missing dimension counts as neutral (50) instead of being dropped — 40-50% of the data can no
+        # longer produce Q = 100. The fund's verdict still needs data_confidence_pct >= min_confidence_pct.
         q_score = (
-            round(sum(float(entry["score"]) * int(entry["weight"]) for entry in breakdown.values() if entry["score"] is not None) / avail_w, 1)
+            round((sum(float(e["score"]) * int(e["weight"]) for e in breakdown.values() if e["score"] is not None)
+                   + neutral * (total_w - avail_w)) / total_w, 1)
             if avail_w > 0
             else None
         )
@@ -2217,10 +2288,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         f["official_url"] = sanitize_url(f.get("official_url"))
         f["factsheet_url"] = sanitize_url(f.get("factsheet_url"))
         f["factsheet_pdf_url"] = sanitize_url(f.get("factsheet_pdf_url"))
-        if not f.get("official_url"):
-            f["official_url"] = f.get("factsheet_url") or "https://secopendata.sec.or.th/"
-        if not f.get("factsheet_url"):
-            f["factsheet_url"] = f["official_url"]
+        fix_fund_links(f)
         f["peer_bucket"] = compute_peer_bucket(f, rules)
         f["sync_mode_src"] = mode
         f["last_updated"] = today_iso
@@ -2247,6 +2315,10 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         # (classes let in by the class-detail wording, e.g. PRINCIPAL MYRFIUH-C, leave at the next discover run)
         if f.get("share_class") == "General" and (f.get("project_class_count") or 1) > 1 and not f.get("in_portfolio") \
                 and currency_class_rule(f.get("code"), f.get("proj_abbr_name")) == "OTHER":
+            continue
+        # v4.3.0: non-retail classes admitted by older rules (-C(A), -Z(A), -IA, -PA, RMF -P ...)
+        if (f.get("project_class_count") or 1) > 1 and not f.get("in_portfolio") \
+                and is_non_retail_class(f.get("code"), f.get("proj_abbr_name")):
             continue
         if is_special_channel_class(f.get("code"), f.get("proj_abbr_name")):
             f["special_channel"] = True
@@ -2318,6 +2390,33 @@ def quality_text(f):
 SIGNALS_KEEP_DAYS = 180
 SIGNALS_KEEP_MAX = 400
 SEC_FUND_SEARCH_URL = "https://www.sec.or.th/TH/Pages/FundSearch.aspx"
+GENERIC_HOMEPAGES = {"https://secopendata.sec.or.th", "https://secopendata.sec.or.th/", "https://www.sec.or.th", "https://www.sec.or.th/"}
+
+
+def fund_lookup_url(code):
+    """Per-fund public page that opens for any Thai fund code (used when SEC has no AMC link for the class)."""
+    return "https://www.finnomena.com/fund/" + urllib.parse.quote(str(code or "").strip(), safe="()-")
+
+
+def fix_fund_links(f):
+    """v4.3.0: SCBAM's SEC links point at /fund-doc/prospectus/<CODE>.pdf, which returns 404 — SCBAM publishes the
+    fact sheet as /fund-doc/summary-prospectus/<CODE>_SUM.pdf. Funds with no AMC link used to get the SEC open-data
+    home page; they now get a per-fund page."""
+    for k in ("factsheet_url", "factsheet_pdf_url", "official_url"):
+        u = f.get(k)
+        if u:
+            m = re.match(r"(https?://www\.scbam\.com/medias/fund-doc)/prospectus/([^/]+?)\.pdf$", u, re.I)
+            if m:
+                f[k] = f"{m.group(1)}/summary-prospectus/{m.group(2)}_SUM.pdf"
+        if (f.get(k) or "").rstrip("/") + "/" in {h.rstrip("/") + "/" for h in GENERIC_HOMEPAGES}:
+            f[k] = None
+    if not f.get("official_url"):
+        f["official_url"] = f.get("factsheet_url") or fund_lookup_url(f.get("code"))
+        f["official_url_is_lookup"] = not f.get("factsheet_url")
+    else:
+        f.pop("official_url_is_lookup", None)
+    if not f.get("factsheet_url"):
+        f["factsheet_url"] = f["official_url"]
 _ENDED_STATUS = {"CANCELED", "CANCELLED", "LIQUIDATED", "EXPIRED", "DISSOLVED", "TERMINATED"}
 
 

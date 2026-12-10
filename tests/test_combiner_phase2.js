@@ -77,7 +77,8 @@ assert(byKeyGold.GOLD && byKeyGold.GOLD.category === "GOLD_SATELLITE" && byKeyGo
 assert.notStrictEqual(byKeyGold.GOLD.verdict, "INCOMPLETE", "GOLD pick must have enough data");
 assert(byKeyGold.GLOBAL && byKeyGold.GLOBAL.eligibility === "ELIGIBLE" && byKeyGold.GLOBAL.share_class === "E-Class", "GLOBAL slot should pick an ELIGIBLE E-Class fund");
 assert(["MSCI_WORLD", "MSCI_ACWI"].includes(byKeyGold.GLOBAL.overlap_profile), "GLOBAL slot must be MSCI_WORLD or MSCI_ACWI");
-assert(byKeyGold.GLOBAL.quality_score >= 80, "GLOBAL pick should have Quality Score >= 80");
+// v4.3.0: master-ETF expense is part of All-in now (SCBWORLD(E) 0.55% -> 0.79%), so the bar is the PASS line
+assert(byKeyGold.GLOBAL.quality_score >= 70 && byKeyGold.GLOBAL.verdict === "PASS", "GLOBAL pick should be a PASS fund (Q >= 70)");
 assert(byKeyGold.US && byKeyGold.US.eligibility === "ELIGIBLE", "US slot must pick an ELIGIBLE fund");
 assert(byKeyGold.BUFFER && byKeyGold.BUFFER.category === "RMF" && byKeyGold.BUFFER.peer_bucket === "BOND" && byKeyGold.BUFFER.verdict === "PASS", "BUFFER must be a PASS RMF bond fund");
 // v4.0.2 regression: bond slots may overlap each other (RMF gov-bond buffer + Thai ESG gov bond) — ESG must not fall to a weak fund

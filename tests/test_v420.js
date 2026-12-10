@@ -110,7 +110,9 @@ if (scb && scb.quality_breakdown?.cost?.score != null) {
   const c = scb.quality_breakdown.cost;
   const [best, worst] = [0.15, 1.5];
   const s2 = Math.max(0, Math.min(1, (c.raw + 2.75 - worst) / (best - worst))) * 100;
-  const expect = Math.round((scb.quality_score + (s2 - c.score) * c.weight / scb.data_confidence_pct) * 10) / 10;
+  // v4.3.0: missing dimensions count as neutral, so the cost weight moves Q by weight / total weight (100)
+  const wAll = Object.values(scb.quality_breakdown).reduce((s, d) => s + (Number(d.weight) || 0), 0);
+  const expect = Math.round((scb.quality_score + (s2 - c.score) * c.weight / wAll) * 10) / 10;
   assert.strictEqual(q1.whatIfQualityScore, expect);
   assert.strictEqual(q1.qualityScore, scb.quality_score, "real Q kept in the summary");
 }

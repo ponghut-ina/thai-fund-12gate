@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.2.2</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.3.0</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -218,7 +218,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.2.2 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.3.0 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -993,12 +993,14 @@
     };
     // v4.0.1 single verdict (overwritten from config/radar_rules.json → quality_score_v4)
     const V401 = { passMin: 70, minConf: 60 };
+    // v4.3.0: a dimension without data counts as this neutral score (pipeline missing_dimension_score)
+    let Q_NEUTRAL = 50;
     // v4.2.0: cost anchors of the Quality Score (overwritten from config) — used only by the Combiner hedge-cost what-if
     const COST_ANCHORS = { EQUITY: [0.15, 1.50], BOND: [0.15, 1.20], BALANCED: [0.30, 1.80], GOLD: [0.25, 1.50] };
     const VERDICT_TH = { PASS: "PASS", CAUTION: "CAUTION", INCOMPLETE: "ข้อมูลไม่พอ", HARD_FAIL: "HARD FAIL" };
     const PROFILE_LABELS = {
       SP500: "S&P 500", NASDAQ100: "Nasdaq-100", US_TOTAL: "หุ้นสหรัฐทั้งตลาด", MSCI_WORLD: "MSCI World (หุ้นโลก)",
-      MSCI_ACWI: "MSCI ACWI (หุ้นโลก+EM)", MSCI_EM: "ตลาดเกิดใหม่ (EM)", CHINA: "หุ้นจีน", INDIA: "หุ้นอินเดีย", JAPAN: "หุ้นญี่ปุ่น",
+      MSCI_ACWI: "MSCI ACWI (หุ้นโลก+EM)", ACWI_EX_US: "หุ้นโลกไม่รวมสหรัฐ (ex-US)", MSCI_EM: "ตลาดเกิดใหม่ (EM)", CHINA: "หุ้นจีน", INDIA: "หุ้นอินเดีย", JAPAN: "หุ้นญี่ปุ่น",
       EUROPE: "หุ้นยุโรป", VIETNAM: "หุ้นเวียดนาม", THAI_EQUITY: "หุ้นไทย", TH_GOV_BOND: "พันธบัตรรัฐบาลไทย", TH_BOND: "ตราสารหนี้ไทย",
       TH_BOND_PLUS_GLOBAL: "ตราสารหนี้ไทย+ต่างประเทศ", GLOBAL_BOND: "ตราสารหนี้ต่างประเทศ", MONEY_MARKET: "ตลาดเงิน",
       TH_BALANCED: "กองผสมไทย", GOLD: "ทองคำ"
@@ -1310,7 +1312,8 @@
         const [cb, cw] = ({ EQUITY: [0.15, 1.5], BOND: [0.15, 1.2], BALANCED: [0.3, 1.8], GOLD: [0.25, 1.5] })[pb] || [0.15, 1.5];
         costScore = lin(allIn, cb, cw);
       }
-      const tdScore = lin(f.td_pct, 0.0, -2.5);
+      // v4.3.0: positive TD is fine up to +1.5%/yr; beyond that it is penalised at the same slope (pipeline score_td)
+      const tdScore = f.td_pct != null && f.td_pct > 1.5 ? lin(0.0 - (f.td_pct - 1.5), 0.0, -2.5) : lin(f.td_pct, 0.0, -2.5);
       const [mb, mw] = ({ EQUITY: [-10, -40], BOND: [-1, -15], BALANCED: [-8, -25], GOLD: [-12, -35] })[pb] || [-10, -35];
       const mddScore = lin(f.max_dd_5y_pct, mb, mw);
       const span = pb === "BOND" ? 2.0 : 4.0;
@@ -1325,7 +1328,8 @@
         aum: { raw: aum ?? null, score: aumScore, weight: 10, status: aumScore != null ? "OK" : "NO_DATA" }
       };
       const availW = Object.values(breakdown).reduce((s, d) => s + (d.score != null ? d.weight : 0), 0);
-      const qScore = f.quality_score ?? (availW > 0 ? Math.round((Object.values(breakdown).reduce((s, d) => s + (d.score != null ? d.score * d.weight : 0), 0) / availW) * 10) / 10 : null);
+      const totalW = Object.values(breakdown).reduce((s, d) => s + (Number(d.weight) || 0), 0) || 100;
+      const qScore = f.quality_score ?? (availW > 0 ? Math.round(((Object.values(breakdown).reduce((s, d) => s + (d.score != null ? d.score * d.weight : 0), 0) + Q_NEUTRAL * (totalW - availW)) / totalW) * 10) / 10 : null);
       return {
         ...f,
         peer_bucket: pb,
@@ -1345,6 +1349,18 @@
       const sign = v => `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
       return ` → เทียบกับกองค่าเงินแบบเดียวกัน (${x.group}, ${x.n} โครงการ): ค่ากลางกลุ่มนี้ ${sign(x.median)} เทียบทั้งดัชนี ${sign(x.ref_median)} (${x.ref_n} โครงการ) ` +
         `ส่วนต่าง ${sign(x.offset)} ถือเป็นผลจากค่าเงินบาท จึงให้คะแนนจาก ${sign(d.adj)} (ตัวเลขดิบไม่เปลี่ยน)`;
+    }
+
+    // v4.3.0: All-in = TER of the Thai fund + front-end / horizon + dividend-tax drag + the master ETF's own expense
+    function costBreakdownNote(f) {
+      const c = f.cost_components;
+      if (!c) return "";
+      const bits = [`TER กองไทย ${Number(c.ter_pct).toFixed(2)}%`];
+      if (c.frontend_ann_pct) bits.push(`ค่าซื้อ/ปี ${Number(c.frontend_ann_pct).toFixed(2)}%`);
+      if (c.wht_drag_pct) bits.push(`ภาษีปันผลต่างประเทศ ~${Number(c.wht_drag_pct).toFixed(2)}%`);
+      if (c.master_ter_pct != null) bits.push(`ETF หลัก${c.master_ticker ? ` ${escapeHtml(c.master_ticker)}` : ""} ${Number(c.master_ter_pct).toFixed(2)}%`);
+      else if ("master_ter_pct" in c) bits.push("ค่าใช้จ่ายกองหลัก: ไม่มีในตาราง (ไม่ได้รวม)");
+      return ` (${bits.join(" + ")})`;
     }
 
     function scoreFundClient(f) {
@@ -1589,7 +1605,7 @@
           </div>
 
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-            <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-500 hover:text-emerald-700 hover:underline">หน้ากองทุน บลจ.</a>
+            <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-500 hover:text-emerald-700 hover:underline">${f.official_url_is_lookup ? "ข้อมูลกอง" : "หน้ากองทุน บลจ."}</a>
             <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">ตรวจ 12-Gate</button>
           </div>
         </div>
@@ -1893,7 +1909,7 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">เปิดหน้า บลจ.</a>
+            <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">${f.official_url_is_lookup ? "ดูข้อมูลกอง" : "เปิดหน้า บลจ."}</a>
             <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-emerald-700">ดู 12-Gate เต็ม</button>
           </div>
         </div>
@@ -1921,13 +1937,13 @@
       if (qBox) {
         const qb = f.quality_breakdown || {};
         const dims = [
-          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "UPPER_BOUND_E" ? ` — ไม่เกินนี้ (TER คลาส ${escapeHtml(f.ter_est_from || "อื่น")} ใช้เป็นเพดาน · คลาส E จริงมักถูกกว่า คะแนนจริงจึงสูงกว่า)` : (d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : "")}` : "รอข้อมูล"],
-          ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล (Renormalized)"],
+          ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "UPPER_BOUND_E" ? ` — ไม่เกินนี้ (TER คลาส ${escapeHtml(f.ter_est_from || "อื่น")} ใช้เป็นเพดาน · คลาส E จริงมักถูกกว่า คะแนนจริงจึงสูงกว่า)` : (d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : "")}${costBreakdownNote(f)}` : "รอข้อมูล — นับเป็นค่ากลาง"],
+          ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}${d.status === "TD_SUSPECT" ? " — บวกเกิน +1.5%/ปี ผิดปกติสำหรับกองดัชนี (ดัชนี/ค่าเงินที่ใช้เทียบอาจไม่ตรง) จึงถูกหักคะแนน" : ""}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
             : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
               : d.method === "short_history" ? "กองอายุ < 3 ปี — ไม่นับ (ถ่วงน้ำหนักใหม่)"
               : d.method === "anomaly" ? "ค่าผิดปกติ — ไม่นับ" : "เทียบเกณฑ์หมวด (กลุ่มเทียบไม่พอ)"})`],
-          ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล"],
+          ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["aum", "AUM / สภาพคล่อง", d => d.raw != null ? `${Number(d.raw).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ลบ.` : "รอข้อมูล"]
         ];
         const hfList = Array.isArray(f.hard_fail_reasons) && f.hard_fail_reasons.length
@@ -1985,7 +2001,7 @@
       `).join("");
 
       document.getElementById("modalLinks").innerHTML = `
-        <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">หน้าข้อมูลกองทุน (บลจ.)</a>
+        <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">${f.official_url_is_lookup ? "หน้าข้อมูลกองทุน (Finnomena — ไม่มีลิงก์ บลจ. ใน ก.ล.ต.)" : "หน้าข้อมูลกองทุน (บลจ.)"}</a>
         <a href="${safeUrl(f.factsheet_url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">Fund Fact Sheet / แหล่งอ้างอิง</a>
       `;
 
@@ -2985,7 +3001,7 @@
         });
         const conf = wAll ? Math.round(100 * wHave / wAll) : 0;
         if (!borrowed.length || conf < minConf || !wHave) return;
-        f.proxy_quality = { from: d.code, quality: Math.round(10 * sum / wHave) / 10, conf, borrowed };
+        f.proxy_quality = { from: d.code, quality: Math.round(10 * (sum + Q_NEUTRAL * (wAll - wHave)) / wAll) / 10, conf, borrowed };
       });
       return funds;
     }
@@ -3002,7 +3018,7 @@
       if (!add || !c || c.score == null || c.raw == null) return q;
       const [best, worst] = COST_ANCHORS[f.peer_bucket] || COST_ANCHORS.EQUITY;
       const s2 = Math.max(0, Math.min(1, (Number(c.raw) + add - worst) / (best - worst))) * 100;
-      const w = effConf(f) || 100;
+      const w = Object.values(f.quality_breakdown || {}).reduce((s, d) => s + (Number(d.weight) || 0), 0) || 100;
       return Math.round((q + (s2 - Number(c.score)) * Number(c.weight) / w) * 10) / 10;
     }
     const effVerdict = (f, prefs) => {
@@ -3704,6 +3720,7 @@
       }));
       const missingCodes = normItems.filter(x => !x.q).map(x => x.code);
       const proxies = normItems.filter(x => x.q && x.q.proxy_used).map(x => ({ code: x.code, ...x.q.proxy_used }));
+      const gapFilled = normItems.filter(x => x.q && x.q.gap_months).map(x => ({ code: x.code, months: x.q.gap_months }));
 
       const corrMatrix = normItems.map(a => normItems.map(b => {
         if (!a.q || !b.q) return { r: null, n: 0 };
@@ -3819,6 +3836,7 @@
         items: normItems,
         corrMatrix,
         proxies,
+        gapFilled,
         cagrPct: Math.round(cagrPct * 100) / 100,
         annVolPct: Math.round(annVolPct * 100) / 100,
         sharpe: sharpe != null ? Math.round(sharpe * 100) / 100 : null,
@@ -3992,7 +4010,10 @@
         } else {
           if (xr.overlapMonths < 24) notes.push(`ข้อมูลร่วมกันสั้น (${xr.overlapMonths} เดือน < 24 เดือน) — ใช้ประกอบการตัดสินใจเท่านั้น`);
           if (xr.proxies && xr.proxies.length) {
-            notes.push(`ใช้ Sibling Proxy สำหรับกองเปิดใหม่: ${xr.proxies.map(p => `${p.code} ← ${p.class_key} (${p.proxy_months} ด.)`).join(", ")}`);
+            notes.push(`ใช้ Sibling Proxy สำหรับกองเปิดใหม่: ${xr.proxies.map(p => `${p.code} ← ${p.class_key} (${p.proxy_months} ด.${p.ter_diff_bps ? ` · ปรับส่วนต่าง TER ${p.ter_diff_bps > 0 ? "+" : ""}${p.ter_diff_bps} bps/ปี` : ""})`).join(", ")}`);
+          }
+          if (xr.gapFilled && xr.gapFilled.length) {
+            notes.push(`NAV รายเดือนขาดหาย เติมแบบเฉลี่ยตามเวลาจริง: ${xr.gapFilled.map(g => `${g.code} ${g.months} ด.`).join(", ")} (ผลตอบแทนรวมถูกต้อง แต่ความผันผวน/MDD ในช่วงนั้นอาจต่ำกว่าจริง)`);
           }
           if (notes.length) {
             warnBox.className = "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800";
@@ -4661,6 +4682,7 @@
           V401.passMin = Number(qv.verdict_pass_min_quality ?? V401.passMin);
           V401.minConf = Number(qv.min_confidence_pct ?? V401.minConf);
           Object.assign(COST_ANCHORS, qv.cost_anchors_pct || {});
+          if (qv.missing_dimension_score != null) Q_NEUTRAL = Number(qv.missing_dimension_score);
           if (state.universe?.funds) state.universe.funds = applyCombinerProxies(computeCategoryRanks(state.universe.funds.map(normalizeV401)));
           const g = rules.gates_v2_8 || {};
           state.passMinGates = g.verdict_pass_min_gates ?? 9;
@@ -5277,6 +5299,7 @@
       hedgeCostShare,
       fxPeerNote,
       qualityBadgeHtml,
+      costBreakdownNote,
       BUILDER_PRESETS,
       buildRecommendedBundles,
       overlapBlocks,

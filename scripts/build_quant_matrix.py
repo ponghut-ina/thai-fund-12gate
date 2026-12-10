@@ -92,23 +92,56 @@ def ingest_nav_rows_to_cache(cache_doc: dict, proj_id: str, nav_rows: list, back
     return updated
 
 
-def compute_monthly_returns(month_nav_map: dict, target_months: list) -> list:
-    """Compute monthly percentage returns aligned to target_months (None if missing)."""
-    out = []
-    for ym in target_months:
-        pm = prev_month_ym(ym)
-        cur = month_nav_map.get(ym)
-        prev = month_nav_map.get(pm)
-        if cur is not None and prev is not None and prev > 0 and cur > 0:
-            out.append(round(((cur / prev) - 1.0) * 100.0, 2))
-        else:
-            out.append(None)
+MAX_BRIDGED_GAP_MONTHS = 24
+
+
+def compute_monthly_returns(month_nav_map: dict, target_months: list, info: dict = None,
+                            max_gap_months: int = MAX_BRIDGED_GAP_MONTHS) -> list:
+    """Monthly % returns aligned to target_months (None before the first / after the last NAV).
+
+    v4.3.0: when some month-end NAVs are missing (e.g. ABMIX70 / PMIX, Nov 2024 - Nov 2025), the move from the last
+    NAV before the gap to the first NAV after it is spread evenly (geometrically) over the months in between. Before,
+    the gap months AND the month after them were None, so the price change across the gap vanished and a fund that
+    lost money could show a positive CAGR. Gaps longer than max_gap_months are left empty. info['gap_months'] counts
+    the bridged months."""
+    navs = month_nav_map or {}
+    n = len(target_months)
+    out = [None] * n
+    if not n:
+        return out
+    # NAV level at index -1 (the month before the window) and at each target month
+    points = []
+    first_prev = navs.get(prev_month_ym(target_months[0]))
+    if first_prev is not None and first_prev > 0:
+        points.append((-1, float(first_prev)))
+    for i, ym in enumerate(target_months):
+        v = navs.get(ym)
+        if v is not None and v > 0:
+            points.append((i, float(v)))
+    gaps = 0
+    for (a, va), (b, vb) in zip(points, points[1:]):
+        k = b - a
+        if k == 1:
+            out[b] = round(((vb / va) - 1.0) * 100.0, 2)
+        elif k - 1 <= max_gap_months:
+            r = round(((vb / va) ** (1.0 / k) - 1.0) * 100.0, 4)
+            for j in range(a + 1, b + 1):
+                if j >= 0:
+                    out[j] = r
+            gaps += k - 1
+    if info is not None:
+        info["gap_months"] = info.get("gap_months", 0) + gaps
     return out
 
 
 def _is_dividend_class_key(ck: str) -> bool:
-    u = (ck or "").upper()
-    return bool(u.endswith("(D)") or u.endswith("-D") or u.endswith(" D"))
+    """Classes whose NAV drops at each payout and so can't lend price history: dividend (D, (25D), -D68, -68D) and
+    auto-redemption (R, -R, (R)) classes. v4.3.0 adds the vintage / auto-redemption forms."""
+    u = (ck or "").upper().strip()
+    return bool(
+        re.search(r"(\(\d*D\)|[-\s]\d*D\d*)$", u)          # (D) (25D) -D -D68 -68D " D"
+        or re.search(r"(\(R\)|[-\s]R)$", u)                   # (R) -R " R"
+    )
 
 
 def _fx_token(class_key: str) -> str:
@@ -127,7 +160,7 @@ def _ccy_token(class_key: str) -> str:
 
 
 def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list, min_own_for_no_proxy: int = 36,
-                        fx_by_class: dict = None):
+                        fx_by_class: dict = None, ter_by_class: dict = None, info: dict = None):
     """Return (m_ret, proxy_used) splicing earlier non-dividend sibling months if own series < 36 months.
     v4.1.0: the sibling must be the same project (= same master fund) AND the same currency policy —
     an unhedged class is never back-filled with a hedged sibling's history (or the reverse)."""
@@ -135,7 +168,7 @@ def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list,
     own_nav = proj_classes_map.get(own_ck)
     if own_nav is None and len(proj_classes_map) == 1:
         own_ck, own_nav = next(iter(proj_classes_map.items()))
-    own_ret = compute_monthly_returns(own_nav or {}, target_months)
+    own_ret = compute_monthly_returns(own_nav or {}, target_months, info)
     own_n = sum(1 for x in own_ret if x is not None)
     if own_n >= min_own_for_no_proxy or not proj_classes_map:
         return own_ret, None
@@ -165,25 +198,40 @@ def apply_sibling_proxy(fund: dict, proj_classes_map: dict, target_months: list,
     if not best_sib or best_gain == 0:
         return own_ret, None
 
+    # v4.3.0: borrowed months are adjusted for the fee gap (e.g. an -E class borrowing the -A class's history gets the
+    # A class's return + (TER_A - TER_E) / 12 each month) and the gap is recorded as ter_diff_bps.
+    ter_own = (ter_by_class or {}).get(own_ck)
+    ter_sib = (ter_by_class or {}).get(best_sib)
+    ter_diff = (ter_sib - ter_own) if (ter_own is not None and ter_sib is not None) else None
+    monthly_adj = (ter_diff / 12.0) if ter_diff else 0.0
     merged = list(own_ret)
     for i in range(first_own_idx):
         if merged[i] is None and best_ret[i] is not None:
-            merged[i] = best_ret[i]
+            merged[i] = round(best_ret[i] + monthly_adj, 4)
     proxy_info = {
         "class_key": best_sib,
         "reason": "sibling_class_same_proj_same_fx",
         "own_months": own_n,
         "proxy_months": best_gain,
+        "ter_diff_bps": round(ter_diff * 100, 1) if ter_diff is not None else None,
+        "ter_adjusted": bool(monthly_adj),
     }
     return merged, proxy_info
 
 
 def summarize_return_series(m_ret: list) -> dict:
-    """Compute CAGR, annualized volatility (ddof=1), and max drawdown over non-null returns."""
+    """CAGR, annualized volatility (ddof=1) and max drawdown.
+
+    v4.3.0: CAGR is annualised over the calendar months from the first to the last available return
+    (calendar_months), not over the count of non-null months — a series with holes no longer gets a stretched or
+    squeezed CAGR. Months still empty inside that span (gaps too long to bridge) are reported as unbridged_months."""
     valid = [float(x) for x in m_ret if x is not None]
     n = len(valid)
+    idx = [i for i, x in enumerate(m_ret) if x is not None]
+    cal = (idx[-1] - idx[0] + 1) if idx else 0
     if n < 6:
-        return {"n_months": n, "ann_return_pct": None, "ann_vol_pct": None, "max_dd_pct": None}
+        return {"n_months": n, "calendar_months": cal, "unbridged_months": cal - n,
+                "ann_return_pct": None, "ann_vol_pct": None, "max_dd_pct": None}
 
     wealth = 1.0
     peak = 1.0
@@ -196,10 +244,12 @@ def summarize_return_series(m_ret: list) -> dict:
         if dd < min_dd:
             min_dd = dd
 
-    ann_ret = ((wealth ** (12.0 / n)) - 1.0) * 100.0 if wealth > 0 else -100.0
+    ann_ret = ((wealth ** (12.0 / cal)) - 1.0) * 100.0 if wealth > 0 else -100.0
     ann_vol = statistics.stdev(valid) * math.sqrt(12.0)
     return {
         "n_months": n,
+        "calendar_months": cal,
+        "unbridged_months": cal - n,
         "ann_return_pct": round(ann_ret, 2),
         "ann_vol_pct": round(ann_vol, 2),
         "max_dd_pct": round(min_dd * 100.0, 2),
@@ -225,10 +275,14 @@ def build_quant_from_cache(universe_funds: list, cache_doc: dict, target_months:
     projects = cache_doc.get("projects") or {}
     entries = {}
     fx_maps = {}     # proj_id -> {class_key: fx_class} for classes we know from the universe
+    ter_maps = {}    # proj_id -> {class_key: TER %} (v4.3.0: fee gap of a borrowed sibling history)
     for g in universe_funds:
         fxc = g.get("fx_class") or ds.fx_class_of(g)
+        ck = ds.class_key(g.get("sec_fund_class_name"))
         if fxc:
-            fx_maps.setdefault(g.get("proj_id"), {})[ds.class_key(g.get("sec_fund_class_name"))] = fxc
+            fx_maps.setdefault(g.get("proj_id"), {})[ck] = fxc
+        if g.get("ter_pct") is not None:
+            ter_maps.setdefault(g.get("proj_id"), {})[ck] = float(g["ter_pct"])
     for f in universe_funds:
         if f.get("eligibility") != "ELIGIBLE" and not f.get("in_portfolio"):
             continue
@@ -238,13 +292,17 @@ def build_quant_from_cache(universe_funds: list, cache_doc: dict, target_months:
         if not proj_classes:
             continue
         fx_by_class = fx_maps.get(pid, {})
-        m_ret, proxy_used = apply_sibling_proxy(f, proj_classes, target_months, fx_by_class=fx_by_class)
+        gap_info = {}
+        m_ret, proxy_used = apply_sibling_proxy(f, proj_classes, target_months, fx_by_class=fx_by_class,
+                                                ter_by_class=ter_maps.get(pid, {}), info=gap_info)
         if not any(x is not None for x in m_ret):
             continue
         stats = summarize_return_series(m_ret)
         entries[uid] = {
             "code": f["code"],
             "proxy_used": proxy_used,
+            "gap_months": gap_info.get("gap_months", 0),
+            "calendar_months": stats["calendar_months"],
             "n_months": stats["n_months"],
             "ann_return_pct": stats["ann_return_pct"],
             "ann_vol_pct": stats["ann_vol_pct"],

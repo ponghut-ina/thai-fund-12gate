@@ -136,9 +136,9 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertEqual(by_code["EQ-TOP"]["data_confidence_pct"], 100)
         self.assertEqual(by_code["EQ-NO-TD"]["data_confidence_pct"], 75)
         self.assertEqual(by_code["EQ-NO-TD"]["quality_breakdown"]["td"]["status"], "NO_DATA")
-        # Renormalized over available weight 75 (not penalized with 0/25, which would yield 67.0)
-        # cost=87.41 (w=40), mdd=80.0 (w=15), peer_ret=100.0 (w=10), aum=100.0 (w=10) -> 6696.4/75 = 89.3
-        self.assertAlmostEqual(by_code["EQ-NO-TD"]["quality_score"], 89.3, places=1)
+        # v4.3.0: the missing TD (w=25) counts as neutral 50 — not 0 (would be 67.0) and no longer dropped (was 89.3)
+        # cost=87.41 (w=40), mdd=80.0 (w=15), peer_ret=100.0 (w=10), aum=100.0 (w=10), td=50 (w=25) -> 7946.4/100 = 79.5
+        self.assertAlmostEqual(by_code["EQ-NO-TD"]["quality_score"], 79.5, places=1)
 
         # Young fund with 0% TER must treat cost as NO_DATA (confidence drops by 40)
         self.assertEqual(by_code["EQ-YOUNG-ZERO"]["quality_breakdown"]["cost"]["status"], "NO_DATA_YOUNG_ZERO_TER")
