@@ -199,7 +199,7 @@ class TestV422SpecialClasses(unittest.TestCase):
 
     def test_universe_has_no_special_currency_classes(self):
         doc = json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))
-        if not str(doc.get("schema_version", "")).startswith(("4.2.2", "4.3", "5.")):
+        if not str(doc.get("schema_version", "")).startswith(("4.2.2", "4.3", "4.4", "5.")):
             self.skipTest("universe.json not yet rescored by v4.2.2")
         bad = [f["code"] for f in doc["funds"] if f.get("share_class") == "General" and not f.get("in_portfolio")
                and (f.get("project_class_count") or 1) > 1 and ds.currency_class_rule(f["code"], f.get("proj_abbr_name")) == "OTHER"]

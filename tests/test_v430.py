@@ -7,6 +7,7 @@
 plus: TD tolerance, neutral score for missing data, master-ETF TER, FX peer reference, fund links.
 """
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,17 @@ import discover_and_sync as ds  # noqa: E402
 
 RULES = json.loads((ROOT / "config" / "radar_rules.json").read_text(encoding="utf-8"))
 DATA = ROOT / "data"
+
+
+def require_v430_data(tc):
+    """Data checks only mean something once the bot has rebuilt data/ with the v4.3+ pipeline."""
+    upath = DATA / "universe.json"
+    if not upath.exists():
+        tc.skipTest("no data/")
+    ver = str(json.loads(upath.read_text(encoding="utf-8")).get("schema_version", "0"))
+    m = re.match(r"(\d+)\.(\d+)", ver)
+    if not m or (int(m.group(1)), int(m.group(2))) < (4, 3):
+        tc.skipTest(f"data/ is schema {ver} — run discover + quant-backfill first")
 
 
 def months(start_y, start_m, n):
@@ -71,6 +83,7 @@ class TestNavGaps(unittest.TestCase):
         self.assertEqual(s["unbridged_months"], 47 - s["n_months"])
 
     def test_abmix70_and_pmix_are_negative_in_the_built_matrix(self):
+        require_v430_data(self)
         qpath, upath = DATA / "quant_matrix.json", DATA / "universe.json"
         if not qpath.exists() or not upath.exists():
             self.skipTest("no data/")
@@ -117,6 +130,7 @@ class TestNonRetailClasses(unittest.TestCase):
         self.assertFalse(ds.is_non_retail_class("XYZ-A", "XYZ", "ชนิดผู้ลงทุนทั่วไป"))
 
     def test_universe_has_no_non_retail_pass(self):
+        require_v430_data(self)
         upath = DATA / "universe.json"
         if not upath.exists():
             self.skipTest("no data/")
@@ -239,6 +253,7 @@ class TestQualityScoreFixes(unittest.TestCase):
         self.assertEqual(ds.master_fund_ter({"master_fund_sec": "Some Active Global Equity Fund"}, table), (None, None))
 
     def test_all_in_cost_includes_master_ter(self):
+        require_v430_data(self)
         upath = DATA / "universe.json"
         if not upath.exists():
             self.skipTest("no data/")
@@ -280,6 +295,7 @@ class TestFundLinks(unittest.TestCase):
         self.assertTrue(f["official_url_is_lookup"])
 
     def test_universe_has_no_generic_or_dead_links(self):
+        require_v430_data(self)
         upath = DATA / "universe.json"
         if not upath.exists():
             self.skipTest("no data/")
@@ -293,6 +309,7 @@ class TestFundLinks(unittest.TestCase):
 
 class TestGate6Consistency(unittest.TestCase):
     def test_scb_hedged_index_funds_agree(self):
+        require_v430_data(self)
         ov = json.loads((ROOT / "config" / "manual_overrides.json").read_text(encoding="utf-8"))
         flat = json.dumps(ov, ensure_ascii=False)
         self.assertIn("SCBS&P500E", flat)

@@ -24,7 +24,7 @@ vm.createContext(sandbox);
 vm.runInContext(jsCode, sandbox);
 const api = sandbox.window.__TF12G_TEST__;
 assert(api && api.costBreakdownNote, "v4.3.0 hooks missing");
-assert(html.includes("v4.3.0 Hybrid"), "version label");
+assert(/v4\.\d+\.\d+ Hybrid/.test(html), "version label");
 
 // 1. All-in cost note lists the master ETF expense (or says it is unknown)
 const note = api.costBreakdownNote({ cost_components: { ter_pct: 0.1, frontend_ann_pct: 0, wht_drag_pct: 0.45, master_ter_pct: 0.24, master_ticker: "URTH" } });

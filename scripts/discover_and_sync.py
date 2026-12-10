@@ -41,7 +41,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.3.0-hybrid"
+SCHEMA_VERSION = "4.4.1-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -51,6 +51,12 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    # v4.4.x changed the web page only; the data written is the v4.3.0 format. This note is shown once, on the first run
+    # after the upgrade, so it also carries the v4.3.0 changes for repos that go straight from v4.2.2 data.
+    "4.4.1-hybrid": ("อัปเดต v4.3.0–v4.4.1: แก้สูตรคะแนน ข้อมูล และหน้าเว็บ",
+                     "ตัดคลาสที่ไม่ได้ขายรายย่อย (-C, -Z, -IA, -PA, -P …) · กองที่ข้อมูลไม่ครบถูกดึงเข้าหาค่ากลาง 50 · TD บวกเกิน +1.5%/ปี "
+                     "ถูกหักคะแนน · All-in Cost รวมค่าใช้จ่ายของ ETF หลัก · X-Ray เติมช่วงที่ NAV ขาดหาย · หน้าเว็บ: แผน DCA รองรับกองผสม, "
+                     "เพดาน E-Class นับ RMF / Thai ESG ชนิด E, เตือนชุดที่ไม่ใช่ PASS, Sentinel แสดงเหตุผล Hard-Fail จริง, สำรอง/กู้คืนข้อมูล"),
     "4.3.0-hybrid": ("อัปเดต v4.3.0: แก้สูตรคะแนนและข้อมูลตามผลตรวจ (Critical/High)",
                      "ตัดคลาสที่ไม่ได้ขายรายย่อย (-C, -Z, -IA, -PA, -P …) · Quality Score: กองที่ข้อมูลไม่ครบถูกดึงเข้าหาค่ากลาง 50 "
                      "(ไม่ได้ 100 จากข้อมูลครึ่งเดียว) และ TD บวกเกิน +1.5%/ปี ถูกหักคะแนน · รวมค่าใช้จ่ายของ ETF หลักเข้า All-in Cost · "
