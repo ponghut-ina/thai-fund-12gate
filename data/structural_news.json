@@ -1,18 +1,18 @@
 {
   "schema_version": "4.1-structural-news",
-  "last_sync": "2026-12-10 22:33 ICT",
+  "last_sync": "2026-12-11 22:18 ICT",
   "mode": "live",
   "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
   "sources": {
     "sec_data": {
       "ok": true,
-      "items": 59,
-      "last_update": "2026-12-10 22:33 ICT",
+      "items": 60,
+      "last_update": "2026-12-11 22:18 ICT",
       "portfolio_or_related": 9
     },
     "sec_web": {
       "ok": false,
-      "checked_at": "2026-12-10 22:33 ICT",
+      "checked_at": "2026-12-11 22:18 ICT",
       "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
       "http_status": 403,
       "bytes": 0,
@@ -24,6 +24,25 @@
     }
   },
   "items": [
+    {
+      "id": "sig-aum_floor-M05292569MAIN-20261211",
+      "date": "2026-12-11",
+      "type": "AUM_FLOOR",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "DAOL-HYDROGEN",
+      "uid": "M0529_2569|main",
+      "amc": "DAOL",
+      "fund_category": "REGIONAL_INDEX",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "AUM ต่ำกว่า 50 ลบ.: DAOL-HYDROGEN",
+      "summary": "AUM 51.3 → 48.5 ลบ.",
+      "impact": "ต่ำกว่าเกณฑ์ที่ ก.ล.ต. อาจสั่งเลิกกอง — เตรียมแผนย้ายเงิน",
+      "old": 51.33,
+      "new": 48.52,
+      "url": "https://www.daolinvestment.co.th/downloads/fund/DAOL-HYDROGEN/DAOL-HYDROGEN_Prospectus.pdf?v=2"
+    },
     {
       "id": "sig-aum_floor-M02982567KKPUS500H-20261209",
       "date": "2026-12-09",

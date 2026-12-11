@@ -1,8 +1,27 @@
 {
   "schema_version": "1.0-structural-signals",
-  "last_update": "2026-12-10 22:33 ICT",
+  "last_update": "2026-12-11 22:18 ICT",
   "note": "การเปลี่ยนแปลงเชิงโครงสร้างจาก SEC Open Data (เทียบกับรอบซิงก์ก่อนหน้า)",
   "items": [
+    {
+      "id": "sig-aum_floor-M05292569MAIN-20261211",
+      "date": "2026-12-11",
+      "type": "AUM_FLOOR",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "DAOL-HYDROGEN",
+      "uid": "M0529_2569|main",
+      "amc": "DAOL",
+      "fund_category": "REGIONAL_INDEX",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "AUM ต่ำกว่า 50 ลบ.: DAOL-HYDROGEN",
+      "summary": "AUM 51.3 → 48.5 ลบ.",
+      "impact": "ต่ำกว่าเกณฑ์ที่ ก.ล.ต. อาจสั่งเลิกกอง — เตรียมแผนย้ายเงิน",
+      "old": 51.33,
+      "new": 48.52,
+      "url": "https://www.daolinvestment.co.th/downloads/fund/DAOL-HYDROGEN/DAOL-HYDROGEN_Prospectus.pdf?v=2"
+    },
     {
       "id": "sig-aum_floor-M02982567KKPUS500H-20261209",
       "date": "2026-12-09",
