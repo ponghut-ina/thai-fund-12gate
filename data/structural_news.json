@@ -1,18 +1,18 @@
 {
   "schema_version": "4.1-structural-news",
-  "last_sync": "2026-12-11 22:18 ICT",
+  "last_sync": "2026-12-13 11:16 ICT",
   "mode": "live",
   "policy": "Signal-only: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจาก SEC Open Data + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. (ไม่มีข่าวราคาตลาดรายวัน)",
   "sources": {
     "sec_data": {
       "ok": true,
-      "items": 60,
-      "last_update": "2026-12-11 22:18 ICT",
-      "portfolio_or_related": 9
+      "items": 62,
+      "last_update": "2026-12-13 11:15 ICT",
+      "portfolio_or_related": 10
     },
     "sec_web": {
       "ok": false,
-      "checked_at": "2026-12-11 22:18 ICT",
+      "checked_at": "2026-12-13 11:16 ICT",
       "url": "https://www.sec.or.th/TH/Pages/News_LISTVIEW.aspx",
       "http_status": 403,
       "bytes": 0,
@@ -24,6 +24,44 @@
     }
   },
   "items": [
+    {
+      "id": "sig-new_fund-M11632569MAIN-20261213",
+      "date": "2026-12-13",
+      "type": "NEW_FUND",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "TLWORLDHEALTHRMF",
+      "uid": "M1163_2569|main",
+      "amc": "TALIS",
+      "fund_category": "RMF",
+      "in_portfolio": false,
+      "relevance": "RELATED",
+      "title": "กองทุนเปิดใหม่: TLWORLDHEALTHRMF",
+      "summary": "จดทะเบียน 2026-12-11 · TALIS · หมวด RMF (RMF)",
+      "impact": "ทางเลือกใหม่ในหมวดนี้ — กองใหม่ยังไม่มีประวัติผลตอบแทน/TD จึงมักขึ้น 'ข้อมูลไม่พอ' ช่วงแรก",
+      "old": null,
+      "new": "2026-12-11",
+      "url": "https://www.talisam.co.th/TLWORLDHEALTHRMF"
+    },
+    {
+      "id": "sig-aum_floor-M06132567KFGDAA-20261213",
+      "date": "2026-12-13",
+      "type": "AUM_FLOOR",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "KFGDA-A",
+      "uid": "M0613_2567|KFGDA-A",
+      "amc": "KSAM",
+      "fund_category": "BALANCED",
+      "in_portfolio": false,
+      "relevance": "RADAR",
+      "title": "AUM ต่ำกว่า 50 ลบ.: KFGDA-A",
+      "summary": "AUM 2,924.3 → 48.0 ลบ.",
+      "impact": "ต่ำกว่าเกณฑ์ที่ ก.ล.ต. อาจสั่งเลิกกอง — เตรียมแผนย้ายเงิน",
+      "old": 2924.32,
+      "new": 47.98,
+      "url": "https://www.krungsriasset.com/DataWeb/AYFWeb/th/pdf/Pros_full_KFGDA_TH.pdf?rnd=20261118151549"
+    },
     {
       "id": "sig-aum_floor-M05292569MAIN-20261211",
       "date": "2026-12-11",
