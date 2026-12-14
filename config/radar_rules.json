@@ -1,6 +1,6 @@
 {
-  "version": "4.4.1-hybrid",
-  "framework": "v4.4.1 Hybrid Quality Score + 12-Gate Audit",
+  "version": "4.4.2-hybrid",
+  "framework": "v4.4.2 Hybrid Quality Score + 12-Gate Audit",
   "scope": {
     "description": "Auto-discovery scope tailored for 7+ year Thai DCA Core-Satellite & Tax-Saving portfolios",
     "included_categories": [
@@ -551,7 +551,11 @@
     "td_positive_tolerance_pct": 1.5,
     "missing_dimension_score": 50,
     "include_master_fund_ter": true,
-    "_note_v430": "v4.3.0: มิติที่ไม่มีข้อมูลนับเป็นค่ากลาง 50 (เดิมตัดทิ้งแล้วหารด้วยน้ำหนักที่เหลือ) · TD บวกเกิน +1.5%/ปี ถูกหักคะแนนด้วยความชันเดียวกับฝั่งลบ · All-in Cost รวมค่าใช้จ่ายของ ETF หลักจาก master_fund_ter_pct"
+    "_note_v430": "v4.3.0: มิติที่ไม่มีข้อมูลนับเป็นค่ากลาง 50 (เดิมตัดทิ้งแล้วหารด้วยน้ำหนักที่เหลือ) · TD บวกเกิน +1.5%/ปี ถูกหักคะแนนด้วยความชันเดียวกับฝั่งลบ · All-in Cost รวมค่าใช้จ่ายของ ETF หลักจาก master_fund_ter_pct",
+    "fx_peer_metrics": [
+      "peer_ret"
+    ],
+    "_note_v442": "v4.4.2: TD ไม่ปรับเทียบกลุ่มค่าเงินแล้ว (benchmark ของกอง -UH เป็นเงินบาทอยู่แล้ว) — ปรับเฉพาะ peer_ret · td_positive_tolerance_pct ใช้หักคะแนนเฉพาะกองดัชนี (is_index_like) และ GOLD_SATELLITE"
   },
   "quant_pipeline": {
     "lookback_months": 60,
@@ -767,5 +771,11 @@
         ]
       }
     ]
+  },
+  "formula_freeze": {
+    "since": "2026-12-10",
+    "until": "2027-06-30",
+    "version": "4.4.2-hybrid",
+    "_note": "ล็อกสูตร Quality Score 6 เดือน: น้ำหนัก 40/25/15/10/10, missing_dimension_score 50, รวม master_fund_ter_pct ใน all_in_cost_pct, fx_peer_metrics = peer_ret, TD_SUSPECT เฉพาะกองดัชนี/ทองคำ — ระหว่างนี้แก้ได้เฉพาะข้อมูล (เช่นตาราง TER กองหลัก) และหน้าเว็บ"
   }
 }

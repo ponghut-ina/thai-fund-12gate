@@ -41,7 +41,7 @@ LIVE_MODES = ("discover", "daily")
 NON_CLASS_NAMES = {"", "-", "MAIN"}
 VALID_STATUS = {"PASS", "CAUTION", "HARD_FAIL", "NO_DATA"}
 CHANGELOG_KEEP = 80
-SCHEMA_VERSION = "4.4.1-hybrid"
+SCHEMA_VERSION = "4.4.2-hybrid"
 
 # Fields where SEC data wins (override is only a fallback when SEC has no value)
 API_PREFERRED = {
@@ -51,6 +51,12 @@ API_PREFERRED = {
 # Keys in manual_overrides.json that are metadata, not fund fields
 OVERRIDE_META = {"aliases", "sec_proj_id", "sec_fund_class_name"}
 UPGRADE_NOTES = {
+    # Shown once, on the first run after the upgrade; repos coming straight from v4.2.2 data get the whole story.
+    "4.4.2-hybrid": ("อัปเดต v4.3.0–v4.4.2 และเริ่ม Formula Freeze (ธ.ค. 2569 – มิ.ย. 2570)",
+                     "ตัดคลาสที่ไม่ได้ขายรายย่อย · มิติที่ไม่มีข้อมูลนับเป็นค่ากลาง 50 · All-in Cost รวมค่าใช้จ่ายของ ETF หลัก · "
+                     "X-Ray เติมช่วงที่ NAV ขาดหาย · v4.4.2: TD ไม่ถูกปรับเทียบกลุ่มค่าเงินแล้ว (ปรับเฉพาะผลตอบแทนเทียบกลุ่ม AIMC) "
+                     "และหักคะแนน TD บวกเกิน +1.5% เฉพาะกองดัชนี/ทองคำ · ตั้งแต่รุ่นนี้ล็อกสูตรคะแนน 6 เดือน "
+                     "(น้ำหนัก 40/25/15/10/10, ค่ากลาง 50, รวม TER กองหลัก) — เปลี่ยนได้เฉพาะข้อมูลและหน้าเว็บ"),
     # v4.4.x changed the web page only; the data written is the v4.3.0 format. This note is shown once, on the first run
     # after the upgrade, so it also carries the v4.3.0 changes for repos that go straight from v4.2.2 data.
     "4.4.1-hybrid": ("อัปเดต v4.3.0–v4.4.1: แก้สูตรคะแนน ข้อมูล และหน้าเว็บ",
@@ -1051,8 +1057,12 @@ DEFAULT_QUALITY_V4 = {
     "fx_peer_classes": ["UNHEDGED"],
     "fx_peer_min_projects": 3,
     "fx_peer_min_offset_pct": 1.0,
+    # v4.4.2: only AIMC peer return is re-based on same-FX peers. SEC benchmarks of -UH funds are already in baht, so a
+    # TD gap between FX groups is hedging cost / outliers (e.g. NASDAQ100 1y: DYNAMIC hedging + KFNDQRMF -8.7%), not luck.
+    "fx_peer_metrics": ["peer_ret"],
     # v4.3.0
     "td_positive_tolerance_pct": 1.5,     # an index fund's TD above +1.5%/yr = benchmark / FX mismatch, not skill
+                                          # v4.4.2: index-like and gold funds only — an active fund above its benchmark earned it
     "missing_dimension_score": 50.0,      # NO_DATA dimensions count as neutral instead of being dropped
     "include_master_fund_ter": True,
 }
@@ -1279,7 +1289,7 @@ FX_PEER_METRICS = {"td": ("td_pct", "td_period"), "peer_ret": ("peer_diff_pct", 
 FX_LABEL_TH = {"UNHEDGED": "ไม่ hedge", "DYNAMIC": "hedge ตามดุลยพินิจ", "HEDGED": "hedge"}
 
 
-def compute_fx_peer_offsets(funds, classes=("UNHEDGED",), min_projects=3, min_offset=1.0):
+def compute_fx_peer_offsets(funds, classes=("UNHEDGED",), min_projects=3, min_offset=1.0, metrics=("td", "peer_ret")):
     """v4.2.0 Apple-to-Apple FX re-basing for TD and peer return.
 
     An unhedged feeder's TD / return-vs-AIMC-average carries the baht's move over the same window, so judging it on
@@ -1295,10 +1305,13 @@ def compute_fx_peer_offsets(funds, classes=("UNHEDGED",), min_projects=3, min_of
     cost), which the score should keep.
     Only the classes in `classes` are adjusted (UNHEDGED: the one group with a uniform 100% FX exposure; DYNAMIC
     hedge ratios differ fund by fund, so their group median is not a clean FX estimate).
+    v4.4.2: `metrics` picks the dimensions; the Quality Score passes config fx_peer_metrics (= peer_ret only).
     Returns {(metric, profile, period, fx_class): info}."""
     import statistics
     out = {}
     for metric, (vkey, pkey) in FX_PEER_METRICS.items():
+        if metric not in metrics:
+            continue
         sets = {}
         for f in funds:
             fx = f.get("fx_class")
@@ -1356,12 +1369,18 @@ def master_fund_ter(fund, table):
     return None, None
 
 
+def td_penalises_positive(f):
+    """v4.4.2: the +tolerance penalty is for funds that are meant to track (index-like, gold feeders)."""
+    return is_index_like(f) or f.get("category") == "GOLD_SATELLITE"
+
+
 def score_td(td, best, worst, tolerance):
     """v4.3.0: TD up to `best` .. `worst` scored linearly; positive TD is fine up to +tolerance, beyond it the score
-    falls at the same slope as on the negative side (a +8% 'TD' means the benchmark or currency basis is off)."""
+    falls at the same slope as on the negative side (a +8% 'TD' means the benchmark or currency basis is off).
+    v4.4.2: tolerance=None (active funds) -> plain linear score, capped at 100."""
     if td is None:
         return None
-    if td > tolerance:
+    if tolerance is not None and td > tolerance:
         return _lin_score(best - (td - tolerance), best, worst)
     return _lin_score(td, best, worst)
 
@@ -1396,6 +1415,7 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
         classes=tuple(qcfg.get("fx_peer_classes", DEFAULT_QUALITY_V4["fx_peer_classes"])),
         min_projects=int(qcfg.get("fx_peer_min_projects", DEFAULT_QUALITY_V4["fx_peer_min_projects"])),
         min_offset=float(qcfg.get("fx_peer_min_offset_pct", DEFAULT_QUALITY_V4["fx_peer_min_offset_pct"])),
+        metrics=tuple(qcfg.get("fx_peer_metrics", DEFAULT_QUALITY_V4["fx_peer_metrics"])),
     )
 
     for f in funds:
@@ -1434,11 +1454,12 @@ def compute_quality_scores(funds: list, rules: dict, today: datetime.date = None
 
         # 2. Tracking Difference (weight 25)
         td = f.get("td_pct")
-        td_eff, td_fx = _fx_peer_entry(f, "td", td, fx_offsets)
-        td_score = score_td(td_eff, float(td_best), float(td_worst), td_tol) if td_eff is not None else None
+        td_eff, td_fx = _fx_peer_entry(f, "td", td, fx_offsets)     # v4.4.2: no td offsets -> (raw, None)
+        td_tol_f = td_tol if td_penalises_positive(f) else None
+        td_score = score_td(td_eff, float(td_best), float(td_worst), td_tol_f) if td_eff is not None else None
         td_entry = {"raw": td, "score": td_score, "weight": weights["td"], "status": "OK" if td_score is not None else "NO_DATA",
                     "method": "fx_peer" if td_fx else "absolute"}
-        if td_eff is not None and td_eff > td_tol:
+        if td_eff is not None and td_tol_f is not None and td_eff > td_tol_f:
             td_entry["status"] = "TD_SUSPECT"             # positive beyond tolerance: benchmark / FX basis mismatch
         if td_fx:
             td_entry.update({"adj": td_eff, "fx_peer": td_fx})
@@ -2672,6 +2693,40 @@ def load_dotenv():
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+SNAPSHOT_FIELDS = ("code", "proj_id", "category", "share_class", "fx_class", "verdict", "quality_score",
+                   "data_confidence_pct", "all_in_cost_pct", "ter_pct", "master_ter_pct", "td_pct", "max_dd_5y_pct",
+                   "aum_thb_m", "nav", "nav_date")
+
+
+def write_monthly_snapshot(data_dir: Path, payload: dict, today=None):
+    """v4.4.2: first live run of each month keeps data/snapshots/universe_YYYY-MM.json — what the screener said at that
+    time, so the Quality Score can later be checked against returns that came after it (no look-ahead).
+    Existing files are never rewritten. Returns the path written, or None."""
+    today = today or today_ict()
+    path = data_dir / "snapshots" / f"universe_{today.strftime('%Y-%m')}.json"
+    if path.exists():
+        return None
+    doc = {
+        "month": today.strftime("%Y-%m"),
+        "created_at": now_ict_str(),
+        "schema_version": payload.get("schema_version"),
+        "last_sync": payload.get("last_sync"),
+        "fields": list(SNAPSHOT_FIELDS),
+        "funds": [{k: f.get(k) for k in SNAPSHOT_FIELDS} for f in payload.get("funds") or []],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+            fh.write("\n")
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return path
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -2796,6 +2851,10 @@ def main():
         return
     save_json(data_dir / "universe.json", payload)
     save_json(data_dir / "changelog.json", changelog)
+    if args.mode != "rescore" and effective in LIVE_MODES:
+        snap = write_monthly_snapshot(data_dir, payload)
+        if snap:
+            print(f"[OK] monthly snapshot {snap.name}")
     # Structural signals (for the Structural News tab): only live runs compared with a previous live run
     if args.mode != "rescore" and effective in LIVE_MODES and prev_funds and prev_mode in LIVE_MODES:
         sig_path = data_dir / "structural_signals.json"

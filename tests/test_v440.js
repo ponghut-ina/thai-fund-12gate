@@ -83,24 +83,26 @@ const fund = (o) => ({
   assert.strictEqual(p3.per["EQ-A"] + p3.per["BD-A"], 10000);
 }
 
-// ------------------------------------------------------------------ (b) 65/25/10: targets scale with gold, band is ±5 on both sides
+// ------------------------------------------------------------------ (b) 65/25/10: band is ±5 on both sides
+// v4.4.3: the target is the mix chosen in Tab 2 (default = the Tab 3 set), so a 65/25/10 set targets 65/25/10
 {
   const { api } = load();
   const st = api.state;
   st.universe = { funds: [], last_sync: "-" };
   st.builder = api.normalizeBuilderPrefs({ eq: 65, gold: 10 });
+  st.portTarget = { mode: "SYNC" };
   st.dcaBudget = 10000;
   const set = (eq, bd, gd) => { st.holdings = [
     { code: "EQ", bucket: "EQUITY", amount: eq, dca: 100 }, { code: "BD", bucket: "BOND", amount: bd, dca: 100 }, { code: "GD", bucket: "GOLD", amount: gd, dca: 100 }]; };
   const mode = () => api.monthlyDcaPlan(api.computePortfolioMetrics()).mode;
   const t = api.rebalanceTargets(true);
-  assert.deepStrictEqual([t.eqTarget, t.bondTarget, t.goldTargetPct], [63, 27, 10]);
+  assert.deepStrictEqual([t.eqTarget, t.bondTarget, t.goldTargetPct], [65, 25, 10]);
   set(65, 25, 10); assert.strictEqual(mode(), "normal");
-  set(69, 21, 10); assert.strictEqual(mode(), "eq_over", "69% > 63 + 5 — before v4.4.0 this waited until 75%");
-  set(59, 31, 10); assert.strictEqual(mode(), "normal", "31% bond is inside 27 ± 5 — before v4.4.0 any bond > 30% fired");
-  set(57, 33, 10); assert.strictEqual(mode(), "bond_over");
+  set(71, 19, 10); assert.strictEqual(mode(), "eq_over", "71% > 65 + 5 — before v4.4.0 this waited until 75%");
+  set(61, 29, 10); assert.strictEqual(mode(), "normal", "29% bond is inside 25 ± 5 — before v4.4.0 any bond > 30% fired");
+  set(59, 31, 10); assert.strictEqual(mode(), "bond_over");
   const plan = (set(65, 25, 10), api.monthlyDcaPlan(api.computePortfolioMetrics()));
-  assert.deepStrictEqual([plan.per.EQ, plan.per.BD, plan.per.GD], [6300, 2700, 1000]);
+  assert.deepStrictEqual([plan.per.EQ, plan.per.BD, plan.per.GD], [6500, 2500, 1000]);
   // no gold: 70/30 with the same ±5 both ways
   st.builder = api.normalizeBuilderPrefs({ eq: 70, gold: 0 });
   const set2 = (eq, bd) => { st.holdings = [{ code: "EQ", bucket: "EQUITY", amount: eq, dca: 100 }, { code: "BD", bucket: "BOND", amount: bd, dca: 100 }]; };

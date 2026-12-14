@@ -30,7 +30,7 @@ assert(/v4\.\d+\.\d+ Hybrid/.test(html), "version label");
 const note = api.costBreakdownNote({ cost_components: { ter_pct: 0.1, frontend_ann_pct: 0, wht_drag_pct: 0.45, master_ter_pct: 0.24, master_ticker: "URTH" } });
 assert(note.includes("URTH") && note.includes("0.24%") && note.includes("0.45%"), note);
 const noteUnknown = api.costBreakdownNote({ cost_components: { ter_pct: 0.8, wht_drag_pct: 0.3, master_ter_pct: null, master_ticker: null } });
-assert(noteUnknown.includes("ไม่มีในตาราง"), noteUnknown);
+assert(noteUnknown.includes("ยังไม่รวม TER กองหลัก"), noteUnknown);   // v4.4.2 wording
 assert.strictEqual(api.costBreakdownNote({}), "", "older data without cost_components shows nothing extra");
 
 // 2. Client fallback score: a missing dimension counts as neutral 50 (no Q = 100 from half the data)

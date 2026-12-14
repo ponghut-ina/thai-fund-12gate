@@ -60,14 +60,15 @@ const fund = o => ({ eligibility: "ELIGIBLE", verdict: "PASS", peer_bucket: "EQU
 
 // ------------------------------------------------------------------ 5. labels / versions
 {
-  assert(html.includes("v4.4.1 Hybrid") && !html.includes("ปี 2027") && !html.includes("12-Gate v2.8"));
+  assert(/v4\.4\.\d+ Hybrid/.test(html) && !html.includes("ปี 2027") && !html.includes("12-Gate v2.8"));
   assert(!html.includes("policy_changed"), "dead field removed from the sentinel");
   assert(!/SCBWORLD\(E\) ครบ 1 ล้านบาท|K-FIXEDPLUS-A หรือ KKP ACT FIXED/.test(html), "playbooks are not hard-coded to fund codes");
   const rules = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "radar_rules.json"), "utf8"));
-  assert.strictEqual(rules.version, "4.4.1-hybrid");
-  assert(rules.framework.startsWith("v4.4.1"));
   const ds = fs.readFileSync(path.join(ROOT, "scripts", "discover_and_sync.py"), "utf8");
-  assert(ds.includes('SCHEMA_VERSION = "4.4.1-hybrid"') && ds.includes('"4.4.1-hybrid": ('), "pipeline writes the same version + an upgrade note");
+  const sv = ds.match(/SCHEMA_VERSION = "([^"]+)"/)[1];
+  assert.strictEqual(rules.version, sv, "config and pipeline carry the same version");
+  assert(rules.framework.startsWith("v" + sv.replace(/-hybrid$/, "")));
+  assert(ds.includes(`"${sv}": (`), "pipeline has an upgrade note for its version");
 }
 
 // ------------------------------------------------------------------ 2. screener: ThaiESGX and "both"

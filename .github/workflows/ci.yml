@@ -1,0 +1,64 @@
+name: CI (tests)
+
+# v4.4.2: run every test on code changes. Bot commits that only touch data/** are skipped
+# (they are pushed with GITHUB_TOKEN, which does not start other workflows anyway).
+on:
+  push:
+    paths-ignore:
+      - "data/**"
+  pull_request:
+    paths-ignore:
+      - "data/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install test tools
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Config JSON is valid
+        run: |
+          python - <<'EOF'
+          import glob, json, sys
+          bad = 0
+          for p in sorted(glob.glob("config/*.json")):
+              try:
+                  json.load(open(p, encoding="utf-8"))
+                  print(f"ok   {p}")
+              except Exception as e:
+                  bad += 1
+                  print(f"FAIL {p}: {e}")
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Python tests
+        run: python -m pytest -q tests/
+
+      - name: JavaScript tests
+        run: |
+          set -e
+          for f in tests/test_*.js; do
+            echo "::group::$f"
+            node "$f"
+            echo "::endgroup::"
+          done

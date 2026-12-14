@@ -84,10 +84,12 @@ class TestQualityScoreIntegration(unittest.TestCase):
         funds += [fund(f"H{i}", "HEDGED", td=v, peer=p) for i, (v, p) in enumerate([(-0.5, 1.0), (-0.6, 1.5), (-0.4, 0.5), (-0.7, 2.0)])]
         by = self.score(funds)
         td = by["U0-UN"]["quality_breakdown"]["td"]
-        self.assertEqual(td["method"], "fx_peer")
+        # v4.4.2: TD is scored on the raw SEC number (benchmarks of -UH funds are already in baht);
+        # only the AIMC peer return is re-based on same-FX peers
+        self.assertEqual(td["method"], "absolute")
         self.assertEqual(td["raw"], -3.0, "raw SEC number unchanged")
-        self.assertEqual(td["adj"], -0.55)
-        self.assertEqual(td["score"], ds._lin_score(-0.55, 0.0, -2.5))
+        self.assertNotIn("adj", td)
+        self.assertEqual(td["score"], ds._lin_score(-3.0, 0.0, -2.5))
         peer = by["U0-UN"]["quality_breakdown"]["peer_ret"]
         self.assertEqual(peer["method"], "fx_peer")
         self.assertEqual(by["H0-HE"]["quality_breakdown"]["td"]["method"], "absolute")

@@ -112,6 +112,7 @@ jobs:
           if [ -f data/structural_signals.json ]; then git add data/structural_signals.json; fi
           if [ -f data/quant_matrix.json ]; then git add data/quant_matrix.json; fi
           if [ -f data/nav_monthly_cache.json ]; then git add data/nav_monthly_cache.json; fi
+          if [ -d data/snapshots ]; then git add data/snapshots; fi
           if git diff --staged --quiet; then
             echo "No data changes to commit."
             exit 0

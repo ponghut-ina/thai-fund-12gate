@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.4.1</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.4.3</title>
   <!-- v4.0.6: Thai web font so devices without a Thai system font never show □ boxes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -100,7 +100,7 @@
       box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 22px rgba(6, 182, 212, 0.25) !important; }
     .rec-diff { color: #67e8f9 !important; }
     /* v4.4.0: which preset / ranking is in use */
-    .builder-preset.preset-active { box-shadow: 0 0 0 2px #22d3ee, 0 0 14px rgba(6, 182, 212, 0.35) !important; }
+    .builder-preset.preset-active, .port-target-btn.preset-active { box-shadow: 0 0 0 2px #22d3ee, 0 0 14px rgba(6, 182, 212, 0.35) !important; }
     .rank-mode-btn { background: rgba(30, 41, 59, 0.75); color: #cbd5e1; }
     .rank-mode-btn:hover { background: rgba(51, 65, 85, 0.9); }
     .rank-mode-btn.rank-active { background: #0891b2 !important; color: #fff !important; }
@@ -234,7 +234,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.4.1 Hybrid</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v4.4.3 Hybrid</span>
           </div>
           <p class="text-xs text-slate-400">Quality Score v4 (40/25/15/10/10) + 12-Gate Audit • SEC Thailand Open Data API + GitHub Pages</p>
         </div>
@@ -257,7 +257,7 @@
           1. Market Radar &amp; Flow
         </button>
         <button type="button" data-tab="portfolio" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-          2. Portfolio &amp; 70/30 DCA
+          2. Portfolio &amp; DCA
         </button>
         <button type="button" data-tab="combiner" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
           3. Combiner &amp; X-Ray
@@ -293,6 +293,9 @@
       </div>
       <button id="dataNoticeClose" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap">รับทราบ ปิดแถบนี้</button>
     </div>
+
+    <!-- v4.4.2: SEC NAVs older than the sync by more than 7 days -->
+    <div id="staleNavNotice" role="status" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 space-y-1"></div>
 
     <!-- v4.0.12: shown while Tab 2 still holds the built-in sample portfolio -->
     <div id="sampleNotice" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-3">
@@ -362,7 +365,7 @@
         <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500">สัดส่วนพอร์ตปัจจุบัน</div>
           <div id="kpiPortSplit" class="text-2xl font-bold text-slate-900 mt-1">- / -</div>
-          <div id="kpiPortAction" class="text-[11px] text-indigo-600 mt-1">เป้าหมาย 70/30</div>
+          <div id="kpiPortAction" class="text-[11px] text-indigo-600 mt-1">เป้าหมาย -</div>
         </div>
         <div class="hud-card bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500">กองทุนใหม่ / ตัวเทียบ (Radar)</div>
@@ -469,7 +472,7 @@
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h2 id="portfolioTitle" class="text-base font-bold text-slate-900">พอร์ตหลัก &amp; Cash-Flow Rebalancing</h2>
-              <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วน 70/30 และจัดสรรเงิน DCA รายเดือนอัตโนมัติ — เพิ่ม / ลบ / เปลี่ยนกองได้เมื่อ rebalance หรือสลับกอง</p>
+              <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วนเทียบเป้าหมาย (เลือกได้ที่การ์ดกราฟ) และจัดสรรเงิน DCA รายเดือนอัตโนมัติ — เพิ่ม / ลบ / เปลี่ยนกองได้เมื่อ rebalance หรือสลับกอง</p>
               <p class="text-[11px] text-emerald-700 mt-0.5">🔒 ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ถูกส่งหรือบันทึกขึ้น GitHub — ย้ายเครื่อง/เบราว์เซอร์ใช้ปุ่ม "สำรองข้อมูลทั้งหมด" แล้ว "กู้คืนจากไฟล์สำรอง"</p>
             </div>
             <div class="flex flex-col items-end gap-1">
@@ -514,10 +517,30 @@
         <!-- Allocation Chart & Action Box -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">สัดส่วนสินทรัพย์จริง vs เป้าหมาย 70/30</h3>
+            <h3 id="allocChartTitle" class="text-sm font-bold text-slate-900 mb-2">สัดส่วนสินทรัพย์จริง vs เป้าหมาย</h3>
+            <!-- v4.4.3: target mix for Tab 2 (rebalance band, DCA split, chart) -->
+            <div class="space-y-1.5 mb-3">
+              <div class="text-[11px] font-semibold text-slate-600">เป้าหมายสัดส่วน หุ้น / ตราสารหนี้ / ทอง · กรอบ Rebalance ±5%</div>
+              <div id="portTargetBar" class="flex flex-wrap gap-1.5" role="group" aria-label="เป้าหมายสัดส่วนของพอร์ต">
+                <button type="button" data-port-target="SYNC" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">ตามชุดแท็บ 3 <span id="portTargetSyncLabel" class="font-normal"></span></button>
+                <button type="button" data-port-target="70/30/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">70/30 Core</button>
+                <button type="button" data-port-target="80/20/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">80/20 Growth</button>
+                <button type="button" data-port-target="60/40/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">60/40 Defensive</button>
+                <button type="button" data-port-target="65/25/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">65/25/10 + Gold</button>
+                <button type="button" data-port-target="75/15/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">75/15/10 + Gold</button>
+                <button type="button" data-port-target="CUSTOM" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">กำหนดเอง</button>
+              </div>
+              <div id="portTargetCustom" class="hidden flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                <label class="flex items-center gap-1">หุ้น <input id="portTargetEq" type="number" min="0" max="100" step="1" class="port-target-input w-16 border border-slate-300 rounded-lg px-2 py-1 bg-white text-right" /> %</label>
+                <label class="flex items-center gap-1">ทอง <input id="portTargetGold" type="number" min="0" max="30" step="1" class="port-target-input w-16 border border-slate-300 rounded-lg px-2 py-1 bg-white text-right" /> %</label>
+                <span id="portTargetBondOut" class="font-semibold text-slate-700"></span>
+              </div>
+              <div id="portTargetNote" class="text-[11px] text-slate-500"></div>
+            </div>
             <div class="relative h-64">
               <canvas id="allocationChart"></canvas>
             </div>
+            <div class="text-[10px] text-slate-500 text-center mt-1">วงนอก = สัดส่วนจริง · วงใน = เป้าหมาย</div>
           </div>
 
           <div id="rebalanceAdviceBox" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2"></div>
@@ -1074,6 +1097,7 @@
       customCombo: [],
       combinerMode: "auto",
       eClassCost: {},          // v4.4.0: cost basis per AMC (baht, entered by the user, browser only)
+      portTarget: { mode: "SYNC" },   // v4.4.3: Tab 2 target mix (SYNC = follow the Tab 3 set)
     };
 
     // เพดานวงเงิน E-Class รวมต่อ บลจ. (บาท) — ตรงกับ radar_rules.json > gates_v2_8.e_class_caps_thb
@@ -1148,6 +1172,43 @@
       return ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${top ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}" title="${escapeHtml(title)}">${top ? "★ " : ""}#${f.cat_rank}/${f.cat_rank_n}${top ? ` ท็อป ${f.cat_top_pct}%` : ""}</span>`;
     }
 
+    // v4.4.2: how fresh SEC NAVs are. last_sync = when the bot ran; max nav_date = newest NAV it could get.
+    const NAV_STALE_DAYS = 7, FUND_NAV_STALE_DAYS = 14;
+    const isoDay = v => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
+    function navFreshness(universe) {
+      const u = universe || state.universe || {};
+      let maxNav = null;
+      (u.funds || []).forEach(f => { const d = String(f.nav_date || "").slice(0, 10); if (isoDay(d) != null && (!maxNav || d > maxNav)) maxNav = d; });
+      const sync = isoDay(u.last_sync), nav = isoDay(maxNav);
+      const gapDays = sync != null && nav != null ? Math.round((sync - nav) / 86400000) : null;
+      return { lastSync: u.last_sync || null, maxNavDate: maxNav, gapDays, stale: gapDays != null && gapDays > NAV_STALE_DAYS };
+    }
+    function fundNavStaleDays(f, maxNavDate) {
+      const a = isoDay(maxNavDate ?? state.navInfo?.maxNavDate), b = isoDay(f?.nav_date);
+      if (a == null || b == null) return null;
+      const d = Math.round((a - b) / 86400000);
+      return d > FUND_NAV_STALE_DAYS ? d : null;
+    }
+    // feeder whose master fund is not in config master_fund_ter_pct: All-in does not include the master's own expense
+    const unknownMasterTer = f => !!f?.cost_components && Object.prototype.hasOwnProperty.call(f.cost_components, "master_ter_pct")
+      && f.cost_components.master_ter_pct == null;
+    function renderNavFreshness() {
+      const info = state.navInfo = navFreshness(state.universe);
+      const badge = document.getElementById("syncStatusBadge");
+      if (badge && info.lastSync) badge.textContent = `ซิงก์ระบบ ${info.lastSync} · NAV ล่าสุด ${info.maxNavDate || "-"}`;
+      const kpi = document.getElementById("kpiLastSync");
+      if (kpi && info.lastSync) kpi.textContent = `ซิงก์ล่าสุด: ${info.lastSync} · NAV ล่าสุด ${info.maxNavDate || "-"}`;
+      const box = document.getElementById("staleNavNotice");
+      if (!box) return info;
+      box.classList.toggle("hidden", !info.stale);
+      if (info.stale) {
+        const nOld = (state.universe?.funds || []).filter(f => fundNavStaleDays(f, info.maxNavDate) != null).length;
+        box.innerHTML = `<div class="text-sm font-bold">NAV จาก ก.ล.ต. ยังไม่อัปเดต — ล่าสุด ${escapeHtml(info.maxNavDate)} (ห่างจากรอบซิงก์ ${info.gapDays} วัน)</div>
+          <div>บอทซิงก์ล่าสุด ${escapeHtml(info.lastSync)} แต่ ก.ล.ต. ยังไม่ส่ง NAV ที่ใหม่กว่านี้ — ผลตอบแทน, Drawdown และ X-Ray ยังเป็นข้อมูลถึงวันที่ NAV ล่าสุด ตรวจราคาล่าสุดในแอป บลจ. ก่อนตัดสินใจ${nOld ? ` · มี ${nOld} กองที่ NAV เก่ากว่านั้นอีกเกิน ${FUND_NAV_STALE_DAYS} วัน (ดูป้าย "NAV เก่า")` : ""}</div>`;
+      }
+      return info;
+    }
+
     function qualityBadgeHtml(f) {
       const q = f.quality_score;
       const conf = f.data_confidence_pct ?? 0;
@@ -1169,7 +1230,13 @@
         ? (isTerUpperBound(f)
           ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
           : ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${channelChip}${confChip}${hfChip}${usdChip}${estChip}`;
+      // v4.4.2
+      const mterChip = unknownMasterTer(f)
+        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ยังไม่รวม TER กองหลัก (ตรวจใน Fact Sheet) — ต้นทุนรวมจริงสูงกว่าที่แสดง">+ไม่ทราบ TER กองหลัก</span>` : "";
+      const staleDays = fundNavStaleDays(f);
+      const navChip = staleDays != null
+        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="NAV ของกองนี้ (${escapeHtml(f.nav_date)}) เก่ากว่า NAV ล่าสุดของระบบ ${staleDays} วัน — กองอาจหยุดรายงาน/ปิดรับ ตรวจกับ บลจ.">NAV เก่า (${escapeHtml(String(f.nav_date).slice(0, 10))})</span>` : "";
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${channelChip}${confChip}${hfChip}${usdChip}${estChip}${mterChip}${navChip}`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
     // E-Class, plus E-type classes filed under another class: SCBRM...(E) (RMF), SCBTB(ThaiESGE) (ThaiESG)
@@ -1259,7 +1326,7 @@
     const BACKUP_FORMAT = "tf12g-backup";
     const BACKUP_KEYS = ["tf12g_holdings_v31", "tf12g_dca_v3", "tf12g_portfolio_mode_v1", "tf12g_builder_v2", "tf12g_builder_base_v1",
       "tf12g_bundles_v1", "tf12g_custom_combo_v1", "tf12g_combiner_mode_v1", "tf12g_eclass_cost_v1", "tf12g_checks_v3",
-      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012"];
+      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012", "tf12g_port_target_v1"];
     const isPlainObj = v => !!v && typeof v === "object" && !Array.isArray(v);
     const numOrNull = v => (v === null || v === undefined ? null : (Number.isFinite(Number(v)) && typeof v !== "boolean" && v !== "" ? Number(v) : NaN));
     const str = (v, n) => String(v ?? "").slice(0, n);
@@ -1310,12 +1377,13 @@
         id: str(n.id, 60), title: str(n.title, 300), category: str(n.category, 30), url: str(n.url, 500), source: str(n.source, 80),
         date: str(n.date, 30), summary: str(n.summary, 1000), impact: str(n.impact, 500), code: n.code ? str(n.code, 60) : undefined,
         type: n.type ? str(n.type, 40) : undefined })) : undefined,
-      tf12g_data_notice_v4012: v => (typeof v === "boolean" ? v : undefined)
+      tf12g_data_notice_v4012: v => (typeof v === "boolean" ? v : undefined),
+      tf12g_port_target_v1: v => cleanPortTarget(v) || undefined
     };
     function buildBackup() {
       const data = {};
       BACKUP_KEYS.forEach(k => { const v = safeGetStorage(k, undefined); if (v !== undefined && v !== null) data[k] = v; });
-      return { format: BACKUP_FORMAT, format_version: 1, app_version: "4.4.1", exported_at: new Date().toISOString(),
+      return { format: BACKUP_FORMAT, format_version: 1, app_version: "4.4.3", exported_at: new Date().toISOString(),
         note: "ข้อมูลในเบราว์เซอร์ของ Thai Fund 12-Gate (มียอดเงิน) — เก็บไว้ในเครื่อง ห้ามอัปโหลดขึ้น GitHub", data };
     }
     function parseBackup(doc) {
@@ -1461,7 +1529,9 @@
         costScore = lin(allIn, cb, cw);
       }
       // v4.3.0: positive TD is fine up to +1.5%/yr; beyond that it is penalised at the same slope (pipeline score_td)
-      const tdScore = f.td_pct != null && f.td_pct > 1.5 ? lin(0.0 - (f.td_pct - 1.5), 0.0, -2.5) : lin(f.td_pct, 0.0, -2.5);
+      // v4.4.2: only for funds meant to track (index-like / gold) — an active fund above its benchmark keeps 100
+      const tdPenal = ["GLOBAL_US_INDEX", "REGIONAL_INDEX", "GOLD_SATELLITE"].includes(f.category) || ["PN", "PM"].includes(String(f.management_style || "").toUpperCase());
+      const tdScore = tdPenal && f.td_pct != null && f.td_pct > 1.5 ? lin(0.0 - (f.td_pct - 1.5), 0.0, -2.5) : lin(f.td_pct, 0.0, -2.5);
       const [mb, mw] = ({ EQUITY: [-10, -40], BOND: [-1, -15], BALANCED: [-8, -25], GOLD: [-12, -35] })[pb] || [-10, -35];
       const mddScore = lin(f.max_dd_5y_pct, mb, mw);
       const span = pb === "BOND" ? 2.0 : 4.0;
@@ -1507,7 +1577,7 @@
       if (c.frontend_ann_pct) bits.push(`ค่าซื้อ/ปี ${Number(c.frontend_ann_pct).toFixed(2)}%`);
       if (c.wht_drag_pct) bits.push(`ภาษีปันผลต่างประเทศ ~${Number(c.wht_drag_pct).toFixed(2)}%`);
       if (c.master_ter_pct != null) bits.push(`ETF หลัก${c.master_ticker ? ` ${escapeHtml(c.master_ticker)}` : ""} ${Number(c.master_ter_pct).toFixed(2)}%`);
-      else if ("master_ter_pct" in c) bits.push("ค่าใช้จ่ายกองหลัก: ไม่มีในตาราง (ไม่ได้รวม)");
+      else if ("master_ter_pct" in c) bits.push("ยังไม่รวม TER กองหลัก (ตรวจใน Fact Sheet)");
       return ` (${bits.join(" + ")})`;
     }
 
@@ -1624,7 +1694,8 @@
       const visibleFunds = state.goldEnabled ? funds : funds.filter(f => f.category !== "GOLD_SATELLITE");
       document.getElementById("kpiTotalFunds").textContent = visibleFunds.length;
       document.getElementById("kpiFlowCount").textContent = state.changelog.length;
-      document.getElementById("kpiLastSync").textContent = `ซิงก์ล่าสุด: ${state.universe.last_sync}`;
+      document.getElementById("kpiLastSync").textContent = state.navInfo?.maxNavDate
+        ? `ซิงก์ล่าสุด: ${state.universe.last_sync} · NAV ล่าสุด ${state.navInfo.maxNavDate}` : `ซิงก์ล่าสุด: ${state.universe.last_sync}`;
       document.getElementById("kpiRadarCandidates").textContent = visibleFunds.filter(f => !f.in_portfolio).length;
 
       const m = computePortfolioMetrics();
@@ -1821,13 +1892,38 @@
       return hs.map((h, i) => ({ h, w: sum > 0 ? raw[i] / sum : 1 / hs.length }));
     }
 
-    // v4.4.0: target = 70/30 core scaled by the gold sleeve (65/25/10 -> 63/27/10), same ±5-point band on both sides
+    // v4.4.3: the target mix is chosen in Tab 2 — follow the Tab 3 set (default), a preset, or custom numbers.
+    // Same ±5-point band on both sides (v4.4.0). Without a gold fund the gold share is spread over stocks / bonds.
     const REBAL_BAND_PCT = 5;
+    const PORT_TARGET_KEY = "tf12g_port_target_v1";
+    function cleanPortTarget(v) {
+      if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+      if (v.mode === "SYNC") return { mode: "SYNC" };
+      if (v.mode !== "PRESET" && v.mode !== "CUSTOM") return null;
+      const gold = Math.min(30, Math.max(0, Math.round(Number(v.gold) || 0)));
+      const eq = Math.min(100 - gold, Math.max(0, Math.round(Number.isFinite(Number(v.eq)) ? Number(v.eq) : 70)));
+      return { mode: v.mode, eq, gold };
+    }
+    function portTargetMix(pt = state.portTarget) {
+      const t = cleanPortTarget(pt) || { mode: "SYNC" };
+      if (t.mode === "SYNC") {
+        const b = normalizeBuilderPrefs(state.builder || {});
+        return { mode: "SYNC", eq: b.eq, gold: b.gold, bond: 100 - b.eq - b.gold };
+      }
+      return { mode: t.mode, eq: t.eq, gold: t.gold, bond: 100 - t.eq - t.gold };
+    }
     function rebalanceTargets(hasGold) {
-      const goldCfg = Math.min(0.10, Math.max(0, Number(state.builder?.gold ?? 0) / 100));
-      const goldTarget = hasGold ? (goldCfg > 0 ? goldCfg : 0.05) : 0;
+      const mix = portTargetMix();
       const r1 = v => Math.round(v * 10) / 10;
-      return { goldTarget, eqTarget: r1(70 * (1 - goldTarget)), bondTarget: r1(30 * (1 - goldTarget)), goldTargetPct: r1(goldTarget * 100), band: REBAL_BAND_PCT };
+      let eq = mix.eq, bond = mix.bond, gold = mix.gold, goldIgnored = 0;
+      if (!hasGold && gold > 0) {
+        const rest = eq + bond;
+        eq = rest > 0 ? (eq * 100) / rest : 0;
+        bond = rest > 0 ? (bond * 100) / rest : 0;
+        goldIgnored = gold;
+        gold = 0;
+      }
+      return { goldTarget: gold / 100, eqTarget: r1(eq), bondTarget: r1(bond), goldTargetPct: r1(gold), band: REBAL_BAND_PCT, mix, goldIgnored };
     }
     function rebalanceMode(m, t) {
       if (!(m.total > 0)) return "normal";
@@ -1835,8 +1931,42 @@
       if (m.bondPct > t.bondTarget + t.band) return "bond_over";
       return "normal";
     }
-    const targetText = t => t.goldTarget > 0 ? `${t.eqTarget}/${t.bondTarget}/${t.goldTargetPct}` : "70/30";
+    const targetText = t => t.goldTarget > 0 ? `${t.eqTarget}/${t.bondTarget}/${t.goldTargetPct}` : `${t.eqTarget}/${t.bondTarget}`;
+    const mixText = x => `${x.eq}/${x.bond}${x.gold ? `/${x.gold}` : ""}`;
     const BUCKET_TH = { EQUITY: "หุ้น", BOND: "ตราสารหนี้", GOLD: "ทองคำ", BALANCED: "ผสม" };
+
+    function renderPortTargetUi(t) {
+      const mix = t.mix;
+      const active = mix.mode === "SYNC" ? "SYNC" : (mix.mode === "CUSTOM" ? "CUSTOM" : `${mix.eq}/${mix.bond}/${mix.gold}`);
+      document.querySelectorAll(".port-target-btn").forEach(b => {
+        const on = b.dataset.portTarget === active;
+        b.classList.toggle("preset-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const sync = normalizeBuilderPrefs(state.builder || {});
+      const syncLbl = document.getElementById("portTargetSyncLabel");
+      if (syncLbl) syncLbl.textContent = `(${mixText({ eq: sync.eq, gold: sync.gold, bond: 100 - sync.eq - sync.gold })})`;
+      const title = document.getElementById("allocChartTitle");
+      if (title) title.textContent = `สัดส่วนสินทรัพย์จริง vs เป้าหมาย ${targetText(t)}`;
+      const custom = document.getElementById("portTargetCustom");
+      if (custom) custom.classList.toggle("hidden", mix.mode !== "CUSTOM");
+      const eqIn = document.getElementById("portTargetEq"), gdIn = document.getElementById("portTargetGold");
+      if (eqIn && document.activeElement !== eqIn) eqIn.value = mix.eq;
+      if (gdIn && document.activeElement !== gdIn) gdIn.value = mix.gold;
+      const bondOut = document.getElementById("portTargetBondOut");
+      if (bondOut) bondOut.textContent = `ตราสารหนี้ = ${mix.bond}%`;
+      const notes = [];
+      if (mix.mode === "SYNC") notes.push(`ใช้ชุดในแท็บ 3 (${mixText(mix)}) — เปลี่ยน Preset ที่แท็บ 3 แล้วเป้าที่นี่เปลี่ยนตาม · กดปุ่มอื่นเพื่อล็อกเป้าของพอร์ตนี้`);
+      if (t.goldIgnored) notes.push(`เป้าทอง ${t.goldIgnored}% แต่ยังไม่มีกองทองในพอร์ต — ใช้หุ้น/ตราสารหนี้ ${t.eqTarget}/${t.bondTarget} ไปก่อน`);
+      else if (!mix.gold && state.holdings.some(h => h.bucket === "GOLD")) notes.push("เป้านี้ไม่มีทอง — กองทองในพอร์ตจะไม่ได้รับเงิน DCA");
+      const note = document.getElementById("portTargetNote");
+      if (note) note.textContent = notes.join(" · ");
+    }
+    function setPortTarget(v) {
+      state.portTarget = cleanPortTarget(v) || { mode: "SYNC" };
+      safeSetStorage(PORT_TARGET_KEY, state.portTarget);
+      updatePortfolioCalculations();
+    }
 
     // Monthly DCA plan per fund, consistent with the rebalance advice.
     // v4.4.0: a side with no fund of its own goes to a held BALANCED fund (fixed ~30/70 mix), otherwise to what is held,
@@ -1847,7 +1977,7 @@
       const t = rebalanceTargets(gdW.length > 0);
       const g = t.goldTarget;
       const mode = rebalanceMode(m, t);
-      const want = { EQUITY: 0.7 * (1 - g), BOND: 0.3 * (1 - g), GOLD: g };
+      const want = { EQUITY: t.eqTarget / 100, BOND: t.bondTarget / 100, GOLD: g };
       if (mode === "bond_over") { want.EQUITY = 1 - g; want.BOND = 0; }
       else if (mode === "eq_over") { want.EQUITY = 0; want.BOND = 1 - g; }
       const share = { EQUITY: 0, BOND: 0, GOLD: 0, BALANCED: 0 };
@@ -1922,14 +2052,15 @@
           <p class="text-xs text-amber-800 leading-relaxed">${side}อยู่ที่ <strong>${nowPct.toFixed(1)}%</strong> (เป้า ${tgtPct}%) แต่พอร์ตไม่มีกอง${side}แยก ${why} — ถ้าต้องการกลับเป้า ให้เพิ่มกอง${side} (ช่องเพิ่มกองด้านบน หรือแท็บ 3 จัดชุด)</p>
           <div class="grid grid-cols-2 gap-2 pt-1">${allCards()}</div>`;
       } else if (plan.mode === "bond_over") {
-        const equityNeeded = Math.max(0, Math.round(m.bond * (70 / 30) - m.eq));
-        const monthsEst = plan.dca > 0 ? Math.ceil(equityNeeded / plan.dca) : 0;
+        // v4.4.3: amount of stocks that brings stocks : bonds back to the target ratio
+        const equityNeeded = t.bondTarget > 0 ? Math.max(0, Math.round(m.bond * (t.eqTarget / t.bondTarget) - m.eq)) : null;
+        const monthsEst = plan.dca > 0 && equityNeeded != null ? Math.ceil(equityNeeded / plan.dca) : 0;
         advice.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
           <div class="text-xs font-bold text-emerald-900">คำแนะนำ Cash-Flow Rebalancing (ไม่ต้องขายกองเดิม)</div>
-          <p class="text-xs text-emerald-800 leading-relaxed">ตราสารหนี้อยู่ที่ <strong>${m.bondPct.toFixed(1)}%</strong> เกินกรอบ ${(t.bondTarget + t.band).toFixed(1)}% (เป้า ${t.bondTarget}%) พักการเติม ${names(plan.bdW)} ชั่วคราว แล้วเทงบ DCA <strong>${plan.dca.toLocaleString("th-TH")} บาท/เดือน</strong> เข้าหุ้น${plan.gdW.length ? " (กันส่วนทองไว้ตามเป้า)" : " 100%"}:</p>
+          <p class="text-xs text-emerald-800 leading-relaxed">ตราสารหนี้อยู่ที่ <strong>${m.bondPct.toFixed(1)}%</strong> เกินกรอบ ${(t.bondTarget + t.band).toFixed(1)}% (เป้า ${t.bondTarget}%) พักการเติม ${names(plan.bdW)} ชั่วคราว แล้วเทงบ DCA <strong>${plan.dca.toLocaleString("th-TH")} บาท/เดือน</strong> เข้าหุ้น${plan.gdW.length && t.goldTarget > 0 ? " (กันส่วนทองไว้ตามเป้า)" : " 100%"}:</p>
           <div class="grid grid-cols-2 gap-2 pt-1">${cards(plan.eqW)}${cards(plan.gdW)}</div>
-          <div class="text-[11px] text-emerald-700">ต้องเติมหุ้นอีกประมาณ ${equityNeeded.toLocaleString("th-TH")} บาท (~${monthsEst} เดือน) เพื่อกลับสู่สมดุล ${tgt}</div>${balNote}`;
+          ${equityNeeded != null ? `<div class="text-[11px] text-emerald-700">ต้องเติมหุ้นอีกประมาณ ${equityNeeded.toLocaleString("th-TH")} บาท (~${monthsEst} เดือน) เพื่อกลับสู่สมดุล ${tgt}</div>` : ""}${balNote}`;
       } else if (plan.mode === "eq_over") {
         advice.className = "bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
@@ -1940,38 +2071,50 @@
         advice.className = "bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2";
         advice.innerHTML = `
           <div class="text-xs font-bold text-indigo-900">${m.total > 0 ? `พอร์ตอยู่ในกรอบเป้าหมาย ${tgt} (±${t.band}%)` : "ยังไม่ได้กรอกมูลค่าปัจจุบัน — แสดงแผน DCA ตามสัดส่วนเป้าหมาย"}</div>
-          <p class="text-xs text-indigo-800">จัดสรร DCA ${plan.dca.toLocaleString("th-TH")} บาท/เดือน ตามสัดส่วนปกติ หุ้น ${t.eqTarget}% / ตราสารหนี้ ${t.bondTarget}%${plan.gdW.length ? ` / ทอง ${t.goldTargetPct}%` : ""} และทบทวนทุก มิ.ย. / ธ.ค.</p>
+          <p class="text-xs text-indigo-800">จัดสรร DCA ${plan.dca.toLocaleString("th-TH")} บาท/เดือน ตามสัดส่วนปกติ หุ้น ${t.eqTarget}% / ตราสารหนี้ ${t.bondTarget}%${plan.gdW.length && t.goldTarget > 0 ? ` / ทอง ${t.goldTargetPct}%` : ""} และทบทวนทุก มิ.ย. / ธ.ค.</p>
           <div class="grid grid-cols-2 gap-2 pt-1">${allCards()}</div>${viaNote}${missNote}${balNote}`;
       }
       const taxBox = document.getElementById("taxLockNotice");
       if (taxBox) taxBox.innerHTML = taxLockNoticeHtml(holdingsTaxFlags());
 
-      // Update Chart.js Donut
+      renderPortTargetUi(plan.targets);
+
+      // Update Chart.js Donut — v4.4.3: outer ring = actual, inner ring = target
       const ctx = document.getElementById("allocationChart");
       if (ctx && typeof Chart !== "undefined") {
-        const cLabels = [`หุ้น (Equity ${m.eqPct.toFixed(1)}%)`, `ตราสารหนี้ (Bond ${m.bondPct.toFixed(1)}%)`];
+        const tg = plan.targets;
+        const withGold = m.gold > 0 || tg.goldTargetPct > 0;
+        const cLabels = [`หุ้น ${m.eqPct.toFixed(1)}% (เป้า ${tg.eqTarget}%)`, `ตราสารหนี้ ${m.bondPct.toFixed(1)}% (เป้า ${tg.bondTarget}%)`];
         const cData = [m.eq, m.bond];
+        const tData = [tg.eqTarget, tg.bondTarget];
         const cColors = ["#10b981", "#22d3ee"];
-        if (m.gold > 0) {
-          cLabels.push(`ทองคำ (Gold ${m.goldPct.toFixed(1)}%)`);
+        const tColors = ["rgba(16,185,129,0.38)", "rgba(34,211,238,0.38)"];
+        if (withGold) {
+          cLabels.push(`ทองคำ ${m.goldPct.toFixed(1)}% (เป้า ${tg.goldTargetPct}%)`);
           cData.push(m.gold);
+          tData.push(tg.goldTargetPct);
           cColors.push("#f59e0b");
+          tColors.push("rgba(245,158,11,0.38)");
         }
+        const targetSet = { label: "เป้าหมาย", data: tData, backgroundColor: tColors, borderWidth: 2, borderColor: "#0b1224", weight: 0.55 };
         if (state.allocChart && state.allocChart.data?.datasets?.[0]) {
           state.allocChart.data.labels = cLabels;
           Object.assign(state.allocChart.data.datasets[0], { data: cData, backgroundColor: cColors });
+          if (state.allocChart.data.datasets[1]) Object.assign(state.allocChart.data.datasets[1], targetSet);
+          else state.allocChart.data.datasets.push(targetSet);
           state.allocChart.update("none");
         } else state.allocChart = new Chart(ctx, {
           type: "doughnut",
           data: {
             labels: cLabels,
             datasets: [{
+              label: "สัดส่วนจริง",
               data: cData,
               backgroundColor: cColors,
               borderWidth: 2,
               borderColor: "#0b1224",
               hoverOffset: 8
-            }]
+            }, targetSet]
           },
           options: {
             responsive: true,
@@ -2361,6 +2504,7 @@
         btn.classList.toggle("active", btn.dataset.tab === tabId);
       });
       if (tabId === "portfolio") updatePortfolioCalculations();
+      if (tabId === "radar") renderKPIs();          // v4.4.3: a Tab 3 change can move the "follow Tab 3" target
       if (tabId === "combiner") { updatePortfolioCalculations(); renderCustomRows(); renderBuilder(); }
       if (tabId === "screener") renderScreener();
       if (tabId === "compare") renderCompare();
@@ -2792,7 +2936,7 @@
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-              <div class="font-bold text-slate-800">${escapeHtml(g.codes.join(" + "))} <span class="font-normal text-slate-500">(${escapeHtml(amc)} ${g.usingCost ? "ต้นทุนสะสม" : "มูลค่าตลาด"} ${amt.toLocaleString("th-TH")} / ${(cap / 1000000).toFixed(0)} ลบ.)</span></div>
+              <div class="font-bold text-slate-800">${escapeHtml(g.codes.join(" + "))} <span class="font-normal text-slate-500">(${escapeHtml(amc)} ${g.usingCost ? "คงเหลือตามแอป" : "มูลค่าตามพอร์ต"} ${amt.toLocaleString("th-TH")} / ${(cap / 1000000).toFixed(0)} ลบ.)</span></div>
               ${statusTag}
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -2802,14 +2946,19 @@
               <span>ใช้ไป ${rawPct.toFixed(1)}%</span>
               <span>${remain === 0 ? "พร้อมใช้แผน 1-2-3 รับเงิน DCA ก้อนใหม่" : (monthsLeft ? `คาดว่าจะเต็มใน ~${monthsLeft} เดือน (ตามงบ DCA ปัจจุบัน)` : "ตั้งงบ DCA ในแท็บ 2 เพื่อคำนวณระยะเวลา")}</span>
             </div>
-            <label class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">ต้นทุนซื้อสะสมของคลาส E ที่ ${escapeHtml(amc)} (บาท):
+            ${E_CLASS_TAX_SUBCAPS[amc] && g.taxMarket > 0 ? `<div class="text-[11px] ${g.taxMarket >= E_CLASS_TAX_SUBCAPS[amc] ? "text-amber-700 font-semibold" : "text-slate-500"}">กองลดหย่อนภาษี e-Class: ${Math.round(g.taxMarket).toLocaleString("th-TH")} / ${E_CLASS_TAX_SUBCAPS[amc].toLocaleString("th-TH")} บาท (เพดานย่อย)</div>` : ""}
+            <label class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">มูลค่าคงเหลือคลาส E ที่ ${escapeHtml(amc)} ตามแอป บลจ. (บาท):
               <input type="number" min="0" step="1000" data-amc="${escapeHtml(amc)}" class="eclass-cost-input w-32 border border-slate-300 rounded-lg px-2 py-1 bg-white text-right" value="${g.cost ?? ""}" placeholder="${Math.round(g.market)}" />
-              <span class="${g.usingCost ? "text-emerald-700" : "text-amber-700"}">${g.usingCost ? "คิดเพดานจากต้นทุนที่กรอก" : "ยังไม่กรอก — ใช้มูลค่าตลาดแทนชั่วคราว"}</span>
+              <span class="${g.usingCost ? "text-emerald-700" : "text-slate-500"}">${g.usingCost ? "ใช้ยอดคงเหลือที่กรอกจากแอป" : "ไม่กรอก = ใช้มูลค่าจากพอร์ตแท็บ 2"}</span>
             </label>
           </div>`;
       }).join("");
 
-      container.innerHTML = rows + `<div class="text-[11px] text-slate-500 leading-relaxed border-t border-slate-200 pt-2">หมายเหตุ: เพดานคลาส E (SCBAM 1 ลบ. · KKPAM 2 ลบ.) โดยทั่วไปนับจาก<strong>ยอดเงินที่ซื้อสะสม (ต้นทุน)</strong> ไม่ใช่มูลค่าตลาดวันนี้ — กองที่กำไรแล้วอาจยังซื้อเพิ่มได้ กองที่ขาดทุนอาจเต็มเร็วกว่าที่เห็น · นับรวมทุกคลาส E ของ บลจ. เดียวกัน รวม RMF (E) และ Thai ESG (E) · ตรวจเงื่อนไขจริงในหนังสือชี้ชวน · ตัวเลขต้นทุนเก็บในเบราว์เซอร์นี้เท่านั้น</div>`;
+      container.innerHTML = rows + `<div class="text-[11px] text-slate-500 leading-relaxed border-t border-slate-200 pt-2 space-y-1">
+        <div><strong>เงื่อนไขตามหนังสือชี้ชวน:</strong> บลจ. ปฏิเสธคำสั่งซื้อ / สับเปลี่ยนเข้าคลาส E เมื่อ <strong>มูลค่าหน่วยลงทุนคงเหลือ + มูลค่าการสั่งซื้อสุทธิ + มูลค่าการสับเปลี่ยนเข้าสุทธิ</strong> เกินเพดาน — นับจากมูลค่าคงเหลือ ไม่ใช่ต้นทุน ตรวจยอดคงเหลือจริงในแอป บลจ. ก่อนส่งคำสั่ง</div>
+        <div><strong>SCBAM e-Class:</strong> 1 ล้านบาท รวมทุกกอง e-Class ของ บลจ. (รวม RMF (E) และ Thai ESG (E)) · กองลดหย่อนภาษี e-Class มีเพดานย่อย 300,000 บาท ซึ่งหนังสือชี้ชวนระบุว่าอาจนับรวมหรือแยกจาก 1 ล้านบาทตามที่ บลจ. กำหนด · ถ้ามูลค่าโตเกินเพดานจากกำไร ไม่ถูกบังคับขาย แต่ซื้อ/สับเปลี่ยนเข้าเพิ่มไม่ได้ (ค่าธรรมเนียมจัดการ 0% ทั้งก้อนตาม FAQ ของ SCBAM)</div>
+        <div><strong>KKPAM:</strong> ชนิด -E 2 ล้านบาท รวมทุกกอง -E ต่อผู้สนับสนุนการขายแต่ละราย (มีผล 20 พ.ย. 2569 ตามประกาศ บลจ.) · ชนิด -ES 2 ล้านบาทต่อกอง — ตัวติดตามนี้รวมต่อ บลจ. ถ้าซื้อ -E ผ่านหลายช่องทาง เพดานจริงแยกตามช่องทาง</div>
+        <div>ยอดที่กรอกเก็บในเบราว์เซอร์นี้เท่านั้น</div></div>`;
 
       if (anyFull) {
         badge.textContent = "เต็มเพดานแล้ว — ต้องสลับ DCA";
@@ -2905,8 +3054,8 @@
             detail: "ใช้กองที่ตัวติดตามเพดาน E-Class แนะนำไว้ (ดัชนีเดียวกัน ค่าเงินเดียวกัน ไม่ใช่คลาส E) หรือเปิดแท็บ 5 เทียบกองดัชนีเดียวกัน แล้วเลือกคลาสที่ไม่มีเพดานวงเงิน ผ่าน 12-Gate และ TER ไม่เกินเพดานหมวด"
           },
           {
-            step: "แผนที่ 3: อัปเดตยอดพอร์ตและคุมสัดส่วน 70/30 ต่อตามรอบ 6 เดือน",
-            detail: "บันทึกยอดเงินใหม่ในแท็บ '2. Portfolio & 70/30 DCA' เพื่อเช็กสัดส่วน Equity/Bond รวมทั้งพอร์ต และทบทวนใหญ่ตามรอบ มิ.ย. / ธ.ค. ตามปกติ"
+            step: "แผนที่ 3: อัปเดตยอดพอร์ตและคุมสัดส่วนตามเป้าหมายต่อตามรอบ 6 เดือน",
+            detail: "บันทึกยอดเงินใหม่ในแท็บ '2. Portfolio & DCA' เพื่อเช็กสัดส่วนหุ้น/ตราสารหนี้/ทองเทียบเป้าหมายที่เลือก และทบทวนใหญ่ตามรอบ มิ.ย. / ธ.ค. ตามปกติ"
           }
         ];
       } else {
@@ -3173,16 +3322,21 @@
     }
 
     // v4.4.0: every E-type class of the AMC counts toward its E cap — incl. SCB RMF "(E)" and Thai ESG "(ThaiESGE)" classes.
-    // The cap is normally measured on money paid in (cost basis), not today's value: use the user's figure when entered.
+    // v4.4.2: the prospectus test is remaining unit value + net purchases + net switch-ins (market value, not cost).
+    // The user may type the remaining E-class balance shown in the AMC app; otherwise Tab 2 values are used.
+    // (storage key name kept from v4.4.0 so saved figures still load)
     const ECLASS_COST_KEY = "tf12g_eclass_cost_v1";
+    const E_CLASS_TAX_SUBCAPS = { SCBAM: 300000 };      // tax-saving e-Class sub-limit (may sit inside or beside the main cap)
+    const isTaxWrapper = f => ["RMF", "ThaiESG", "ThaiESGX"].includes(f?.share_class) || ["RMF", "THAI_ESG_ESGX"].includes(f?.category);
     function eClassUsage(holdings = state.holdings, useCostBasis = true) {
       const out = {};
       (holdings || []).forEach(h => {
         const f = fundByCode(h.code);
         const amc = f?.amc;
         if (!f || !amc || !E_CLASS_CAPS_BY_AMC[amc] || !isETypeClass(f)) return;
-        const g = out[amc] || (out[amc] = { cap: E_CLASS_CAPS_BY_AMC[amc], market: 0, codes: [], funds: [] });
+        const g = out[amc] || (out[amc] = { cap: E_CLASS_CAPS_BY_AMC[amc], market: 0, taxMarket: 0, codes: [], funds: [] });
         g.market += Math.max(0, Number(h.amount) || 0);
+        if (isTaxWrapper(f)) g.taxMarket += Math.max(0, Number(h.amount) || 0);
         g.codes.push(h.code);
         g.funds.push(f);
       });
@@ -4983,6 +5137,7 @@
       renderNotices();
       state.dcaBudget = safeGetStorage("tf12g_dca_v3", 0);
       state.eClassCost = safeGetStorage(ECLASS_COST_KEY, {}) || {};
+      state.portTarget = cleanPortTarget(safeGetStorage(PORT_TARGET_KEY, null)) || { mode: "SYNC" };
       state.checklistDone = safeGetStorage("tf12g_checks_v3", {});
       state.playbookDone = safeGetStorage("tf12g_playbook_v3", {});
       state.customNews = safeGetStorage("tf12g_custom_news_v3", []);
@@ -5092,6 +5247,7 @@
       statusBadge.textContent = loadedLive
         ? `SEC Live Synced (${state.universe.last_sync})`
         : "โหลดข้อมูลไม่สำเร็จ";
+      if (loadedLive) renderNavFreshness();
 
       startHudClock();
       initQuantumOrbitCanvas();
@@ -5214,6 +5370,14 @@
         state.activeBundleKey = null;
         state.builderPicks[altBtn.dataset.slot] = altBtn.dataset.code;
         renderBuilder();
+        return;
+      }
+      const ptBtn = e.target.closest(".port-target-btn");
+      if (ptBtn) {
+        const v = ptBtn.dataset.portTarget;
+        if (v === "SYNC") setPortTarget({ mode: "SYNC" });
+        else if (v === "CUSTOM") { const cur = portTargetMix(); setPortTarget({ mode: "CUSTOM", eq: cur.eq, gold: cur.gold }); }
+        else { const [eq, , gold] = v.split("/").map(Number); setPortTarget({ mode: "PRESET", eq, gold }); }
         return;
       }
       const rankBtn = e.target.closest(".rank-mode-btn");
@@ -5560,6 +5724,10 @@
         }).catch(err => showToast(`กู้คืนไม่สำเร็จ: ${err && err.message ? err.message : "ไฟล์ไม่ถูกต้อง"}`));
         return;
       }
+      if (e.target.classList.contains("port-target-input")) {
+        setPortTarget({ mode: "CUSTOM", eq: document.getElementById("portTargetEq").value, gold: document.getElementById("portTargetGold").value });
+        return;
+      }
       if (e.target.classList.contains("eclass-cost-input")) {
         const amc = e.target.dataset.amc;
         const v = Math.max(0, Number(e.target.value) || 0);
@@ -5733,7 +5901,15 @@
       buildCustomAiText,
       isETypeClass,
       monthlyDcaPlan,
+      portTargetMix,
+      cleanPortTarget,
+      setPortTarget,
+      renderPortTargetUi,
       getHardFailAlerts,
+      navFreshness,
+      fundNavStaleDays,
+      renderNavFreshness,
+      unknownMasterTer,
       terCeilingPct,
       TER_MAX_PCT,
       buildBackup,
