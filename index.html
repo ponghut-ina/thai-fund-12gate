@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.6.0</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.7.0</title>
   <!-- v4.5.0: IBM Plex Sans Thai (text), Bai Jamjuree (headings, big numbers), IBM Plex Mono (dates, sync line) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    // v4.5.0 theme: the page keeps its Tailwind class names; the colour scales and type sizes behind them change here.
-    // slate = ink / paper (green-grey) · emerald = ledger green · amber = gold · rose = brick · blue family = ink blue
+    // v4.7.0 theme: the page keeps its Tailwind class names; the colour scales and type sizes behind them change here.
+    // Colours follow Thai banknotes so each one means one thing: green ฿20 · blue ฿50 · red ฿100 · purple ฿500 · gold · ink ฿1000
     tailwind.config = { theme: { extend: /*TW-THEME*/{
       colors: {
-        slate: { 50: "#F5F8F6", 100: "#E8EEEA", 200: "#D5DED8", 300: "#BAC7BF", 400: "#61716A", 500: "#52635B", 600: "#43544C", 700: "#2D4038", 800: "#213229", 900: "#14271F", 950: "#0C1914" },
-        emerald: { 50: "#ECF5F0", 100: "#D8EBE0", 200: "#B3D6C3", 300: "#86BBA0", 400: "#4F9677", 500: "#2F7D5C", 600: "#22704F", 700: "#1C5E43", 800: "#174D37", 900: "#123D2C" },
-        amber: { 50: "#FBF4E3", 100: "#F6E8C6", 200: "#EBD39A", 300: "#DDBB6C", 400: "#C99A3A", 500: "#B5832A", 600: "#946812", 700: "#7E5A0E", 800: "#684A0C", 900: "#523A0A" },
-        rose: { 50: "#FAEDEA", 100: "#F4DAD4", 200: "#E8B8AE", 300: "#D99282", 400: "#C56A58", 500: "#B04F3C", 600: "#A33A2D", 700: "#8E3125", 800: "#77291F", 900: "#5F2119" },
-        indigo: { 50: "#EDF2F8", 100: "#DCE6F1", 200: "#BCCFE3", 300: "#93B1D1", 400: "#6690BC", 500: "#4775A3", 600: "#36628F", 700: "#2B5480", 800: "#24446A", 900: "#1C3654" },
-        sky: { 50: "#EDF2F8", 100: "#DCE6F1", 200: "#BCCFE3", 300: "#93B1D1", 400: "#6690BC", 500: "#4775A3", 600: "#36628F", 700: "#2B5480", 800: "#24446A", 900: "#1C3654" },
-        cyan: { 50: "#EDF2F8", 100: "#DCE6F1", 200: "#BCCFE3", 300: "#93B1D1", 400: "#6690BC", 500: "#4775A3", 600: "#36628F", 700: "#2B5480", 800: "#24446A", 900: "#1C3654" },
-        violet: { 50: "#F3EFF8", 100: "#E6DEF1", 200: "#CFC2E4", 300: "#B19FD2", 400: "#8E78B8", 500: "#74609F", 600: "#634F8C", 700: "#54437A", 800: "#463866", 900: "#382D52" },
-        orange: { 50: "#FBF0E8", 100: "#F5DECB", 200: "#EBC0A0", 300: "#DC9A6E", 400: "#C8763F", 500: "#B26027", 600: "#9A4A1A", 700: "#853F16", 800: "#6E3413", 900: "#582A10" }
+        // neutral ink (฿1000 grey) · emerald = ฿20 green · sky/cyan = ฿50 blue · rose = ฿100 red · indigo/violet = ฿500 purple · amber = gold · orange
+        slate: { 50: "#F5F6F8", 100: "#ECEEF2", 200: "#D6DCE4", 300: "#B9C2CE", 400: "#5D6876", 500: "#4A5563", 600: "#3B4552", 700: "#2B3440", 800: "#1F2733", 900: "#151C26", 950: "#0D121A" },
+        emerald: { 50: "#EAF6EE", 100: "#D3EDDC", 200: "#A9DABA", 300: "#74C08F", 400: "#43A267", 500: "#2D8A51", 600: "#237544", 700: "#1C6038", 800: "#174D2E", 900: "#113B23" },
+        amber: { 50: "#FDF5E4", 100: "#FAE9C2", 200: "#F4D38A", 300: "#ECBA52", 400: "#E2A22C", 500: "#D08C1A", 600: "#A86E10", 700: "#85560D", 800: "#67430C", 900: "#4F340A" },
+        rose: { 50: "#FCEDEA", 100: "#F8D9D3", 200: "#F0B2A7", 300: "#E58574", 400: "#D85F4B", 500: "#C8452F", 600: "#B03824", 700: "#922E1E", 800: "#76261A", 900: "#5C1E15" },
+        sky: { 50: "#EAF1FB", 100: "#D4E3F7", 200: "#A9C6EE", 300: "#78A3E1", 400: "#4C80D0", 500: "#2F66BD", 600: "#2554A3", 700: "#1F4687", 800: "#1A396D", 900: "#142C54" },
+        cyan: { 50: "#EAF1FB", 100: "#D4E3F7", 200: "#A9C6EE", 300: "#78A3E1", 400: "#4C80D0", 500: "#2F66BD", 600: "#2554A3", 700: "#1F4687", 800: "#1A396D", 900: "#142C54" },
+        indigo: { 50: "#F3EEFA", 100: "#E6DCF5", 200: "#CDB8EB", 300: "#AE8DDC", 400: "#9068CB", 500: "#7A4FB8", 600: "#673F9F", 700: "#553384", 800: "#44296A", 900: "#341F51" },
+        violet: { 50: "#F3EEFA", 100: "#E6DCF5", 200: "#CDB8EB", 300: "#AE8DDC", 400: "#9068CB", 500: "#7A4FB8", 600: "#673F9F", 700: "#553384", 800: "#44296A", 900: "#341F51" },
+        orange: { 50: "#FEF0E6", 100: "#FCDCC5", 200: "#F8B88A", 300: "#F2914F", 400: "#E8722A", 500: "#D45D17", 600: "#B04B12", 700: "#8C3C10", 800: "#6E300E", 900: "#55250C" }
       },
       fontFamily: {
         sans: ["IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", "Tahoma", "sans-serif"],
@@ -34,128 +35,163 @@
         lg: ["19px", { lineHeight: "1.45" }], xl: ["21px", { lineHeight: "1.4" }], "2xl": ["27px", { lineHeight: "1.25" }], "3xl": ["32px", { lineHeight: "1.2" }]
       },
       boxShadow: {
-        sm: "0 1px 2px rgba(20, 39, 31, 0.05)", lg: "0 10px 28px rgba(20, 39, 31, 0.12)", "2xl": "0 24px 60px rgba(12, 25, 20, 0.24)"
+        sm: "0 1px 3px rgba(21, 28, 38, 0.08)", lg: "0 10px 28px rgba(21, 28, 38, 0.14)", "2xl": "0 24px 60px rgba(13, 18, 26, 0.28)"
       }
     }/*END-TW-THEME*/ } };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    /* v4.5.0 "passbook" theme — light paper, ink-green text, one dark cover band at the top.
+    /* v4.7.0 "banknote" colours — strong contrast, one colour per tab, colour blocks where the numbers matter.
+       green ฿20 = equity / pass · blue ฿50 = bonds / info · red ฿100 = fail / alerts · purple ฿500 = analysis · gold = gold / caution · ink ฿1000 = structure
        Sizes: nothing readable below 13px; Thai text gets 1.55–1.7 line height. */
     :root {
       color-scheme: light;
-      --paper: #EDF1EE; --sheet: #FFFFFF; --sheet-2: #F5F8F6; --rule: #D5DED8; --rule-2: #BAC7BF;
-      --ink: #14271F; --ink-2: #2D4038; --ink-3: #52635B;
-      --green: #1C5E43; --green-2: #22704F; --green-tint: #ECF5F0;
-      --cover: #163A2D; --foil: #D7B76E;
+      --page: #E9EDF2; --sheet: #FFFFFF; --sheet-2: #F5F6F8; --rule: #D6DCE4; --rule-2: #B9C2CE;
+      --ink: #151C26; --ink-2: #2B3440; --ink-3: #4A5563;
+      --green: #237544; --blue: #2554A3; --red: #B03824; --purple: #673F9F; --gold: #E2A22C; --gold-ink: #3D2A00; --orange: #D45D17; --grey: #3B4552;
+      --cover: #151C26;
+      --tab: var(--ink-2);
       --f-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", "Tahoma", sans-serif;
       --f-display: "Bai Jamjuree", "IBM Plex Sans Thai", "Noto Sans Thai", sans-serif;
       --f-mono: "IBM Plex Mono", "IBM Plex Sans Thai", ui-monospace, Menlo, Consolas, monospace;
     }
     html { font-size: 18px; }
     body {
-      font-family: var(--f-body); background: var(--paper); color: var(--ink);
+      font-family: var(--f-body); background: var(--page); color: var(--ink);
       -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     }
-    /* the two fixed small sizes used all over the app (were 11px / 12px) */
     body .text-\[10px\] { font-size: 13px; line-height: 1.5; }
     body .text-\[11px\] { font-size: 13.5px; line-height: 1.55; }
     h1, h2, h3, .text-2xl, .text-3xl { font-family: var(--f-display); }
     h2.text-base, h3.text-base { font-size: 19px; line-height: 1.4; }
     h3.text-sm { font-size: 17px; line-height: 1.45; }
     .mono-num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-    ::selection { background: #CFE6D9; }
+    ::selection { background: #D4E3F7; }
 
-    /* sheets: white cards on paper — more room inside, no glass, no glow */
+    /* each tab has its own colour: the tab marker, the top edge of its cards, its selected buttons */
+    #tab-radar, .tab-btn[data-tab="radar"] { --tab: var(--red); }
+    #tab-portfolio, .tab-btn[data-tab="portfolio"] { --tab: var(--green); }
+    #tab-combiner, .tab-btn[data-tab="combiner"] { --tab: var(--purple); }
+    #tab-screener, .tab-btn[data-tab="screener"] { --tab: var(--blue); }
+    #tab-compare, .tab-btn[data-tab="compare"] { --tab: var(--gold); }
+    #tab-news, .tab-btn[data-tab="news"] { --tab: var(--orange); }
+    #tab-system, .tab-btn[data-tab="system"] { --tab: var(--grey); }
+
+    /* cards: white on a cool grey page, clear edges, coloured top edge from the tab */
     .bg-white.rounded-xl.p-4, .bg-white.rounded-2xl.p-4, .bg-white.rounded-xl.p-5, .bg-white.rounded-2xl.p-5 { padding: 1.25rem; }
     @media (min-width: 640px) {
       .bg-white.rounded-xl.p-4, .bg-white.rounded-2xl.p-4, .bg-white.rounded-xl.p-5, .bg-white.rounded-2xl.p-5 { padding: 1.5rem; }
     }
-    input[type="text"], input[type="number"], input[type="url"], select, textarea { background-color: #fff; color: var(--ink); }
-    input::placeholder, textarea::placeholder { color: #7A8982; }
-    :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--green-2); outline-offset: 2px; }
-    button.bg-slate-900 { background-color: var(--green) !important; color: #fff !important; }
-    button.bg-slate-900:hover { background-color: #174D37 !important; }
+    section[id^="tab-"] .bg-white.shadow-sm { border-top: 4px solid var(--tab); }
+    input[type="text"], input[type="number"], input[type="url"], select, textarea { background-color: #fff; color: var(--ink); border-color: var(--rule-2); }
+    input::placeholder, textarea::placeholder { color: #6B7584; }
+    :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #4C80D0; outline-offset: 2px; }
 
-    /* cover band (passbook cover with cheque-style security lines) */
-    .cover { background: var(--cover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.08' stroke-width='.8'%3E%3Cpath d='M0 60.0L6 67.1L12 73.8L18 80.0L24 85.3L30 89.4L36 92.3L42 93.8L48 93.8L54 92.3L60 89.4L66 85.3L72 80.0L78 73.8L84 67.1L90 60.0L96 52.9L102 46.2L108 40.0L114 34.7L120 30.6L126 27.7L132 26.2L138 26.2L144 27.7L150 30.6L156 34.7L162 40.0L168 46.2L174 52.9L180 60.0L186 67.1L192 73.8L198 80.0L204 85.3L210 89.4L216 92.3L222 93.8L228 93.8L234 92.3L240 89.4L246 85.3L252 80.0L258 73.8L264 67.1L270 60.0L276 52.9L282 46.2L288 40.0L294 34.7L300 30.6L306 27.7L312 26.2L318 26.2L324 27.7L330 30.6L336 34.7L342 40.0L348 46.2L354 52.9L360 60.0'/%3E%3Cpath d='M0 60.0L6 53.2L12 47.1L18 42.2L24 39.1L30 38.0L36 39.1L42 42.2L48 47.1L54 53.2L60 60.0L66 66.8L72 72.9L78 77.8L84 80.9L90 82.0L96 80.9L102 77.8L108 72.9L114 66.8L120 60.0L126 53.2L132 47.1L138 42.2L144 39.1L150 38.0L156 39.1L162 42.2L168 47.1L174 53.2L180 60.0L186 66.8L192 72.9L198 77.8L204 80.9L210 82.0L216 80.9L222 77.8L228 72.9L234 66.8L240 60.0L246 53.2L252 47.1L258 42.2L264 39.1L270 38.0L276 39.1L282 42.2L288 47.1L294 53.2L300 60.0L306 66.8L312 72.9L318 77.8L324 80.9L330 82.0L336 80.9L342 77.8L348 72.9L354 66.8L360 60.0'/%3E%3Cpath d='M0 71.6L6 78.0L12 83.6L18 88.2L24 91.5L30 93.5L36 94.0L42 93.0L48 90.6L54 86.8L60 81.9L66 76.0L72 69.4L78 62.4L84 55.3L90 48.4L96 42.0L102 36.4L108 31.8L114 28.5L120 26.5L126 26.0L132 27.0L138 29.4L144 33.2L150 38.1L156 44.0L162 50.6L168 57.6L174 64.7L180 71.6L186 78.0L192 83.6L198 88.2L204 91.5L210 93.5L216 94.0L222 93.0L228 90.6L234 86.8L240 81.9L246 76.0L252 69.4L258 62.4L264 55.3L270 48.4L276 42.0L282 36.4L288 31.8L294 28.5L300 26.5L306 26.0L312 27.0L318 29.4L324 33.2L330 38.1L336 44.0L342 50.6L348 57.6L354 64.7L360 71.6'/%3E%3Cpath d='M0 52.5L6 46.5L12 41.8L18 38.9L24 38.0L30 39.3L36 42.7L42 47.7L48 53.9L54 60.8L60 67.5L66 73.5L72 78.2L78 81.1L84 82.0L90 80.7L96 77.3L102 72.3L108 66.1L114 59.2L120 52.5L126 46.5L132 41.8L138 38.9L144 38.0L150 39.3L156 42.7L162 47.7L168 53.9L174 60.8L180 67.5L186 73.5L192 78.2L198 81.1L204 82.0L210 80.7L216 77.3L222 72.3L228 66.1L234 59.2L240 52.5L246 46.5L252 41.8L258 38.9L264 38.0L270 39.3L276 42.7L282 47.7L288 53.9L294 60.8L300 67.5L306 73.5L312 78.2L318 81.1L324 82.0L330 80.7L336 77.3L342 72.3L348 66.1L354 59.2L360 52.5'/%3E%3Cpath d='M0 81.9L6 86.8L12 90.6L18 93.0L24 94.0L30 93.5L36 91.5L42 88.2L48 83.6L54 78.0L60 71.6L66 64.7L72 57.6L78 50.6L84 44.0L90 38.1L96 33.2L102 29.4L108 27.0L114 26.0L120 26.5L126 28.5L132 31.8L138 36.4L144 42.0L150 48.4L156 55.3L162 62.4L168 69.4L174 76.0L180 81.9L186 86.8L192 90.6L198 93.0L204 94.0L210 93.5L216 91.5L222 88.2L228 83.6L234 78.0L240 71.6L246 64.7L252 57.6L258 50.6L264 44.0L270 38.1L276 33.2L282 29.4L288 27.0L294 26.0L300 26.5L306 28.5L312 31.8L318 36.4L324 42.0L330 48.4L336 55.3L342 62.4L348 69.4L354 76.0L360 81.9'/%3E%3Cpath d='M0 45.9L6 41.3L12 38.7L18 38.1L24 39.6L30 43.1L36 48.3L42 54.7L48 61.5L54 68.2L60 74.1L66 78.7L72 81.3L78 81.9L84 80.4L90 76.9L96 71.7L102 65.3L108 58.5L114 51.8L120 45.9L126 41.3L132 38.7L138 38.1L144 39.6L150 43.1L156 48.3L162 54.7L168 61.5L174 68.2L180 74.1L186 78.7L192 81.3L198 81.9L204 80.4L210 76.9L216 71.7L222 65.3L228 58.5L234 51.8L240 45.9L246 41.3L252 38.7L258 38.1L264 39.6L270 43.1L276 48.3L282 54.7L288 61.5L294 68.2L300 74.1L306 78.7L312 81.3L318 81.9L324 80.4L330 76.9L336 71.7L342 65.3L348 58.5L354 51.8L360 45.9'/%3E%3Cpath d='M0 89.4L6 92.3L12 93.8L18 93.8L24 92.3L30 89.4L36 85.3L42 80.0L48 73.8L54 67.1L60 60.0L66 52.9L72 46.2L78 40.0L84 34.7L90 30.6L96 27.7L102 26.2L108 26.2L114 27.7L120 30.6L126 34.7L132 40.0L138 46.2L144 52.9L150 60.0L156 67.1L162 73.8L168 80.0L174 85.3L180 89.4L186 92.3L192 93.8L198 93.8L204 92.3L210 89.4L216 85.3L222 80.0L228 73.8L234 67.1L240 60.0L246 52.9L252 46.2L258 40.0L264 34.7L270 30.6L276 27.7L282 26.2L288 26.2L294 27.7L300 30.6L306 34.7L312 40.0L318 46.2L324 52.9L330 60.0L336 67.1L342 73.8L348 80.0L354 85.3L360 89.4'/%3E%3Cpath d='M0 40.9L6 38.5L12 38.1L18 39.9L24 43.7L30 49.0L36 55.4L42 62.3L48 68.9L54 74.7L60 79.1L66 81.5L72 81.9L78 80.1L84 76.3L90 71.0L96 64.6L102 57.7L108 51.1L114 45.3L120 40.9L126 38.5L132 38.1L138 39.9L144 43.7L150 49.0L156 55.4L162 62.3L168 68.9L174 74.7L180 79.1L186 81.5L192 81.9L198 80.1L204 76.3L210 71.0L216 64.6L222 57.7L228 51.1L234 45.3L240 40.9L246 38.5L252 38.1L258 39.9L264 43.7L270 49.0L276 55.4L282 62.3L288 68.9L294 74.7L300 79.1L306 81.5L312 81.9L318 80.1L324 76.3L330 71.0L336 64.6L342 57.7L348 51.1L354 45.3L360 40.9'/%3E%3Cpath d='M0 93.5L6 94.0L12 93.0L18 90.6L24 86.8L30 81.9L36 76.0L42 69.4L48 62.4L54 55.3L60 48.4L66 42.0L72 36.4L78 31.8L84 28.5L90 26.5L96 26.0L102 27.0L108 29.4L114 33.2L120 38.1L126 44.0L132 50.6L138 57.6L144 64.7L150 71.6L156 78.0L162 83.6L168 88.2L174 91.5L180 93.5L186 94.0L192 93.0L198 90.6L204 86.8L210 81.9L216 76.0L222 69.4L228 62.4L234 55.3L240 48.4L246 42.0L252 36.4L258 31.8L264 28.5L270 26.5L276 26.0L282 27.0L288 29.4L294 33.2L300 38.1L306 44.0L312 50.6L318 57.6L324 64.7L330 71.6L336 78.0L342 83.6L348 88.2L354 91.5L360 93.5'/%3E%3Cpath d='M0 38.3L6 38.2L12 40.2L18 44.2L24 49.7L30 56.2L36 63.1L42 69.6L48 75.3L54 79.4L60 81.7L66 81.8L72 79.8L78 75.8L84 70.3L90 63.8L96 56.9L102 50.4L108 44.7L114 40.6L120 38.3L126 38.2L132 40.2L138 44.2L144 49.7L150 56.2L156 63.1L162 69.6L168 75.3L174 79.4L180 81.7L186 81.8L192 79.8L198 75.8L204 70.3L210 63.8L216 56.9L222 50.4L228 44.7L234 40.6L240 38.3L246 38.2L252 40.2L258 44.2L264 49.7L270 56.2L276 63.1L282 69.6L288 75.3L294 79.4L300 81.7L306 81.8L312 79.8L318 75.8L324 70.3L330 63.8L336 56.9L342 50.4L348 44.7L354 40.6L360 38.3'/%3E%3Cpath d='M0 93.5L6 91.5L12 88.2L18 83.6L24 78.0L30 71.6L36 64.7L42 57.6L48 50.6L54 44.0L60 38.1L66 33.2L72 29.4L78 27.0L84 26.0L90 26.5L96 28.5L102 31.8L108 36.4L114 42.0L120 48.4L126 55.3L132 62.4L138 69.4L144 76.0L150 81.9L156 86.8L162 90.6L168 93.0L174 94.0L180 93.5L186 91.5L192 88.2L198 83.6L204 78.0L210 71.6L216 64.7L222 57.6L228 50.6L234 44.0L240 38.1L246 33.2L252 29.4L258 27.0L264 26.0L270 26.5L276 28.5L282 31.8L288 36.4L294 42.0L300 48.4L306 55.3L312 62.4L318 69.4L324 76.0L330 81.9L336 86.8L342 90.6L348 93.0L354 94.0L360 93.5'/%3E%3Cpath d='M0 38.3L6 40.6L12 44.7L18 50.4L24 56.9L30 63.8L36 70.3L42 75.8L48 79.8L54 81.8L60 81.7L66 79.4L72 75.3L78 69.6L84 63.1L90 56.2L96 49.7L102 44.2L108 40.2L114 38.2L120 38.3L126 40.6L132 44.7L138 50.4L144 56.9L150 63.8L156 70.3L162 75.8L168 79.8L174 81.8L180 81.7L186 79.4L192 75.3L198 69.6L204 63.1L210 56.2L216 49.7L222 44.2L228 40.2L234 38.2L240 38.3L246 40.6L252 44.7L258 50.4L264 56.9L270 63.8L276 70.3L282 75.8L288 79.8L294 81.8L300 81.7L306 79.4L312 75.3L318 69.6L324 63.1L330 56.2L336 49.7L342 44.2L348 40.2L354 38.2L360 38.3'/%3E%3Cpath d='M0 89.4L6 85.3L12 80.0L18 73.8L24 67.1L30 60.0L36 52.9L42 46.2L48 40.0L54 34.7L60 30.6L66 27.7L72 26.2L78 26.2L84 27.7L90 30.6L96 34.7L102 40.0L108 46.2L114 52.9L120 60.0L126 67.1L132 73.8L138 80.0L144 85.3L150 89.4L156 92.3L162 93.8L168 93.8L174 92.3L180 89.4L186 85.3L192 80.0L198 73.8L204 67.1L210 60.0L216 52.9L222 46.2L228 40.0L234 34.7L240 30.6L246 27.7L252 26.2L258 26.2L264 27.7L270 30.6L276 34.7L282 40.0L288 46.2L294 52.9L300 60.0L306 67.1L312 73.8L318 80.0L324 85.3L330 89.4L336 92.3L342 93.8L348 93.8L354 92.3L360 89.4'/%3E%3Cpath d='M0 40.9L6 45.3L12 51.1L18 57.7L24 64.6L30 71.0L36 76.3L42 80.1L48 81.9L54 81.5L60 79.1L66 74.7L72 68.9L78 62.3L84 55.4L90 49.0L96 43.7L102 39.9L108 38.1L114 38.5L120 40.9L126 45.3L132 51.1L138 57.7L144 64.6L150 71.0L156 76.3L162 80.1L168 81.9L174 81.5L180 79.1L186 74.7L192 68.9L198 62.3L204 55.4L210 49.0L216 43.7L222 39.9L228 38.1L234 38.5L240 40.9L246 45.3L252 51.1L258 57.7L264 64.6L270 71.0L276 76.3L282 80.1L288 81.9L294 81.5L300 79.1L306 74.7L312 68.9L318 62.3L324 55.4L330 49.0L336 43.7L342 39.9L348 38.1L354 38.5L360 40.9'/%3E%3Cpath d='M0 81.9L6 76.0L12 69.4L18 62.4L24 55.3L30 48.4L36 42.0L42 36.4L48 31.8L54 28.5L60 26.5L66 26.0L72 27.0L78 29.4L84 33.2L90 38.1L96 44.0L102 50.6L108 57.6L114 64.7L120 71.6L126 78.0L132 83.6L138 88.2L144 91.5L150 93.5L156 94.0L162 93.0L168 90.6L174 86.8L180 81.9L186 76.0L192 69.4L198 62.4L204 55.3L210 48.4L216 42.0L222 36.4L228 31.8L234 28.5L240 26.5L246 26.0L252 27.0L258 29.4L264 33.2L270 38.1L276 44.0L282 50.6L288 57.6L294 64.7L300 71.6L306 78.0L312 83.6L318 88.2L324 91.5L330 93.5L336 94.0L342 93.0L348 90.6L354 86.8L360 81.9'/%3E%3Cpath d='M0 45.9L6 51.8L12 58.5L18 65.3L24 71.7L30 76.9L36 80.4L42 81.9L48 81.3L54 78.7L60 74.1L66 68.2L72 61.5L78 54.7L84 48.3L90 43.1L96 39.6L102 38.1L108 38.7L114 41.3L120 45.9L126 51.8L132 58.5L138 65.3L144 71.7L150 76.9L156 80.4L162 81.9L168 81.3L174 78.7L180 74.1L186 68.2L192 61.5L198 54.7L204 48.3L210 43.1L216 39.6L222 38.1L228 38.7L234 41.3L240 45.9L246 51.8L252 58.5L258 65.3L264 71.7L270 76.9L276 80.4L282 81.9L288 81.3L294 78.7L300 74.1L306 68.2L312 61.5L318 54.7L324 48.3L330 43.1L336 39.6L342 38.1L348 38.7L354 41.3L360 45.9'/%3E%3Cpath d='M0 71.6L6 64.7L12 57.6L18 50.6L24 44.0L30 38.1L36 33.2L42 29.4L48 27.0L54 26.0L60 26.5L66 28.5L72 31.8L78 36.4L84 42.0L90 48.4L96 55.3L102 62.4L108 69.4L114 76.0L120 81.9L126 86.8L132 90.6L138 93.0L144 94.0L150 93.5L156 91.5L162 88.2L168 83.6L174 78.0L180 71.6L186 64.7L192 57.6L198 50.6L204 44.0L210 38.1L216 33.2L222 29.4L228 27.0L234 26.0L240 26.5L246 28.5L252 31.8L258 36.4L264 42.0L270 48.4L276 55.3L282 62.4L288 69.4L294 76.0L300 81.9L306 86.8L312 90.6L318 93.0L324 94.0L330 93.5L336 91.5L342 88.2L348 83.6L354 78.0L360 71.6'/%3E%3Cpath d='M0 52.5L6 59.2L12 66.1L18 72.3L24 77.3L30 80.7L36 82.0L42 81.1L48 78.2L54 73.5L60 67.5L66 60.8L72 53.9L78 47.7L84 42.7L90 39.3L96 38.0L102 38.9L108 41.8L114 46.5L120 52.5L126 59.2L132 66.1L138 72.3L144 77.3L150 80.7L156 82.0L162 81.1L168 78.2L174 73.5L180 67.5L186 60.8L192 53.9L198 47.7L204 42.7L210 39.3L216 38.0L222 38.9L228 41.8L234 46.5L240 52.5L246 59.2L252 66.1L258 72.3L264 77.3L270 80.7L276 82.0L282 81.1L288 78.2L294 73.5L300 67.5L306 60.8L312 53.9L318 47.7L324 42.7L330 39.3L336 38.0L342 38.9L348 41.8L354 46.5L360 52.5'/%3E%3C/g%3E%3C/svg%3E") center / 360px 120px repeat; color: #F1F5F2; }
+    /* KPI colour blocks (Tab 1) */
+    .kpi-block { border: 0 !important; color: #fff; }
+    .kpi-block * { color: inherit !important; }
+    .kpi-block > div:first-child, .kpi-block > div:last-child { opacity: 0.88; }
+    .kpi-block .text-2xl { font-size: 32px; line-height: 1.15; }
+    .kpi-blue { background: var(--blue) !important; }
+    .kpi-green { background: var(--green) !important; }
+    .kpi-gold { background: var(--gold) !important; color: var(--gold-ink); }
+    .kpi-purple { background: var(--purple) !important; }
+
+    /* cover band: ink with faint banknote lines and a four-colour stripe */
+    .cover { position: relative; background: var(--cover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.08' stroke-width='.8'%3E%3Cpath d='M0 60.0L6 67.1L12 73.8L18 80.0L24 85.3L30 89.4L36 92.3L42 93.8L48 93.8L54 92.3L60 89.4L66 85.3L72 80.0L78 73.8L84 67.1L90 60.0L96 52.9L102 46.2L108 40.0L114 34.7L120 30.6L126 27.7L132 26.2L138 26.2L144 27.7L150 30.6L156 34.7L162 40.0L168 46.2L174 52.9L180 60.0L186 67.1L192 73.8L198 80.0L204 85.3L210 89.4L216 92.3L222 93.8L228 93.8L234 92.3L240 89.4L246 85.3L252 80.0L258 73.8L264 67.1L270 60.0L276 52.9L282 46.2L288 40.0L294 34.7L300 30.6L306 27.7L312 26.2L318 26.2L324 27.7L330 30.6L336 34.7L342 40.0L348 46.2L354 52.9L360 60.0'/%3E%3Cpath d='M0 60.0L6 53.2L12 47.1L18 42.2L24 39.1L30 38.0L36 39.1L42 42.2L48 47.1L54 53.2L60 60.0L66 66.8L72 72.9L78 77.8L84 80.9L90 82.0L96 80.9L102 77.8L108 72.9L114 66.8L120 60.0L126 53.2L132 47.1L138 42.2L144 39.1L150 38.0L156 39.1L162 42.2L168 47.1L174 53.2L180 60.0L186 66.8L192 72.9L198 77.8L204 80.9L210 82.0L216 80.9L222 77.8L228 72.9L234 66.8L240 60.0L246 53.2L252 47.1L258 42.2L264 39.1L270 38.0L276 39.1L282 42.2L288 47.1L294 53.2L300 60.0L306 66.8L312 72.9L318 77.8L324 80.9L330 82.0L336 80.9L342 77.8L348 72.9L354 66.8L360 60.0'/%3E%3Cpath d='M0 71.6L6 78.0L12 83.6L18 88.2L24 91.5L30 93.5L36 94.0L42 93.0L48 90.6L54 86.8L60 81.9L66 76.0L72 69.4L78 62.4L84 55.3L90 48.4L96 42.0L102 36.4L108 31.8L114 28.5L120 26.5L126 26.0L132 27.0L138 29.4L144 33.2L150 38.1L156 44.0L162 50.6L168 57.6L174 64.7L180 71.6L186 78.0L192 83.6L198 88.2L204 91.5L210 93.5L216 94.0L222 93.0L228 90.6L234 86.8L240 81.9L246 76.0L252 69.4L258 62.4L264 55.3L270 48.4L276 42.0L282 36.4L288 31.8L294 28.5L300 26.5L306 26.0L312 27.0L318 29.4L324 33.2L330 38.1L336 44.0L342 50.6L348 57.6L354 64.7L360 71.6'/%3E%3Cpath d='M0 52.5L6 46.5L12 41.8L18 38.9L24 38.0L30 39.3L36 42.7L42 47.7L48 53.9L54 60.8L60 67.5L66 73.5L72 78.2L78 81.1L84 82.0L90 80.7L96 77.3L102 72.3L108 66.1L114 59.2L120 52.5L126 46.5L132 41.8L138 38.9L144 38.0L150 39.3L156 42.7L162 47.7L168 53.9L174 60.8L180 67.5L186 73.5L192 78.2L198 81.1L204 82.0L210 80.7L216 77.3L222 72.3L228 66.1L234 59.2L240 52.5L246 46.5L252 41.8L258 38.9L264 38.0L270 39.3L276 42.7L282 47.7L288 53.9L294 60.8L300 67.5L306 73.5L312 78.2L318 81.1L324 82.0L330 80.7L336 77.3L342 72.3L348 66.1L354 59.2L360 52.5'/%3E%3Cpath d='M0 81.9L6 86.8L12 90.6L18 93.0L24 94.0L30 93.5L36 91.5L42 88.2L48 83.6L54 78.0L60 71.6L66 64.7L72 57.6L78 50.6L84 44.0L90 38.1L96 33.2L102 29.4L108 27.0L114 26.0L120 26.5L126 28.5L132 31.8L138 36.4L144 42.0L150 48.4L156 55.3L162 62.4L168 69.4L174 76.0L180 81.9L186 86.8L192 90.6L198 93.0L204 94.0L210 93.5L216 91.5L222 88.2L228 83.6L234 78.0L240 71.6L246 64.7L252 57.6L258 50.6L264 44.0L270 38.1L276 33.2L282 29.4L288 27.0L294 26.0L300 26.5L306 28.5L312 31.8L318 36.4L324 42.0L330 48.4L336 55.3L342 62.4L348 69.4L354 76.0L360 81.9'/%3E%3Cpath d='M0 45.9L6 41.3L12 38.7L18 38.1L24 39.6L30 43.1L36 48.3L42 54.7L48 61.5L54 68.2L60 74.1L66 78.7L72 81.3L78 81.9L84 80.4L90 76.9L96 71.7L102 65.3L108 58.5L114 51.8L120 45.9L126 41.3L132 38.7L138 38.1L144 39.6L150 43.1L156 48.3L162 54.7L168 61.5L174 68.2L180 74.1L186 78.7L192 81.3L198 81.9L204 80.4L210 76.9L216 71.7L222 65.3L228 58.5L234 51.8L240 45.9L246 41.3L252 38.7L258 38.1L264 39.6L270 43.1L276 48.3L282 54.7L288 61.5L294 68.2L300 74.1L306 78.7L312 81.3L318 81.9L324 80.4L330 76.9L336 71.7L342 65.3L348 58.5L354 51.8L360 45.9'/%3E%3Cpath d='M0 89.4L6 92.3L12 93.8L18 93.8L24 92.3L30 89.4L36 85.3L42 80.0L48 73.8L54 67.1L60 60.0L66 52.9L72 46.2L78 40.0L84 34.7L90 30.6L96 27.7L102 26.2L108 26.2L114 27.7L120 30.6L126 34.7L132 40.0L138 46.2L144 52.9L150 60.0L156 67.1L162 73.8L168 80.0L174 85.3L180 89.4L186 92.3L192 93.8L198 93.8L204 92.3L210 89.4L216 85.3L222 80.0L228 73.8L234 67.1L240 60.0L246 52.9L252 46.2L258 40.0L264 34.7L270 30.6L276 27.7L282 26.2L288 26.2L294 27.7L300 30.6L306 34.7L312 40.0L318 46.2L324 52.9L330 60.0L336 67.1L342 73.8L348 80.0L354 85.3L360 89.4'/%3E%3Cpath d='M0 40.9L6 38.5L12 38.1L18 39.9L24 43.7L30 49.0L36 55.4L42 62.3L48 68.9L54 74.7L60 79.1L66 81.5L72 81.9L78 80.1L84 76.3L90 71.0L96 64.6L102 57.7L108 51.1L114 45.3L120 40.9L126 38.5L132 38.1L138 39.9L144 43.7L150 49.0L156 55.4L162 62.3L168 68.9L174 74.7L180 79.1L186 81.5L192 81.9L198 80.1L204 76.3L210 71.0L216 64.6L222 57.7L228 51.1L234 45.3L240 40.9L246 38.5L252 38.1L258 39.9L264 43.7L270 49.0L276 55.4L282 62.3L288 68.9L294 74.7L300 79.1L306 81.5L312 81.9L318 80.1L324 76.3L330 71.0L336 64.6L342 57.7L348 51.1L354 45.3L360 40.9'/%3E%3Cpath d='M0 93.5L6 94.0L12 93.0L18 90.6L24 86.8L30 81.9L36 76.0L42 69.4L48 62.4L54 55.3L60 48.4L66 42.0L72 36.4L78 31.8L84 28.5L90 26.5L96 26.0L102 27.0L108 29.4L114 33.2L120 38.1L126 44.0L132 50.6L138 57.6L144 64.7L150 71.6L156 78.0L162 83.6L168 88.2L174 91.5L180 93.5L186 94.0L192 93.0L198 90.6L204 86.8L210 81.9L216 76.0L222 69.4L228 62.4L234 55.3L240 48.4L246 42.0L252 36.4L258 31.8L264 28.5L270 26.5L276 26.0L282 27.0L288 29.4L294 33.2L300 38.1L306 44.0L312 50.6L318 57.6L324 64.7L330 71.6L336 78.0L342 83.6L348 88.2L354 91.5L360 93.5'/%3E%3Cpath d='M0 38.3L6 38.2L12 40.2L18 44.2L24 49.7L30 56.2L36 63.1L42 69.6L48 75.3L54 79.4L60 81.7L66 81.8L72 79.8L78 75.8L84 70.3L90 63.8L96 56.9L102 50.4L108 44.7L114 40.6L120 38.3L126 38.2L132 40.2L138 44.2L144 49.7L150 56.2L156 63.1L162 69.6L168 75.3L174 79.4L180 81.7L186 81.8L192 79.8L198 75.8L204 70.3L210 63.8L216 56.9L222 50.4L228 44.7L234 40.6L240 38.3L246 38.2L252 40.2L258 44.2L264 49.7L270 56.2L276 63.1L282 69.6L288 75.3L294 79.4L300 81.7L306 81.8L312 79.8L318 75.8L324 70.3L330 63.8L336 56.9L342 50.4L348 44.7L354 40.6L360 38.3'/%3E%3Cpath d='M0 93.5L6 91.5L12 88.2L18 83.6L24 78.0L30 71.6L36 64.7L42 57.6L48 50.6L54 44.0L60 38.1L66 33.2L72 29.4L78 27.0L84 26.0L90 26.5L96 28.5L102 31.8L108 36.4L114 42.0L120 48.4L126 55.3L132 62.4L138 69.4L144 76.0L150 81.9L156 86.8L162 90.6L168 93.0L174 94.0L180 93.5L186 91.5L192 88.2L198 83.6L204 78.0L210 71.6L216 64.7L222 57.6L228 50.6L234 44.0L240 38.1L246 33.2L252 29.4L258 27.0L264 26.0L270 26.5L276 28.5L282 31.8L288 36.4L294 42.0L300 48.4L306 55.3L312 62.4L318 69.4L324 76.0L330 81.9L336 86.8L342 90.6L348 93.0L354 94.0L360 93.5'/%3E%3Cpath d='M0 38.3L6 40.6L12 44.7L18 50.4L24 56.9L30 63.8L36 70.3L42 75.8L48 79.8L54 81.8L60 81.7L66 79.4L72 75.3L78 69.6L84 63.1L90 56.2L96 49.7L102 44.2L108 40.2L114 38.2L120 38.3L126 40.6L132 44.7L138 50.4L144 56.9L150 63.8L156 70.3L162 75.8L168 79.8L174 81.8L180 81.7L186 79.4L192 75.3L198 69.6L204 63.1L210 56.2L216 49.7L222 44.2L228 40.2L234 38.2L240 38.3L246 40.6L252 44.7L258 50.4L264 56.9L270 63.8L276 70.3L282 75.8L288 79.8L294 81.8L300 81.7L306 79.4L312 75.3L318 69.6L324 63.1L330 56.2L336 49.7L342 44.2L348 40.2L354 38.2L360 38.3'/%3E%3Cpath d='M0 89.4L6 85.3L12 80.0L18 73.8L24 67.1L30 60.0L36 52.9L42 46.2L48 40.0L54 34.7L60 30.6L66 27.7L72 26.2L78 26.2L84 27.7L90 30.6L96 34.7L102 40.0L108 46.2L114 52.9L120 60.0L126 67.1L132 73.8L138 80.0L144 85.3L150 89.4L156 92.3L162 93.8L168 93.8L174 92.3L180 89.4L186 85.3L192 80.0L198 73.8L204 67.1L210 60.0L216 52.9L222 46.2L228 40.0L234 34.7L240 30.6L246 27.7L252 26.2L258 26.2L264 27.7L270 30.6L276 34.7L282 40.0L288 46.2L294 52.9L300 60.0L306 67.1L312 73.8L318 80.0L324 85.3L330 89.4L336 92.3L342 93.8L348 93.8L354 92.3L360 89.4'/%3E%3Cpath d='M0 40.9L6 45.3L12 51.1L18 57.7L24 64.6L30 71.0L36 76.3L42 80.1L48 81.9L54 81.5L60 79.1L66 74.7L72 68.9L78 62.3L84 55.4L90 49.0L96 43.7L102 39.9L108 38.1L114 38.5L120 40.9L126 45.3L132 51.1L138 57.7L144 64.6L150 71.0L156 76.3L162 80.1L168 81.9L174 81.5L180 79.1L186 74.7L192 68.9L198 62.3L204 55.4L210 49.0L216 43.7L222 39.9L228 38.1L234 38.5L240 40.9L246 45.3L252 51.1L258 57.7L264 64.6L270 71.0L276 76.3L282 80.1L288 81.9L294 81.5L300 79.1L306 74.7L312 68.9L318 62.3L324 55.4L330 49.0L336 43.7L342 39.9L348 38.1L354 38.5L360 40.9'/%3E%3Cpath d='M0 81.9L6 76.0L12 69.4L18 62.4L24 55.3L30 48.4L36 42.0L42 36.4L48 31.8L54 28.5L60 26.5L66 26.0L72 27.0L78 29.4L84 33.2L90 38.1L96 44.0L102 50.6L108 57.6L114 64.7L120 71.6L126 78.0L132 83.6L138 88.2L144 91.5L150 93.5L156 94.0L162 93.0L168 90.6L174 86.8L180 81.9L186 76.0L192 69.4L198 62.4L204 55.3L210 48.4L216 42.0L222 36.4L228 31.8L234 28.5L240 26.5L246 26.0L252 27.0L258 29.4L264 33.2L270 38.1L276 44.0L282 50.6L288 57.6L294 64.7L300 71.6L306 78.0L312 83.6L318 88.2L324 91.5L330 93.5L336 94.0L342 93.0L348 90.6L354 86.8L360 81.9'/%3E%3Cpath d='M0 45.9L6 51.8L12 58.5L18 65.3L24 71.7L30 76.9L36 80.4L42 81.9L48 81.3L54 78.7L60 74.1L66 68.2L72 61.5L78 54.7L84 48.3L90 43.1L96 39.6L102 38.1L108 38.7L114 41.3L120 45.9L126 51.8L132 58.5L138 65.3L144 71.7L150 76.9L156 80.4L162 81.9L168 81.3L174 78.7L180 74.1L186 68.2L192 61.5L198 54.7L204 48.3L210 43.1L216 39.6L222 38.1L228 38.7L234 41.3L240 45.9L246 51.8L252 58.5L258 65.3L264 71.7L270 76.9L276 80.4L282 81.9L288 81.3L294 78.7L300 74.1L306 68.2L312 61.5L318 54.7L324 48.3L330 43.1L336 39.6L342 38.1L348 38.7L354 41.3L360 45.9'/%3E%3Cpath d='M0 71.6L6 64.7L12 57.6L18 50.6L24 44.0L30 38.1L36 33.2L42 29.4L48 27.0L54 26.0L60 26.5L66 28.5L72 31.8L78 36.4L84 42.0L90 48.4L96 55.3L102 62.4L108 69.4L114 76.0L120 81.9L126 86.8L132 90.6L138 93.0L144 94.0L150 93.5L156 91.5L162 88.2L168 83.6L174 78.0L180 71.6L186 64.7L192 57.6L198 50.6L204 44.0L210 38.1L216 33.2L222 29.4L228 27.0L234 26.0L240 26.5L246 28.5L252 31.8L258 36.4L264 42.0L270 48.4L276 55.3L282 62.4L288 69.4L294 76.0L300 81.9L306 86.8L312 90.6L318 93.0L324 94.0L330 93.5L336 91.5L342 88.2L348 83.6L354 78.0L360 71.6'/%3E%3Cpath d='M0 52.5L6 59.2L12 66.1L18 72.3L24 77.3L30 80.7L36 82.0L42 81.1L48 78.2L54 73.5L60 67.5L66 60.8L72 53.9L78 47.7L84 42.7L90 39.3L96 38.0L102 38.9L108 41.8L114 46.5L120 52.5L126 59.2L132 66.1L138 72.3L144 77.3L150 80.7L156 82.0L162 81.1L168 78.2L174 73.5L180 67.5L186 60.8L192 53.9L198 47.7L204 42.7L210 39.3L216 38.0L222 38.9L228 41.8L234 46.5L240 52.5L246 59.2L252 66.1L258 72.3L264 77.3L270 80.7L276 82.0L282 81.1L288 78.2L294 73.5L300 67.5L306 60.8L312 53.9L318 47.7L324 42.7L330 39.3L336 38.0L342 38.9L348 41.8L354 46.5L360 52.5'/%3E%3C/g%3E%3C/svg%3E") center / 360px 120px repeat; color: #F3F5F8; padding-bottom: 6px; }
+    .cover::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+      background: linear-gradient(90deg, var(--green) 0 25%, var(--blue) 25% 50%, var(--red) 50% 75%, var(--purple) 75% 100%);
+    }
     .cover-seal {
       width: 48px; height: 48px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      border: 1.5px solid var(--foil); box-shadow: inset 0 0 0 3px var(--cover), inset 0 0 0 4px rgba(215, 183, 110, 0.5);
-      color: var(--foil); font-family: var(--f-display); font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
+      background: var(--gold); color: var(--gold-ink); box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 4.5px rgba(61, 42, 0, 0.45);
+      font-family: var(--f-display); font-weight: 700; font-size: 16px; letter-spacing: 0.02em;
     }
-    .cover-title { font-family: var(--f-display); font-weight: 600; font-size: 24px; line-height: 1.2; color: #F4F7F5; }
-    .cover-version { font-family: var(--f-mono); font-size: 12.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid rgba(215, 183, 110, 0.55); color: var(--foil); }
-    .cover-sub { font-size: 15px; line-height: 1.55; color: rgba(241, 245, 242, 0.78); }
+    .cover-title { font-family: var(--f-display); font-weight: 600; font-size: 24px; line-height: 1.2; color: #fff; }
+    .cover-version { font-family: var(--f-mono); font-size: 12.5px; padding: 1px 9px; border-radius: 999px; background: rgba(226, 162, 44, 0.16); border: 1px solid rgba(226, 162, 44, 0.7); color: #F4C861; }
+    .cover-sub { font-size: 15px; line-height: 1.55; color: rgba(243, 245, 248, 0.82); }
     .print-line {
-      font-family: var(--f-mono); font-size: 13.5px; line-height: 1.4; color: #E9EFEB; white-space: nowrap;
-      padding: 6px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--f-mono); font-size: 13.5px; line-height: 1.4; color: #F3F5F8; white-space: nowrap;
+      padding: 6px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .print-line.is-stale { color: #F3D9A0; border-color: rgba(215, 183, 110, 0.6); }
+    .print-line.is-stale { color: var(--gold-ink); background: var(--gold); border-color: var(--gold); }
     @media (max-width: 639px) {
       .cover-sub, #hudClock { display: none; }
       .cover-title { font-size: 20px; }
       .print-line { white-space: normal; font-size: 12.5px; }
     }
 
-    /* tab rail — stays on screen while scrolling */
-    .tab-rail { background: rgba(237, 241, 238, 0.96); border-bottom: 1px solid var(--rule); backdrop-filter: saturate(1.2) blur(6px); }
+    /* tab rail — white, stays on screen; each tab carries its colour */
+    .tab-rail { background: #fff; border-bottom: 1px solid var(--rule); box-shadow: 0 1px 3px rgba(21, 28, 38, 0.06); }
     .tab-btn {
-      flex: none; white-space: nowrap; padding: 15px 2px 12px; margin-right: 26px; border-bottom: 3px solid transparent;
+      flex: none; white-space: nowrap; padding: 15px 2px 12px; margin-right: 26px; border-bottom: 4px solid transparent;
       font-size: 15.5px; font-weight: 500; color: var(--ink-3); transition: color .15s ease, border-color .15s ease;
+      display: inline-flex; align-items: center; gap: 8px;
     }
+    .tab-btn::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--tab); flex: none; }
     .tab-btn:hover { color: var(--ink); border-bottom-color: var(--rule-2); }
-    .tab-btn.active, .tab-btn.active:hover { color: var(--ink); font-weight: 600; border-bottom-color: var(--green-2); }
+    .tab-btn.active, .tab-btn.active:hover { color: var(--ink); font-weight: 600; border-bottom-color: var(--tab); }
 
-    /* status badges */
-    .badge-pass { background: #E3F1E8; color: #1B5E43; border: 1px solid #B3D6C3; }
-    .badge-caution { background: #FAEFD6; color: #7A560C; border: 1px solid #EBD39A; }
-    .badge-fail { background: #F8E4E0; color: #9A3326; border: 1px solid #E8B8AE; }
-    .badge-info { background: #E4EDF6; color: #27537C; border: 1px solid #BCCFE3; }
-    .badge-nodata { background: #EEF2EF; color: #52635B; border: 1px dashed #BAC7BF; }
+    /* status badges: solid, readable at a glance */
+    .badge-pass { background: var(--green); color: #fff; border: 1px solid var(--green); }
+    .badge-caution { background: var(--gold); color: var(--gold-ink); border: 1px solid #D08C1A; }
+    .badge-fail { background: var(--red); color: #fff; border: 1px solid var(--red); }
+    .badge-info { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+    .badge-nodata { background: #ECEEF2; color: var(--grey); border: 1px dashed var(--rule-2); }
 
     /* states used by the app's scripts */
-    #bHedgeCostRow.hedge-on { background: #FBF4E3; border-radius: 0.5rem; padding: 0.5rem 0.6rem; }
-    .corr-self { background: #EEF2EF !important; color: #52635B !important; border: 1px dashed #BAC7BF; }
+    #bHedgeCostRow.hedge-on { background: #FDF5E4; border-radius: 0.5rem; padding: 0.5rem 0.6rem; }
+    .corr-self { background: #ECEEF2 !important; color: var(--ink-3) !important; border: 1px dashed var(--rule-2); }
     .rec-card { transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
-    .rec-card.rec-active { border-color: var(--green-2) !important; background: #F4FAF6 !important; box-shadow: 0 0 0 2px rgba(34, 112, 79, 0.35) !important; }
-    .rec-diff { color: #2B5480 !important; }
-    .builder-preset.preset-active, .port-target-btn.preset-active { box-shadow: 0 0 0 2px var(--green-2) !important; }
-    .rank-mode-btn { background: #E8EEEA; color: var(--ink-2); }
-    .rank-mode-btn:hover { background: #D5DED8; }
-    .rank-mode-btn.rank-active { background: var(--green-2) !important; color: #fff !important; }
-    @keyframes slotFlash { 0% { box-shadow: 0 0 0 3px rgba(34, 112, 79, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(34, 112, 79, 0); } }
+    .rec-card.rec-active { border-color: var(--blue) !important; background: #F3F7FD !important; box-shadow: 0 0 0 2px var(--blue) !important; }   /* copy says "กรอบสีฟ้า" */
+    .rec-diff { color: var(--blue) !important; }
+    .builder-preset.preset-active, .port-target-btn.preset-active { box-shadow: 0 0 0 3px var(--tab) !important; }
+    .rank-mode-btn { background: #ECEEF2; color: var(--ink-2); }
+    .rank-mode-btn:hover { background: #D6DCE4; }
+    .rank-mode-btn.rank-active { background: var(--tab) !important; color: #fff !important; }
+    @keyframes slotFlash { 0% { box-shadow: 0 0 0 4px rgba(103, 63, 159, 0.55); } 100% { box-shadow: 0 0 0 0 rgba(103, 63, 159, 0); } }
     .slot-flash { animation: slotFlash 1.4s ease-out; border-radius: 0.75rem; }
     @media (prefers-reduced-motion: reduce) { .slot-flash { animation: none; } .tab-btn { transition: none; } }
 
-    /* v4.6.0: Tab 7 — screening flow + Agent HQ */
+    /* Tab 7 — screening flow + Agent HQ: each step has its own colour */
     .sys-flow { list-style: none; margin: 0; padding: 0; }
-    .sys-step { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 0 18px; padding-bottom: 26px; }
+    .sys-step { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 0 18px; padding-bottom: 26px; --step: var(--ink-2); }
+    .sys-step:nth-child(1) { --step: var(--blue); }
+    .sys-step:nth-child(2) { --step: var(--purple); }
+    .sys-step:nth-child(3) { --step: var(--red); }
+    .sys-step:nth-child(4) { --step: #D08C1A; }
+    .sys-step:nth-child(5) { --step: var(--green); }
+    .sys-step:nth-child(6) { --step: var(--ink-2); }
     .sys-step:last-child { padding-bottom: 0; }
-    .sys-step::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--rule); }
+    .sys-step::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 3px; background: var(--rule); }
     .sys-step:last-child::before { display: none; }
     .sys-no {
       width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--green); background: var(--green-tint);
-      border: 1.5px solid #B3D6C3;
+      font-family: var(--f-display); font-weight: 700; font-size: 18px; color: #fff; background: var(--step);
     }
-    .sys-step.is-gate .sys-no { color: #9A3326; background: #F8E4E0; border-color: #E8B8AE; }
-    .sys-step.is-verdict .sys-no { color: #fff; background: var(--green-2); border-color: var(--green-2); }
-    .sys-bar { height: 8px; border-radius: 999px; background: #E8EEEA; overflow: hidden; display: flex; }
+    .sys-bar { height: 8px; border-radius: 999px; background: #ECEEF2; overflow: hidden; display: flex; }
     .sys-bar > span { display: block; height: 100%; }
+    .sys-step .sys-bar > span.funnel { background: var(--step); }
     .sys-rule { position: relative; padding-left: 18px; }
-    .sys-rule::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 7px; height: 7px; border-radius: 2px; background: var(--rule-2); }
-    .sys-rule.is-fail::before { background: #C56A58; }
-    .sys-weights { display: flex; height: 30px; border-radius: 8px; overflow: hidden; }
+    .sys-rule::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 7px; height: 7px; border-radius: 2px; background: var(--step); }
+    .sys-weights { display: flex; height: 32px; border-radius: 8px; overflow: hidden; }
     .sys-weights > span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; }
     .hq-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .hq-chain > span.node { padding: 6px 12px; border-radius: 8px; background: var(--sheet-2); border: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
-    .hq-chain > span.arrow { color: var(--ink-3); }
-    .agent-card { border: 1px solid var(--rule); border-radius: 14px; background: #fff; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .agent-card.is-fail { border-color: #E8B8AE; box-shadow: 0 0 0 1px #E8B8AE; }
-    .agent-card.is-late { border-color: #EBD39A; }
+    .hq-chain > span.node { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #fff; background: var(--ink-2); }
+    .hq-chain > span.node:nth-child(1) { background: var(--blue); }
+    .hq-chain > span.node:nth-child(3) { background: var(--purple); }
+    .hq-chain > span.node:nth-child(5) { background: var(--green); }
+    .hq-chain > span.node:nth-child(7) { background: var(--gold); color: var(--gold-ink); }
+    .hq-chain > span.node .mono-num { color: inherit; }
+    .hq-chain > span.arrow { color: var(--ink-3); font-weight: 700; }
+    .agent-card { border: 1px solid var(--rule); border-left: 5px solid var(--rule-2); border-radius: 14px; background: #fff; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .agent-card.is-ok { border-left-color: var(--green); }
+    .agent-card.is-run { border-left-color: var(--blue); }
+    .agent-card.is-fail { border-color: var(--red); border-left-color: var(--red); background: #FCEDEA; }
+    .agent-card.is-late { border-left-color: var(--gold); background: #FDF5E4; }
     .agent-name { font-family: var(--f-display); font-weight: 600; font-size: 18px; color: var(--ink); line-height: 1.3; }
-    .agent-file { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-3); background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; }
+    .agent-file { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 6px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -169,7 +205,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.6.0 Hybrid</span>
+            <span class="cover-version">v4.7.0 Hybrid</span>
           </div>
           <p class="cover-sub mt-0.5">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
         </div>
@@ -244,22 +280,22 @@
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="kpi-block kpi-blue rounded-xl p-5">
           <div class="text-xs font-medium text-slate-500">กองทุนในขอบเขต Radar</div>
           <div id="kpiTotalFunds" class="text-2xl font-bold text-slate-900 mt-1">0</div>
           <div class="text-[11px] text-slate-500 mt-1">คัดกรอง -A / -E / RMF / ThaiESG</div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="kpi-block kpi-green rounded-xl p-5">
           <div class="text-xs font-medium text-slate-500">รายการอัปเดตใน Daily Flow</div>
           <div id="kpiFlowCount" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
           <div id="kpiLastSync" class="text-[11px] text-slate-500 mt-1">ซิงก์ล่าสุด: -</div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="kpi-block kpi-gold rounded-xl p-5">
           <div class="text-xs font-medium text-slate-500">สัดส่วนพอร์ตปัจจุบัน</div>
           <div id="kpiPortSplit" class="text-2xl font-bold text-slate-900 mt-1">- / -</div>
           <div id="kpiPortAction" class="text-[11px] text-indigo-600 mt-1">เป้าหมาย -</div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="kpi-block kpi-purple rounded-xl p-5">
           <div class="text-xs font-medium text-slate-500">กองทุนใหม่ / ตัวเทียบ (Radar)</div>
           <div id="kpiRadarCandidates" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
           <div id="kpiRadarNote" class="text-[11px] text-slate-500 mt-1">นอกเหนือจากกองในพอร์ตหลัก</div>
@@ -1335,7 +1371,7 @@
     function buildBackup() {
       const data = {};
       BACKUP_KEYS.forEach(k => { const v = safeGetStorage(k, undefined); if (v !== undefined && v !== null) data[k] = v; });
-      return { format: BACKUP_FORMAT, format_version: 1, app_version: "4.6.0", exported_at: new Date().toISOString(),
+      return { format: BACKUP_FORMAT, format_version: 1, app_version: "4.7.0", exported_at: new Date().toISOString(),
         note: "ข้อมูลในเบราว์เซอร์ของ Thai Fund 12-Gate (มียอดเงิน) — เก็บไว้ในเครื่อง ห้ามอัปโหลดขึ้น GitHub", data };
     }
     function parseBackup(doc) {
@@ -2039,14 +2075,14 @@
         const cLabels = [`หุ้น ${m.eqPct.toFixed(1)}% (เป้า ${tg.eqTarget}%)`, `ตราสารหนี้ ${m.bondPct.toFixed(1)}% (เป้า ${tg.bondTarget}%)`];
         const cData = [m.eq, m.bond];
         const tData = [tg.eqTarget, tg.bondTarget];
-        const cColors = ["#22704F", "#36628F"];
-        const tColors = ["rgba(34,112,79,0.35)", "rgba(54,98,143,0.35)"];
+        const cColors = ["#2D8A51", "#2F66BD"];
+        const tColors = ["rgba(45,138,81,0.35)", "rgba(47,102,189,0.35)"];
         if (withGold) {
           cLabels.push(`ทองคำ ${m.goldPct.toFixed(1)}% (เป้า ${tg.goldTargetPct}%)`);
           cData.push(m.gold);
           tData.push(tg.goldTargetPct);
-          cColors.push("#C99A3A");
-          tColors.push("rgba(201,154,58,0.40)");
+          cColors.push("#E2A22C");
+          tColors.push("rgba(226,162,44,0.40)");
         }
         const targetSet = { label: "เป้าหมาย", data: tData, backgroundColor: tColors, borderWidth: 2, borderColor: "#ffffff", weight: 0.55 };
         if (state.allocChart && state.allocChart.data?.datasets?.[0]) {
@@ -2073,7 +2109,7 @@
             maintainAspectRatio: false,
             cutout: "66%",
             plugins: {
-              legend: { position: "bottom", labels: { color: "#2D4038", font: { family: "IBM Plex Sans Thai", size: 14 }, padding: 14 } }
+              legend: { position: "bottom", labels: { color: "#2B3440", font: { family: "IBM Plex Sans Thai", size: 14 }, padding: 14 } }
             }
           }
         });
@@ -2594,7 +2630,7 @@
       const m = systemFlowModel();
       const top = m.seen || m.inScope || 1;
       const pct = n => `${Math.max(0.6, Math.min(100, (n / top) * 100)).toFixed(1)}%`;
-      const bar = n => `<div class="sys-bar mt-3" title="${fmtN(n)} จาก ${fmtN(top)}"><span style="width:${pct(n)};background:#22704F"></span></div>`;
+      const bar = n => `<div class="sys-bar mt-3" title="${fmtN(n)} จาก ${fmtN(top)}"><span class="funnel" style="width:${pct(n)}"></span></div>`;
       const rules = (arr, cls = "") => `<ul class="space-y-1 text-xs text-slate-700 mt-2">${arr.map(x => `<li class="sys-rule ${cls}">${x}</li>`).join("")}</ul>`;
       const chips = arr => arr.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${arr.map(([lab, n]) => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(lab)} <strong class="mono-num">${fmtN(n)}</strong></span>`).join("")}</div>` : "";
       const count = (txt, cls = "text-slate-900") => `<div class="text-sm font-semibold ${cls} whitespace-nowrap">${txt}</div>`;
@@ -2609,9 +2645,9 @@
           </div>
         </li>`;
       const W = m.weights;
-      const wParts = [["ต้นทุนรวม", W.cost, "#1C5E43"], ["TD", W.td, "#36628F"], ["MDD", W.mdd, "#946812"], ["เทียบกลุ่ม", W.peer_ret, "#634F8C"], ["AUM", W.aum, "#52635B"]];
+      const wParts = [["ต้นทุนรวม", W.cost, "#237544"], ["TD", W.td, "#2554A3"], ["MDD", W.mdd, "#B03824"], ["เทียบกลุ่ม", W.peer_ret, "#673F9F"], ["AUM", W.aum, "#3B4552"]];
       const wSum = wParts.reduce((a, x) => a + Number(x[1] || 0), 0) || 100;
-      const vParts = [["PASS", m.count.PASS, "#22704F"], ["CAUTION", m.count.CAUTION, "#C99A3A"], [VERDICT_TH.INCOMPLETE, m.count.INCOMPLETE, "#BAC7BF"], ["HARD FAIL", m.count.HARD_FAIL, "#B04F3C"]];
+      const vParts = [["PASS", m.count.PASS, "#237544"], ["CAUTION", m.count.CAUTION, "#E2A22C"], [VERDICT_TH.INCOMPLETE, m.count.INCOMPLETE, "#B9C2CE"], ["HARD FAIL", m.count.HARD_FAIL, "#B03824"]];
       const vTot = vParts.reduce((a, x) => a + x[1], 0) || 1;
       const kw = m.keywords.slice(0, 9).map(k => `<span class="mono-num">${escapeHtml(k)}</span>`).join(", ");
       box.innerHTML = [
@@ -2854,7 +2890,7 @@
       grid.innerHTML = agents.map(a => {
         const [cls, lab] = AGENT_STATUS_UI[a.status] || AGENT_STATUS_UI.unknown;
         return `
-          <div class="agent-card ${a.status === "fail" ? "is-fail" : a.status === "late" ? "is-late" : ""}" data-agent="${a.id}">
+          <div class="agent-card ${({ fail: "is-fail", late: "is-late", ok: "is-ok", running: "is-run", pending: "is-run" })[a.status] || ""}" data-agent="${a.id}">
             <div class="flex items-start justify-between gap-2">
               <div><div class="agent-name">${a.name}</div><div class="text-xs text-slate-500">${a.role} · ${a.when}</div></div>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${cls}">${lab}</span>
@@ -4627,8 +4663,8 @@
           const datasets = [{
             label: primary.label,
             data: sA.values,
-            borderColor: "#22704F",
-            backgroundColor: "rgba(34, 112, 79, 0.10)",
+            borderColor: "#237544",
+            backgroundColor: "rgba(35, 117, 68, 0.10)",
             borderWidth: 2.2,
             tension: 0.22,
             pointRadius: 0
@@ -4637,7 +4673,7 @@
             datasets.push({
               label: "เงินต้น DCA สะสม",
               data: sA.invested,
-              borderColor: "#7A8982",
+              borderColor: "#8A94A3",
               borderDash: [5, 4],
               borderWidth: 1.5,
               tension: 0,
@@ -4649,8 +4685,8 @@
             datasets.push({
               label: secondary.label,
               data: sB.values,
-              borderColor: "#B5832A",
-              backgroundColor: "rgba(181, 131, 42, 0.10)",
+              borderColor: "#D08C1A",
+              backgroundColor: "rgba(208, 140, 26, 0.10)",
               borderWidth: 2.2,
               tension: 0.22,
               pointRadius: 0
@@ -4680,11 +4716,11 @@
               maintainAspectRatio: false,
               interaction: { mode: "index", intersect: false },
               plugins: {
-                legend: { position: "bottom", labels: { color: "#2D4038", font: { family: "IBM Plex Sans Thai", size: 13 } } }
+                legend: { position: "bottom", labels: { color: "#2B3440", font: { family: "IBM Plex Sans Thai", size: 13 } } }
               },
               scales: {
-                x: { ticks: { color: "#52635B", maxTicksLimit: 8, font: { size: 12 } }, grid: { color: "rgba(20,39,31,0.06)" } },
-                y: { ticks: { color: "#52635B", font: { size: 12 }, callback: v => Number(v).toLocaleString("th-TH") }, grid: { color: "rgba(20,39,31,0.08)" } }
+                x: { ticks: { color: "#4A5563", maxTicksLimit: 8, font: { size: 12 } }, grid: { color: "rgba(21,28,38,0.07)" } },
+                y: { ticks: { color: "#4A5563", font: { size: 12 }, callback: v => Number(v).toLocaleString("th-TH") }, grid: { color: "rgba(21,28,38,0.09)" } }
               }
             }
           });
