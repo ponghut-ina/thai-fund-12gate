@@ -49,18 +49,21 @@ const fund = o => ({ eligibility: "ELIGIBLE", verdict: "PASS", peer_bucket: "EQU
   assert.deepStrictEqual(stack, [], `left open: ${stack.join(",")}`);
 }
 
-// ------------------------------------------------------------------ 1. dark-theme overrides exist for the chip / preset colours
+// ------------------------------------------------------------------ 1. chip / preset colours come from one theme (v4.5.0: light theme)
 {
-  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  for (const sel of [".bg-orange-50", ".hover\\:bg-orange-100:hover", ".text-orange-800", ".text-orange-700", ".bg-sky-50", ".text-sky-700",
-    ".bg-violet-50", ".text-violet-800", ".border-orange-200", ".border-sky-200", ".border-violet-200"]) {
-    assert(css.includes(sel), `missing dark override ${sel}`);
+  const m = html.match(/\/\*TW-THEME\*\/([\s\S]*?)\/\*END-TW-THEME\*\//);
+  assert(m, "Tailwind theme block");
+  const theme = Function(`return (${m[1]});`)();
+  for (const scale of ["slate", "emerald", "amber", "rose", "orange", "sky", "violet", "indigo", "cyan"]) {
+    for (const k of [50, 100, 200, 700, 800]) assert(/^#[0-9A-F]{6}$/i.test(theme.colors[scale]?.[k] || ""), `${scale}-${k} defined`);
   }
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert(!/backdrop-filter: blur\(14px\)|neon-bar|radarScanBeam|AI GLOBE/.test(html + css), "old HUD effects are gone");
 }
 
 // ------------------------------------------------------------------ 5. labels / versions
 {
-  assert(/v4\.4\.\d+ Hybrid/.test(html) && !html.includes("ปี 2027") && !html.includes("12-Gate v2.8"));
+  assert(/v4\.\d+\.\d+ Hybrid/.test(html) && !html.includes("ปี 2027") && !html.includes("12-Gate v2.8"));
   assert(!html.includes("policy_changed"), "dead field removed from the sentinel");
   assert(!/SCBWORLD\(E\) ครบ 1 ล้านบาท|K-FIXEDPLUS-A หรือ KKP ACT FIXED/.test(html), "playbooks are not hard-coded to fund codes");
   const rules = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "radar_rules.json"), "utf8"));

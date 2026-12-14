@@ -31,7 +31,7 @@ function load() {
 const fund = o => ({ eligibility: "ELIGIBLE", verdict: "PASS", peer_bucket: "EQUITY", asset_type: "EQUITY", data_confidence_pct: 100,
   share_class: "A-Class", gates: [], aum_thb_m: 5000, quality_score: 80, ...o });
 
-assert(/v4\.4\.\d+ Hybrid/.test(html), "version label");
+assert(/v4\.\d+\.\d+ Hybrid/.test(html), "version label");
 
 // ------------------------------------------------------------------ stale-NAV banner (> 7 days between sync and newest NAV)
 {

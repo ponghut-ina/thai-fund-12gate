@@ -36,7 +36,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
 const hold = (eq, bd, gd) => [{ code: "EQ", bucket: "EQUITY", amount: eq, dca: 100 }, { code: "BD", bucket: "BOND", amount: bd, dca: 100 },
   ...(gd == null ? [] : [{ code: "GD", bucket: "GOLD", amount: gd, dca: 100 }])];
 
-assert(/v4\.4\.\d+ Hybrid/.test(html));
+assert(/v4\.\d+\.\d+ Hybrid/.test(html));
 for (const v of ["SYNC", "70/30/0", "80/20/0", "60/40/0", "65/25/10", "75/15/10", "CUSTOM"]) assert(html.includes(`data-port-target="${v}"`), v);
 assert(!html.includes("เป้าหมาย 70/30</h3>") && !html.includes("Portfolio &amp; 70/30 DCA"), "no fixed 70/30 labels left");
 
