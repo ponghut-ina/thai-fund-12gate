@@ -31,6 +31,13 @@ for (const [name, bg, fg] of pairs) assert(ratio(bg, fg) >= 4.5, `${name}: ${fg}
 // body text colours on white
 for (const k of ["ink", "ink-2", "ink-3"]) assert(ratio(vars[k], "#FFFFFF") >= 7, `${k} on white`);
 assert(ratio(theme.colors.slate[400], "#FFFFFF") >= 4.5, "slate-400 text");
+// v4.7.1: every grey used for text is dark grey or black (≥ 9:1 on white, ≥ 8:1 on the grey page) and neutral, not blue-grey
+for (const k of [400, 500, 600, 700, 800, 900]) {
+  const c = theme.colors.slate[k];
+  assert(ratio(c, "#FFFFFF") >= 9 && ratio(c, vars.page) >= 8, `slate-${k} ${c} is dark enough`);
+  const rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  assert(Math.max(...rgb) - Math.min(...rgb) <= 10, `slate-${k} ${c} is neutral grey`);
+}
 
 // the four KPI cards are colour blocks; old green-paper palette is gone
 assert.strictEqual((html.match(/class="kpi-block kpi-(blue|green|gold|purple) /g) || []).length, 4);

@@ -82,7 +82,12 @@ assert(byKeyGold.GLOBAL.quality_score >= 70 && byKeyGold.GLOBAL.verdict === "PAS
 assert(byKeyGold.US && byKeyGold.US.eligibility === "ELIGIBLE", "US slot must pick an ELIGIBLE fund");
 assert(byKeyGold.BUFFER && byKeyGold.BUFFER.category === "RMF" && byKeyGold.BUFFER.peer_bucket === "BOND" && byKeyGold.BUFFER.verdict === "PASS", "BUFFER must be a PASS RMF bond fund");
 // v4.0.2 regression: bond slots may overlap each other (RMF gov-bond buffer + Thai ESG gov bond) — ESG must not fall to a weak fund
-assert(byKeyGold.ESG && byKeyGold.ESG.verdict === "PASS" && byKeyGold.ESG.quality_score >= 80, `ESG BOND pick too weak: ${byKeyGold.ESG?.code} Q${byKeyGold.ESG?.quality_score}`);
+// v4.7.2: compare with the best Thai ESG bond fund in today's data instead of a fixed Q bar (scores move with every sync —
+// e.g. a fund's 5-year MDD starts counting once it has enough history)
+const esgBest = Math.max(...api.state.universe.funds.filter(f => f.category === "THAI_ESG_ESGX" && f.peer_bucket === "BOND"
+  && f.eligibility === "ELIGIBLE" && f.verdict === "PASS").map(f => f.quality_score));
+assert(byKeyGold.ESG && byKeyGold.ESG.verdict === "PASS" && byKeyGold.ESG.quality_score >= esgBest - 3,
+  `ESG BOND pick too weak: ${byKeyGold.ESG?.code} Q${byKeyGold.ESG?.quality_score} (best Thai ESG bond Q${esgBest})`);
 
 const sumGold = api.computeBundleSummary(resGold, prefsGold, 20000);
 assert.strictEqual(sumGold.eqPct + sumGold.bondPct + sumGold.goldPct, 100, "Asset weights must sum to 100%");

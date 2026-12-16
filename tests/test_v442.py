@@ -119,7 +119,8 @@ class TestMonthlySnapshot(unittest.TestCase):
             self.assertEqual(p.name, "universe_2026-12.json")
             doc = json.loads(p.read_text(encoding="utf-8"))
             self.assertEqual(doc["month"], "2026-12")
-            self.assertEqual(list(doc["funds"][0].keys()), list(ds.SNAPSHOT_FIELDS))
+            # v4.7.3: plus the per-dimension scores, so month-to-date score moves can be explained exactly
+            self.assertEqual(list(doc["funds"][0].keys()), list(ds.SNAPSHOT_FIELDS) + ["quality_parts"])
             self.assertNotIn("gates", doc["funds"][0])
             payload["funds"][0]["quality_score"] = 10.0
             self.assertIsNone(ds.write_monthly_snapshot(Path(d), payload, today=datetime.date(2026, 12, 28)),

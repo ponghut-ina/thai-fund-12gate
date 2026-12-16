@@ -2554,6 +2554,95 @@ def merge_signals(new_items, prev_doc, today=None):
     return items[:SIGNALS_KEEP_MAX]
 
 
+SCORE_DIM_TH = {"cost": "ต้นทุนรวม", "td": "TD", "mdd": "MDD 5 ปี", "peer_ret": "ผลตอบแทนเทียบกลุ่ม", "aum": "AUM"}
+
+
+def explain_score_move(f, old, neutral=50.0, min_pts=3.0, date_s=None):
+    """v4.7.3: why did the Quality Score move between two runs? Reporting only — the formula is unchanged.
+    Each dimension contributes (score_new - score_old) x weight / total weight, with a missing score counted as
+    `neutral` exactly like compute_quality_scores, so the drivers add up to the move."""
+    q_new, q_old = (f or {}).get("quality_score"), (old or {}).get("quality_score")
+    if q_new is None or q_old is None:
+        return None
+    delta = round(float(q_new) - float(q_old), 1)
+    if abs(delta) < float(min_pts):
+        return None
+    nb, ob = f.get("quality_breakdown") or {}, old.get("quality_breakdown") or {}
+    total_w = sum(int(e.get("weight") or 0) for e in nb.values()) or 100
+    drivers = []
+    for dim, e in nb.items():
+        if not ob:
+            break
+        o = ob.get(dim) or {}
+        s_new = e.get("score") if e.get("score") is not None else neutral
+        s_old = o.get("score") if o.get("score") is not None else neutral
+        pts = round((float(s_new) - float(s_old)) * int(e.get("weight") or 0) / total_w, 1)
+        counted_changed = (e.get("score") is None) != (o.get("score") is None)
+        if abs(pts) >= 0.1 or counted_changed:
+            drivers.append({"dim": dim, "pts": pts, "score_from": o.get("score"), "score_to": e.get("score"),
+                            "status_from": o.get("status"), "status_to": e.get("status"),
+                            "raw_from": o.get("raw"), "raw_to": e.get("raw"), "method": e.get("method"),
+                            "peer_median": e.get("peer_median")})
+    drivers.sort(key=lambda d: -abs(d["pts"]))
+    return {"date": date_s or today_ict().isoformat(), "from": q_old, "to": q_new, "delta": delta,
+            "verdict_from": old.get("verdict"), "verdict_to": f.get("verdict"), "drivers": drivers[:5]}
+
+
+def _move_raw(dim, v, method=None):
+    if v is None:
+        return "-"
+    v = float(v)
+    if dim == "aum":
+        return f"{v:,.0f} ลบ."
+    if dim == "peer_ret" and method == "percentile":
+        return f"อันดับ {v:.0f}%"
+    return f"{v:+.2f}%" if dim in ("td", "peer_ret") else f"{v:.2f}%"
+
+
+def move_driver_text(d):
+    lab = SCORE_DIM_TH.get(d.get("dim"), d.get("dim"))
+    if d.get("score_from") is None and d.get("score_to") is not None:
+        head = f"{lab} เริ่มนับ"
+    elif d.get("score_from") is not None and d.get("score_to") is None:
+        head = f"{lab} ไม่มีข้อมูล (นับเป็นกลาง)"
+    else:
+        head = lab
+    rf, rt = d.get("raw_from"), d.get("raw_to")
+    raw = (_move_raw(d["dim"], rt, d.get("method")) if rf is None or rf == rt
+           else f"{_move_raw(d['dim'], rf, d.get('method'))} → {_move_raw(d['dim'], rt, d.get('method'))}")
+    med = f" (ค่ากลางกลุ่ม {float(d['peer_median']):.2f}%)" if d.get("dim") == "mdd" and d.get("peer_median") is not None else ""
+    return f"{head}: {raw}{med} ({float(d.get('pts') or 0):+.1f} คะแนน)"
+
+
+def move_reason_text(mv, n=2):
+    return " · ".join(move_driver_text(d) for d in (mv.get("drivers") or [])[:n])
+
+
+def attach_score_moves(new_funds, prev_funds, rules, today=None):
+    """v4.7.3: store a `score_move` on every fund whose Quality Score moved >= score_move_alert_pts since the previous
+    live run, and keep it for score_move_keep_days so the web can list recent moves. Returns the number of new moves."""
+    today = today or today_ict()
+    q = rules.get("quality_score_v4") or {}
+    min_pts = float(q.get("score_move_alert_pts", 3.0))
+    keep = int(q.get("score_move_keep_days", 14))
+    neutral = float(q.get("missing_dimension_score", DEFAULT_QUALITY_V4["missing_dimension_score"]))
+    cut = (today - datetime.timedelta(days=keep)).isoformat()
+    by_key = {(f.get("uid") or norm_code(f.get("code"))): f for f in prev_funds or []}
+    by_norm = {norm_code(f.get("code")): f for f in prev_funds or []}
+    n = 0
+    for f in new_funds:
+        old = by_key.get(f.get("uid") or norm_code(f.get("code"))) or by_norm.get(norm_code(f.get("code")))
+        mv = explain_score_move(f, old, neutral, min_pts, today.isoformat()) if old else None
+        if mv:
+            f["score_move"] = mv
+            n += 1
+        elif old and str((old.get("score_move") or {}).get("date") or "") >= cut:
+            f["score_move"] = old["score_move"]
+        else:
+            f.pop("score_move", None)
+    return n
+
+
 def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mode, stats=None,
                        schema_changed=False):
     now_s = now_ict_str()
@@ -2617,7 +2706,13 @@ def generate_changelog(prev_funds, new_funds, prev_changelog, run_mode, prev_mod
             alert = "WATCH" if mine else "RADAR_INFO"     # alerts are for what you hold; the rest is radar news
             q_new, q_old = f.get("quality_score"), old.get("quality_score")
             v_new, v_old = f.get("verdict"), old.get("verdict")
-            if mine and q_new is not None and q_old is not None and abs(q_new - q_old) >= 10:
+            mv = f.get("score_move") if (f.get("score_move") or {}).get("date") == now_ict().date().isoformat() else None
+            if mine and mv:
+                # v4.7.3: held funds alert from score_move_alert_pts (was a fixed 10 points) and say why
+                why = move_reason_text(mv)
+                ev("SCORE_UP" if mv["delta"] > 0 else "WATCH", f, f"คะแนนคุณภาพเปลี่ยน (กองในพอร์ต): {code}",
+                   f"{float(mv['from']):.1f} → {float(mv['to']):.1f} ({mv['delta']:+.1f}, {v_new})" + (f" — {why}" if why else ""))
+            elif mine and q_new is not None and q_old is not None and abs(q_new - q_old) >= 10:
                 ev("SCORE_UP" if q_new > q_old else "WATCH", f, f"คะแนนคุณภาพเปลี่ยน (กองในพอร์ต): {code}",
                    f"จาก {q_old:.0f} เป็น {q_new:.0f} ({v_new})")
             elif not mine and {v_new, v_old} == {"PASS", "CAUTION"}:
@@ -2712,7 +2807,9 @@ def write_monthly_snapshot(data_dir: Path, payload: dict, today=None):
         "schema_version": payload.get("schema_version"),
         "last_sync": payload.get("last_sync"),
         "fields": list(SNAPSHOT_FIELDS),
-        "funds": [{k: f.get(k) for k in SNAPSHOT_FIELDS} for f in payload.get("funds") or []],
+        "funds": [{**{k: f.get(k) for k in SNAPSHOT_FIELDS},
+                   "quality_parts": {d: e.get("score") for d, e in (f.get("quality_breakdown") or {}).items() if isinstance(e, dict)} or None}
+                  for f in payload.get("funds") or []],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
@@ -2821,6 +2918,12 @@ def main():
                 sys.exit(3)
             print("[WARN] --force: เขียนไฟล์ทั้งที่ guard ไม่ผ่าน", file=sys.stderr)
 
+    if args.mode != "rescore" and effective in LIVE_MODES and prev_funds and prev_mode in LIVE_MODES:
+        n_moves = attach_score_moves(funds, prev_funds, rules, today)
+        print(f"[OK] score moves >= {(rules.get('quality_score_v4') or {}).get('score_move_alert_pts', 3.0)} pts: {n_moves}")
+    elif args.mode != "rescore":
+        for f in funds:
+            f.pop("score_move", None)
     changelog = generate_changelog(prev_funds, funds, prev_changelog, effective, prev_mode, stats,
                                    schema_changed=bool(prev_doc) and prev_doc.get("schema_version") != SCHEMA_VERSION)
     data_source = (

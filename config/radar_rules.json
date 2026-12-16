@@ -555,7 +555,10 @@
     "fx_peer_metrics": [
       "peer_ret"
     ],
-    "_note_v442": "v4.4.2: TD ไม่ปรับเทียบกลุ่มค่าเงินแล้ว (benchmark ของกอง -UH เป็นเงินบาทอยู่แล้ว) — ปรับเฉพาะ peer_ret · td_positive_tolerance_pct ใช้หักคะแนนเฉพาะกองดัชนี (is_index_like) และ GOLD_SATELLITE"
+    "_note_v442": "v4.4.2: TD ไม่ปรับเทียบกลุ่มค่าเงินแล้ว (benchmark ของกอง -UH เป็นเงินบาทอยู่แล้ว) — ปรับเฉพาะ peer_ret · td_positive_tolerance_pct ใช้หักคะแนนเฉพาะกองดัชนี (is_index_like) และ GOLD_SATELLITE",
+    "score_move_alert_pts": 3.0,
+    "score_move_keep_days": 14,
+    "_note_v473": "v4.7.3: รายงานเท่านั้น ไม่เปลี่ยนสูตร — กองที่คะแนนขยับตั้งแต่ score_move_alert_pts เทียบรอบก่อน จะมี score_move (เหตุผลรายมิติ) เก็บไว้ score_move_keep_days วัน · กองในพอร์ตขึ้นแจ้งเตือนใน changelog"
   },
   "quant_pipeline": {
     "lookback_months": 60,
