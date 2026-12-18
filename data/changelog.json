@@ -1,5 +1,15 @@
 [
   {
+    "id": "evt-score_up-v-SCBTPTHAIESGA-20261218",
+    "timestamp": "2026-12-18 21:22 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBTP(ThaiESGA)",
+    "amc": "SCBAM",
+    "category": "THAI_ESG_ESGX",
+    "title": "ผลประเมินเปลี่ยน: SCBTP(ThaiESGA)",
+    "detail": "CAUTION → PASS (คะแนนคุณภาพ 65 → 70)"
+  },
+  {
     "id": "evt-radar_info-hf-DAOLHYDROGEN-20261217",
     "timestamp": "2026-12-17 21:27 ICT",
     "type": "RADAR_INFO",
@@ -788,15 +798,5 @@
     "category": "RMF",
     "title": "ไม่ผ่านด่านโครงสร้าง: FP GLEQ RMF",
     "detail": "ไม่ผ่าน: AUM 1.3 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-FPGLEQRMF-20261211",
-    "timestamp": "2026-12-11 22:18 ICT",
-    "type": "RADAR_INFO",
-    "code": "FP GLEQ RMF",
-    "amc": "FIRST PLUS (THAILAND)",
-    "category": "RMF",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: FP GLEQ RMF",
-    "detail": "AUM เหลือ 1.3 ลบ. (< 50 ลบ.)"
   }
 ]
