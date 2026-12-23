@@ -1,5 +1,105 @@
 [
   {
+    "id": "evt-radar_info-hf-LHRINGUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHRING-UH",
+    "amc": "LHFUND",
+    "category": "REGIONAL_INDEX",
+    "title": "ไม่ผ่านด่านโครงสร้าง: LHRING-UH",
+    "detail": "ไม่ผ่าน: AUM 10.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-LHRINGUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHRING-UH",
+    "amc": "LHFUND",
+    "category": "REGIONAL_INDEX",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHRING-UH",
+    "detail": "AUM เหลือ 10.7 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-LHRINGRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHRINGRMF-UH",
+    "amc": "LHFUND",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: LHRINGRMF-UH",
+    "detail": "ไม่ผ่าน: AUM 0.3 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-LHRINGRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "LHRINGRMF-UH",
+    "amc": "LHFUND",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHRINGRMF-UH",
+    "detail": "AUM เหลือ 0.3 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-MGALLRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "MGALL-RMF-UH",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: MGALL-RMF-UH",
+    "detail": "ไม่ผ่าน: AUM 1.8 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-MGALLRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "MGALL-RMF-UH",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: MGALL-RMF-UH",
+    "detail": "AUM เหลือ 1.8 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-MGFRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "MGFRMF-UH",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: MGFRMF-UH",
+    "detail": "ไม่ผ่าน: AUM 3.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-MGFRMFUH-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "MGFRMF-UH",
+    "amc": "MFC",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: MGFRMF-UH",
+    "detail": "AUM เหลือ 3.0 ลบ. (< 50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-hf-TLAGEQRMF-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "TLA-GEQRMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: TLA-GEQRMF",
+    "detail": "ไม่ผ่าน: AUM 0.8 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-TLAGEQRMF-20261223",
+    "timestamp": "2026-12-23 21:32 ICT",
+    "type": "RADAR_INFO",
+    "code": "TLA-GEQRMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TLA-GEQRMF",
+    "detail": "AUM เหลือ 0.8 ลบ. (< 50 ลบ.)"
+  },
+  {
     "id": "evt-new_fund-LHRINGUH-20261220",
     "timestamp": "2026-12-20 10:16 ICT",
     "type": "NEW_FUND",
@@ -698,105 +798,5 @@
     "category": "BALANCED",
     "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: SCBLT1(E)",
     "detail": "AUM เหลือ 3.0 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-TNASDAQRMFB-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-B",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "ไม่ผ่านด่านโครงสร้าง: TNASDAQRMF-B",
-    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-TNASDAQRMFB-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-B",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-B",
-    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-TNASDAQRMFA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-A",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "ไม่ผ่านด่านโครงสร้าง: TNASDAQRMF-A",
-    "detail": "ไม่ผ่าน: AUM 9.5 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-TNASDAQRMFA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TNASDAQRMF-A",
-    "amc": "TISCOAM",
-    "category": "RMF",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TNASDAQRMF-A",
-    "detail": "AUM เหลือ 9.5 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-ASPNCLRRMF-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "ASP-NCLRRMF",
-    "amc": "ASSETPLUS",
-    "category": "RMF",
-    "title": "ไม่ผ่านด่านโครงสร้าง: ASP-NCLRRMF",
-    "detail": "ไม่ผ่าน: AUM 47.9 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-ASPNCLRRMF-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "ASP-NCLRRMF",
-    "amc": "ASSETPLUS",
-    "category": "RMF",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: ASP-NCLRRMF",
-    "detail": "AUM เหลือ 47.9 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-system_sync-schema-442HYBRID-20261214",
-    "timestamp": "2026-12-14 17:07 ICT",
-    "type": "SYSTEM_SYNC",
-    "code": "AUTO-RADAR",
-    "amc": "SEC Open Data",
-    "category": "SYSTEM",
-    "title": "อัปเดต v4.3.0–v4.4.2 และเริ่ม Formula Freeze (ธ.ค. 2569 – มิ.ย. 2570)",
-    "detail": "ตัดคลาสที่ไม่ได้ขายรายย่อย · มิติที่ไม่มีข้อมูลนับเป็นค่ากลาง 50 · All-in Cost รวมค่าใช้จ่ายของ ETF หลัก · X-Ray เติมช่วงที่ NAV ขาดหาย · v4.4.2: TD ไม่ถูกปรับเทียบกลุ่มค่าเงินแล้ว (ปรับเฉพาะผลตอบแทนเทียบกลุ่ม AIMC) และหักคะแนน TD บวกเกิน +1.5% เฉพาะกองดัชนี/ทองคำ · ตั้งแต่รุ่นนี้ล็อกสูตรคะแนน 6 เดือน (น้ำหนัก 40/25/15/10/10, ค่ากลาง 50, รวม TER กองหลัก) — เปลี่ยนได้เฉพาะข้อมูลและหน้าเว็บ | ผ่าน 101 · เฝ้าระวัง 476 · ข้อมูลไม่พอ 140 · ไม่ผ่านด่านโครงสร้าง 198 (จาก 915 กอง)"
-  },
-  {
-    "id": "evt-radar_info-hf-KFGDAA-20261213",
-    "timestamp": "2026-12-13 11:15 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDA-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "ไม่ผ่านด่านโครงสร้าง: KFGDA-A",
-    "detail": "ไม่ผ่าน: AUM 48.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-KFGDAA-20261213",
-    "timestamp": "2026-12-13 11:15 ICT",
-    "type": "RADAR_INFO",
-    "code": "KFGDA-A",
-    "amc": "KSAM",
-    "category": "BALANCED",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KFGDA-A",
-    "detail": "AUM เหลือ 48.0 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-new_fund-TLWORLDHEALTHRMF-20261213",
-    "timestamp": "2026-12-13 11:15 ICT",
-    "type": "NEW_FUND",
-    "code": "TLWORLDHEALTHRMF",
-    "amc": "TALIS",
-    "category": "RMF",
-    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-11): TLWORLDHEALTHRMF",
-    "detail": "RMF / RMF — คุณภาพ 39/100 (ข้อมูล 40%) INCOMPLETE"
   }
 ]
