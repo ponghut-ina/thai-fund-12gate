@@ -1,5 +1,25 @@
 [
   {
+    "id": "evt-radar_info-hf-MEGAWORLD30RMF-20261224",
+    "timestamp": "2026-12-24 21:30 ICT",
+    "type": "RADAR_INFO",
+    "code": "MEGAWORLD30RMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: MEGAWORLD30RMF",
+    "detail": "ไม่ผ่าน: AUM 49.7 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
+  },
+  {
+    "id": "evt-radar_info-aum50-MEGAWORLD30RMF-20261224",
+    "timestamp": "2026-12-24 21:30 ICT",
+    "type": "RADAR_INFO",
+    "code": "MEGAWORLD30RMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: MEGAWORLD30RMF",
+    "detail": "AUM เหลือ 49.7 ลบ. (< 50 ลบ.)"
+  },
+  {
     "id": "evt-radar_info-hf-LHRINGUH-20261223",
     "timestamp": "2026-12-23 21:32 ICT",
     "type": "RADAR_INFO",
@@ -778,25 +798,5 @@
     "category": "BALANCED",
     "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: SCBRAAA",
     "detail": "AUM เหลือ 50.0 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-SCBLT1E-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBLT1(E)",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "ไม่ผ่านด่านโครงสร้าง: SCBLT1(E)",
-    "detail": "ไม่ผ่าน: AUM 3.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-SCBLT1E-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBLT1(E)",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: SCBLT1(E)",
-    "detail": "AUM เหลือ 3.0 ลบ. (< 50 ลบ.)"
   }
 ]

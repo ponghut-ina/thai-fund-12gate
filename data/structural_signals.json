@@ -1,8 +1,27 @@
 {
   "schema_version": "1.0-structural-signals",
-  "last_update": "2026-12-23 21:32 ICT",
+  "last_update": "2026-12-24 21:30 ICT",
   "note": "การเปลี่ยนแปลงเชิงโครงสร้างจาก SEC Open Data (เทียบกับรอบซิงก์ก่อนหน้า)",
   "items": [
+    {
+      "id": "sig-aum_floor-M00742568MAIN-20261224",
+      "date": "2026-12-24",
+      "type": "AUM_FLOOR",
+      "category": "SEC_DATA",
+      "source": "SEC Open Data API (ข้อมูลกองทุน)",
+      "code": "MEGAWORLD30RMF",
+      "uid": "M0074_2568|main",
+      "amc": "TALIS",
+      "fund_category": "RMF",
+      "in_portfolio": false,
+      "relevance": "RELATED",
+      "title": "AUM ต่ำกว่า 50 ลบ.: MEGAWORLD30RMF",
+      "summary": "AUM 50.6 → 49.7 ลบ.",
+      "impact": "ต่ำกว่าเกณฑ์ที่ ก.ล.ต. อาจสั่งเลิกกอง — เตรียมแผนย้ายเงิน",
+      "old": 50.58,
+      "new": 49.72,
+      "url": "https://www.talisam.co.th/megaworld30rmf/"
+    },
     {
       "id": "sig-fee_up-M09662568MAIN-20261220",
       "date": "2026-12-20",
