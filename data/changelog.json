@@ -1,5 +1,35 @@
 [
   {
+    "id": "evt-new_fund-TLWORLD100-20261227",
+    "timestamp": "2026-12-27 10:26 ICT",
+    "type": "NEW_FUND",
+    "code": "TLWORLD100",
+    "amc": "TALIS",
+    "category": "GLOBAL_US_INDEX",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-23): TLWORLD100",
+    "detail": "GLOBAL_US_INDEX / OTHER — คุณภาพ 25/100 (ข้อมูล 50%) HARD_FAIL"
+  },
+  {
+    "id": "evt-new_fund-TLWORLD100RMF-20261227",
+    "timestamp": "2026-12-27 10:26 ICT",
+    "type": "NEW_FUND",
+    "code": "TLWORLD100RMF",
+    "amc": "TALIS",
+    "category": "RMF",
+    "title": "กองทุนเปิดใหม่ (จดทะเบียน 2026-12-23): TLWORLD100RMF",
+    "detail": "RMF / RMF — คุณภาพ 25/100 (ข้อมูล 50%) HARD_FAIL"
+  },
+  {
+    "id": "evt-watch-removed-20261227",
+    "timestamp": "2026-12-27 10:26 ICT",
+    "type": "WATCH",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "กองทุนหลุดขอบเขต 1 กอง",
+    "detail": "K-DFIXED"
+  },
+  {
     "id": "evt-radar_info-hf-MEGAWORLD30RMF-20261224",
     "timestamp": "2026-12-24 21:30 ICT",
     "type": "RADAR_INFO",
@@ -768,35 +798,5 @@
     "category": "THAI_GLOBAL_BOND",
     "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-A",
     "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-LHDEBTA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-A",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-A",
-    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-SCBRAAA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBRAAA",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "ไม่ผ่านด่านโครงสร้าง: SCBRAAA",
-    "detail": "ไม่ผ่าน: AUM 50.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-SCBRAAA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "SCBRAAA",
-    "amc": "SCBAM",
-    "category": "BALANCED",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: SCBRAAA",
-    "detail": "AUM เหลือ 50.0 ลบ. (< 50 ลบ.)"
   }
 ]
