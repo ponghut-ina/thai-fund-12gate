@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0-score-eval",
+  "updated_at": "2026-12-28 23:47 ICT",
+  "snapshots": 1,
+  "summary": {
+    "months_v4": 0,
+    "months_both": 0,
+    "months_needed": 5,
+    "mean_rho_v4": null,
+    "positive_months_v4": 0,
+    "v4_result": "COLLECTING",
+    "v5_result": "COLLECTING"
+  },
+  "monthly": [],
+  "to_date": []
+}
