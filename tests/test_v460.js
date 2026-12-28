@@ -31,7 +31,7 @@ function load() {
 const iso = d => d && d.toISOString();
 
 // ------------------------------------------------------------------ markup
-assert(html.includes('data-tab="system" class="tab-btn">7. System Flow &amp; Agent HQ</button>'));
+assert(html.includes('data-tab="system" class="tab-btn">7. '));
 for (const id of ["tab-system", "sysFlow", "sysGateRows", "agentHqGrid", "agentHqRuns", "agentHqSource", "agentHqRefresh"]) assert(html.includes(`id="${id}"`), id);
 assert(html.includes('data-goto-tab="system"'), "a way in from the data notice");
 

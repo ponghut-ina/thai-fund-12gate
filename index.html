@@ -3,7 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.7.4</title>
+  <title>Thai Fund 12-Gate — เช็คกองทุนรวมไทยก่อนซื้อ</title>
+  <meta name="description" content="หากองทุนรวมไทยตามประเภท เช็คค่าธรรมเนียมและผลงานย้อนหลังจากข้อมูล ก.ล.ต. อธิบายเป็นภาษาง่าย ๆ ใช้ฟรี ไม่ต้องสมัคร ไม่ใช่คำแนะนำการลงทุน" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="th_TH" />
+  <meta property="og:url" content="https://ponghut-ina.github.io/thai-fund-12gate/" />
+  <meta property="og:title" content="เช็คกองทุนรวมไทยก่อนซื้อ" />
+  <meta property="og:description" content="ค่าธรรมเนียมเท่าไหร่ เคยลงแรงแค่ไหน ผ่านเกณฑ์ไหม — ข้อมูลจาก ก.ล.ต. อธิบายเป็นภาษาง่าย ๆ" />
+  <meta property="og:image" content="https://ponghut-ina.github.io/thai-fund-12gate/assets/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#151C26" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
   <!-- v4.5.0: IBM Plex Sans Thai (text), Bai Jamjuree (headings, big numbers), IBM Plex Mono (dates, sync line) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -198,10 +211,89 @@
     .seg-btn.seg-active { background: var(--tab); color: #fff; }
     .move-delta { font-family: var(--f-mono); font-weight: 600; font-size: 14px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* v4.8.0: easy mode (default for first-time visitors) next to the detailed tabs */
+    body.mode-easy .pro-only, body:not(.mode-easy) .easy-only, body:not(.is-owner) .owner-only { display: none !important; }
+    .mode-btn { font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 8px; background: #fff; color: var(--ink); white-space: nowrap; }
+    .mode-btn:hover { background: #F4D38A; }
+    #easyApp { width: 100%; max-width: 780px; margin: 0 auto; padding: 28px 16px 56px; flex: 1; font-size: 17px; line-height: 1.65; }
+    #easyApp h2 { font-family: var(--f-display); font-weight: 700; font-size: 29px; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+    #easyApp h2:focus { outline: none; }
+    #easyApp h3 { font-family: var(--f-display); font-weight: 600; font-size: 20px; line-height: 1.4; }
+    .ez-stack { display: flex; flex-direction: column; gap: 14px; }
+    .ez-lead { color: var(--ink-2); max-width: 62ch; }
+    .ez-back { align-self: flex-start; font-size: 16px; font-weight: 600; color: var(--blue); min-height: 44px; padding: 0 10px 0 0; }
+    .ez-back:hover { text-decoration: underline; }
+    .ez-note { font-size: 15px; line-height: 1.6; color: var(--ink-3); }
+    .ez-warn { background: #FDF5E4; border-left: 5px solid var(--gold); border-radius: 0 10px 10px 0; padding: 12px 16px; font-size: 15.5px; color: var(--gold-ink); }
+    /* the three choices: solid note-coloured blocks */
+    .ez-choice { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; width: 100%; text-align: left; padding: 22px 24px; border-radius: 14px; color: #fff; background: var(--c); }
+    .ez-choice strong { font-family: var(--f-display); font-size: 23px; font-weight: 700; line-height: 1.35; }
+    .ez-choice span { grid-column: 1; font-size: 16px; line-height: 1.55; }
+    .ez-choice i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 28px; font-weight: 600; }
+    .ez-choice:hover { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45); }
+    .ez-topics { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .ez-topics { grid-template-columns: 1fr 1fr; } }
+    .ez-topic { text-align: left; background: #fff; border: 1px solid var(--rule); border-left: 7px solid var(--c); border-radius: 10px; padding: 14px 16px; }
+    .ez-topic:hover { border-color: var(--c); }
+    .ez-topic strong { display: block; font-size: 18px; font-weight: 600; }
+    .ez-topic span { display: block; font-size: 15px; line-height: 1.55; color: var(--ink-3); }
+    .ez-card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .ez-code { font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1.3; overflow-wrap: anywhere; }
+    .ez-badge { display: inline-block; font-size: 15px; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+    .ez-facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .ez-facts > div { padding: 10px 12px; }
+    .ez-facts > div + div { border-left: 1px solid var(--rule); }
+    .ez-facts > div:first-child { padding-left: 0; }
+    .ez-facts b { display: block; font-family: var(--f-display); font-size: 22px; font-weight: 700; line-height: 1.3; }
+    .ez-facts small { display: block; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
+    @media (max-width: 479px) {
+      .ez-facts { grid-template-columns: 1fr; } .ez-facts > div { padding: 8px 0; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+      .ez-facts > div + div { border-left: 0; border-top: 1px solid var(--rule); } .ez-facts > div > span:first-child { order: 2; text-align: right; flex: none; }
+    }
+    .ez-pts { display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.55; }
+    .ez-pts li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: baseline; }
+    .ez-pts em { font-style: normal; font-size: 13.5px; font-weight: 600; text-align: center; border-radius: 6px; padding: 1px 0; }
+    .ez-pts .good em { background: var(--green); color: #fff; } .ez-pts .watch em { background: var(--gold); color: var(--gold-ink); } .ez-pts .bad em { background: var(--red); color: #fff; }
+    .ez-btn { min-height: 46px; padding: 9px 20px; border-radius: 10px; font-size: 16.5px; font-weight: 600; background: var(--ink); color: #fff; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
+    .ez-btn:hover { background: var(--blue); }
+    .ez-btn.quiet { background: #fff; color: var(--ink); border: 1.5px solid var(--rule-2); } .ez-btn.quiet:hover { border-color: var(--ink); }
+    #easyApp input { width: 100%; min-height: 52px; font-size: 18px; padding: 8px 16px; border: 2px solid var(--ink-3); border-radius: 10px; }
+    .ez-hit { width: 100%; text-align: left; padding: 12px 16px; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .ez-hit + .ez-hit { border-top: 1px solid var(--rule); } .ez-hit:hover { background: #EAF1FB; }
+    .ez-term { border-bottom: 2px dotted currentColor; font: inherit; color: inherit; text-align: inherit; line-height: 1.35; cursor: help; }
+    .ez-split { display: flex; height: 54px; border-radius: 10px; overflow: hidden; color: #fff; font-weight: 600; font-size: 16px; }
+    .ez-split > span { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .ez-mix { text-align: left; padding: 14px 16px; border-radius: 10px; background: #fff; border: 2px solid var(--rule); }
+    .ez-mix[aria-pressed="true"] { border-color: var(--purple); background: #F3EEFA; }
+    #easyApp details { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 0 16px; }
+    #easyApp summary { cursor: pointer; font-weight: 600; min-height: 50px; display: flex; align-items: center; }
+    #easyApp summary { justify-content: space-between; list-style: none; } #easyApp summary::-webkit-details-marker { display: none; }
+    #easyApp summary::after { content: "+"; font-size: 24px; font-weight: 600; color: var(--blue); } #easyApp details[open] summary::after { content: "−"; }
+    #easyApp details p { padding-bottom: 14px; color: var(--ink-2); }
+    #easyGloss { position: fixed; inset: 0; z-index: 60; background: rgba(8, 9, 10, 0.6); display: flex; align-items: flex-end; justify-content: center; }
+    #easyGloss[hidden] { display: none; }
+    #easyGloss > div { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 22px 22px 28px; font-size: 17px; line-height: 1.7; }
+    @media (min-width: 640px) { #easyGloss { align-items: center; } #easyGloss > div { border-radius: 18px; } }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <script>
+    // v4.8.0: decide the view before anything paints. New visitors get the easy view; anyone with saved data keeps the detailed tabs.
+    (function () {
+      var easy = true;
+      try {
+        var q = /[?&]owner=(0|1)/.exec(location.search);
+        if (q) { if (q[1] === "1") localStorage.setItem("tf12g_owner_v1", "true"); else localStorage.removeItem("tf12g_owner_v1"); }
+        if (localStorage.getItem("tf12g_owner_v1") === "true") document.body.classList.add("is-owner");
+        var m = JSON.parse(localStorage.getItem("tf12g_view_mode_v1") || "null");
+        easy = m ? m !== "pro" : localStorage.getItem("tf12g_holdings_v31") === null;
+      } catch (e) {}
+      if (/^#easy/.test(location.hash)) easy = true;
+      if (easy) document.body.classList.add("mode-easy");
+    })();
+  </script>
   <!-- v4.5.0: cover band (scrolls away) + tab rail (sticky) -->
   <header class="cover">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -210,71 +302,68 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.7.4 Hybrid</span>
+            <span class="cover-version">v4.8.0 Hybrid</span>
           </div>
-          <p class="cover-sub mt-0.5">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
+          <p class="cover-sub mt-0.5 pro-only">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
+          <p class="mt-0.5 easy-only text-sm" style="color:#F3F5F8">เช็คกองทุนรวมไทยก่อนซื้อ จากข้อมูล ก.ล.ต.</p>
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span id="hudClock" class="print-line">--</span>
-        <span id="syncStatusBadge" class="print-line">กำลังโหลดข้อมูล...</span>
+        <span id="hudClock" class="print-line pro-only">--</span>
+        <span id="syncStatusBadge" class="print-line pro-only">กำลังโหลดข้อมูล...</span>
+        <button type="button" data-mode="pro" class="mode-btn easy-only">โหมดละเอียด</button>
+        <button type="button" data-mode="easy" class="mode-btn pro-only">โหมดง่าย</button>
       </div>
     </div>
   </header>
-  <nav class="tab-rail sticky top-0 z-30" aria-label="แท็บหลัก">
+  <nav class="tab-rail sticky top-0 z-30 pro-only" aria-label="แท็บหลัก">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center overflow-x-auto no-scrollbar" role="tablist">
-        <button type="button" data-tab="radar" class="tab-btn active">1. Market Radar &amp; Flow</button>
-        <button type="button" data-tab="portfolio" class="tab-btn">2. Portfolio &amp; DCA</button>
-        <button type="button" data-tab="combiner" class="tab-btn">3. Combiner &amp; X-Ray</button>
-        <button type="button" data-tab="screener" class="tab-btn">4. 12-Gate Screener</button>
-        <button type="button" data-tab="compare" class="tab-btn">5. Same Index Compare</button>
-        <button type="button" data-tab="news" class="tab-btn">6. Structural News</button>
-        <button type="button" data-tab="system" class="tab-btn">7. System Flow &amp; Agent HQ</button>
+        <button type="button" data-tab="radar" class="tab-btn active">1. ภาพรวม</button>
+        <button type="button" data-tab="portfolio" class="tab-btn">2. พอร์ตของฉัน</button>
+        <button type="button" data-tab="combiner" class="tab-btn">3. จัดชุดกอง</button>
+        <button type="button" data-tab="screener" class="tab-btn">4. ค้นหา + ตรวจ 12 ด่าน</button>
+        <button type="button" data-tab="compare" class="tab-btn">5. เทียบดัชนีเดียวกัน</button>
+        <button type="button" data-tab="news" class="tab-btn">6. ข่าวของกอง</button>
+        <button type="button" data-tab="system" class="tab-btn">7. ระบบทำงานยังไง</button>
     </div>
   </nav>
 
   <!-- Toast Banner -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 hidden max-w-sm"></div>
 
+  <!-- v4.8.0: easy mode, drawn by renderEasy() -->
+  <main id="easyApp" class="easy-only" aria-live="off"></main>
+  <div id="easyGloss" hidden role="dialog" aria-modal="true" aria-labelledby="easyGlossTitle"></div>
+
   <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-7 pb-14 flex-1 flex flex-col gap-7">
+  <main class="pro-only max-w-7xl w-full mx-auto px-4 sm:px-6 pt-7 pb-14 flex-1 flex flex-col gap-7">
     <div id="dataLoadError" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 flex flex-wrap items-center justify-between gap-3">
       <span><strong>โหลดข้อมูลกองทุนไม่สำเร็จ</strong> — ตรวจอินเทอร์เน็ตแล้วลองใหม่ (หน้านี้ต้องเปิดผ่าน GitHub Pages หรือ web server ไม่ใช่เปิดไฟล์ตรง ๆ)</span>
       <button type="button" onclick="location.reload()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ลองโหลดใหม่</button>
     </div>
 
     <!-- v4.0.12: data-quality notice (dismissible, remembered in this browser) -->
-    <div id="dataNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex flex-wrap items-start justify-between gap-3">
-      <div class="space-y-1 max-w-4xl">
-        <div class="text-sm font-bold">ข้อมูลจาก ก.ล.ต. บางกองไม่ครบ — เว็บนี้เป็นเครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน</div>
-        <div>บางคลาสไม่มีตารางค่าธรรมเนียม (TER) หรือประวัติ NAV ของตัวเอง ให้สังเกตป้าย <strong>ข้อมูล xx%</strong> · <strong>ข้อมูลไม่พอ</strong> · <strong>≤</strong> (TER ประมาณจากคลาสอื่นในโครงการเดียวกัน) และหมายเหตุ <strong>Sibling Proxy</strong> ใน X-Ray — ก่อนซื้อจริงให้อ่าน Fund Fact Sheet ล่าสุดทุกครั้ง (ลิงก์อยู่ในหน้าตรวจ 12-Gate ของแต่ละกอง)</div>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-goto-tab="system" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 whitespace-nowrap">ระบบคัดกรองยังไง (แท็บ 7)</button>
-        <button id="dataNoticeClose" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap">รับทราบ ปิดแถบนี้</button>
-      </div>
+    <div id="dataNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <span><strong>เครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน</strong> · ข้อมูลบางกองไม่ครบ อ่าน Fund Fact Sheet ก่อนซื้อ</span>
+      <span class="flex gap-3">
+        <button type="button" data-goto-tab="system" class="font-semibold underline">วิธีอ่านป้าย</button>
+        <button id="dataNoticeClose" type="button" class="font-semibold underline">ปิด</button>
+      </span>
     </div>
 
     <!-- v4.4.2: SEC NAVs older than the sync by more than 7 days -->
     <div id="staleNavNotice" role="status" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 space-y-1"></div>
 
-    <!-- v4.0.12: shown while Tab 2 still holds the built-in sample portfolio -->
-    <div id="sampleNotice" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-3">
-      <div class="space-y-1 max-w-3xl">
-        <div class="text-sm font-bold">กำลังใช้พอร์ตตัวอย่าง (4 กองของผู้ทำเว็บ ยอดเงิน 0 บาท)</div>
-        <div>Gate 10 (การซ้อนกับพอร์ต), Hard-Fail Sentinel, ป้ายแจ้งเตือน ALERT และตัวติดตามเพดาน E-Class คำนวณจากพอร์ตใน Tab 2 — ตั้งพอร์ตของคุณก่อน ผลเหล่านี้จึงจะตรงกับคุณ</div>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="sampleStartEmpty" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white">เริ่มพอร์ตว่างของฉัน</button>
-        <button id="sampleEdit" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100">แก้ไขพอร์ต (Tab 2)</button>
-        <button id="sampleKeep" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg text-indigo-700 hover:underline">ใช้พอร์ตตัวอย่างต่อ</button>
-      </div>
+    <!-- v4.8.0: no sample portfolio any more — a visitor starts empty and gets no "your fund" alerts until they add one -->
+    <div id="sampleNotice" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <span><strong>ยังไม่ได้ใส่กองของคุณ</strong> · ใส่แล้วเว็บจะเตือนเมื่อคะแนนหรือค่าธรรมเนียมเปลี่ยน (เก็บในเครื่องนี้เท่านั้น)</span>
+      <button id="sampleEdit" type="button" class="font-semibold underline">ใส่กองของฉัน</button>
     </div>
 
     <!-- TAB 1: MARKET RADAR & DAILY FLOW -->
     <section id="tab-radar" class="space-y-7">
       <!-- v4.7.4: dated follow-ups from config/roadmap.json, shown from 7 days before the due date -->
-      <div id="roadmapAlert" hidden></div>
+      <div id="roadmapAlert" class="owner-only" hidden></div>
       <!-- Latest updates from the bot -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -438,8 +527,8 @@
               <p class="text-[11px] text-emerald-700 mt-0.5">🔒 ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ถูกส่งหรือบันทึกขึ้น GitHub — ย้ายเครื่อง/เบราว์เซอร์ใช้ปุ่ม "สำรองข้อมูลทั้งหมด" แล้ว "กู้คืนจากไฟล์สำรอง"</p>
             </div>
             <div class="w-full flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1">
-              <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">รีเซ็ตค่าตั้งต้น</button>
-              <button id="copyPortfolioJsonBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 underline" title="ใช้เมื่อเปลี่ยนกองถาวร: วางทับ tracked_core_funds ใน config/portfolio.json แล้ว push ให้ bot เฝ้า Hard-Fail ของกองใหม่">คัดลอกรายชื่อให้ bot (portfolio.json)</button>
+              <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">ล้างพอร์ตทั้งหมด</button>
+              <button id="copyPortfolioJsonBtn" type="button" class="owner-only text-xs text-indigo-600 hover:text-indigo-800 underline" title="ใช้เมื่อเปลี่ยนกองถาวร: วางทับ tracked_core_funds ใน config/portfolio.json แล้ว push ให้ bot เฝ้า Hard-Fail ของกองใหม่">คัดลอกรายชื่อให้ bot (portfolio.json)</button>
               <button id="exportBackupBtn" type="button" class="text-xs text-emerald-700 hover:text-emerald-900 underline" title="ดาวน์โหลดไฟล์ JSON ของข้อมูลทั้งหมดในเบราว์เซอร์นี้ (มียอดเงิน — เก็บไว้ในเครื่อง ห้ามอัปโหลดขึ้น GitHub)">สำรองข้อมูลทั้งหมด (ไฟล์ JSON)</button>
               <button id="importBackupBtn" type="button" class="text-xs text-emerald-700 hover:text-emerald-900 underline" title="แทนที่ข้อมูลในเบราว์เซอร์นี้ด้วยไฟล์สำรอง">กู้คืนจากไฟล์สำรอง</button>
               <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" />
@@ -943,7 +1032,7 @@
       </div>
 
       <!-- v4.7.4: things to come back to, and whether the score has been right so far -->
-      <div id="roadmapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div id="roadmapCard" class="owner-only bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex items-start justify-between gap-4 flex-wrap">
           <div class="max-w-3xl">
             <h2 class="text-base font-semibold text-slate-900">งานที่ต้องกลับมาทำ</h2>
@@ -1054,6 +1143,7 @@
   </div>
 
   <script>
+    // v4.8.0: visitors start with an empty portfolio; this list only fills missing DCA weights of old saves
     const DEFAULT_HOLDINGS = [
       // ยอดเงินจริงไม่อยู่ในไฟล์นี้ (repo สาธารณะ) — ผู้ใช้กรอกในหน้าเว็บ แล้วเก็บใน localStorage ของเบราว์เซอร์เท่านั้น
       { code: "SCBWORLD(E)", role: "Core Global Equity Index", bucket: "EQUITY", amount: 0, dca: 60 },
@@ -1314,7 +1404,7 @@
       const dn = document.getElementById("dataNotice");
       if (dn) dn.classList.toggle("hidden", !!safeGetStorage(DATA_NOTICE_KEY, false));
       const sn = document.getElementById("sampleNotice");
-      if (sn) sn.classList.toggle("hidden", state.portfolioMode !== "sample");
+      if (sn) sn.classList.toggle("hidden", (state.holdings || []).length > 0);
     }
 
     // v4.0.12: ALERT = news about funds in THIS browser's portfolio; everything else is radar news.
@@ -1368,7 +1458,7 @@
     const BACKUP_FORMAT = "tf12g-backup";
     const BACKUP_KEYS = ["tf12g_holdings_v31", "tf12g_dca_v3", "tf12g_portfolio_mode_v1", "tf12g_builder_v2", "tf12g_builder_base_v1",
       "tf12g_bundles_v1", "tf12g_custom_combo_v1", "tf12g_combiner_mode_v1", "tf12g_eclass_cost_v1", "tf12g_checks_v3",
-      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012", "tf12g_port_target_v1", "tf12g_roadmap_done_v1"];
+      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012", "tf12g_port_target_v1", "tf12g_roadmap_done_v1", "tf12g_view_mode_v1"];
     const isPlainObj = v => !!v && typeof v === "object" && !Array.isArray(v);
     const numOrNull = v => (v === null || v === undefined ? null : (Number.isFinite(Number(v)) && typeof v !== "boolean" && v !== "" ? Number(v) : NaN));
     const str = (v, n) => String(v ?? "").slice(0, n);
@@ -1419,6 +1509,7 @@
         id: str(n.id, 60), title: str(n.title, 300), category: str(n.category, 30), url: str(n.url, 500), source: str(n.source, 80),
         date: str(n.date, 30), summary: str(n.summary, 1000), impact: str(n.impact, 500), code: n.code ? str(n.code, 60) : undefined,
         type: n.type ? str(n.type, 40) : undefined })) : undefined,
+      tf12g_view_mode_v1: v => (["easy", "pro"].includes(v) ? v : undefined),
       tf12g_roadmap_done_v1: v => (isPlainObj(v) ? Object.fromEntries(Object.entries(v).slice(0, 100).map(([k, x]) => [str(k, 60), str(x, 10)])) : undefined),
       tf12g_data_notice_v4012: v => (typeof v === "boolean" ? v : undefined),
       tf12g_port_target_v1: v => cleanPortTarget(v) || undefined
@@ -1885,7 +1976,7 @@
       const title = document.getElementById("portfolioTitle");
       if (title) title.textContent = `พอร์ตหลัก ${n} กองทุน & Cash-Flow Rebalancing`;
       if (!n) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">ยังไม่มีกองในพอร์ต — เพิ่มกองด้านล่าง หรือกด "รีเซ็ตค่าตั้งต้น"</div>`;
+        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">ยังไม่มีกองในพอร์ต — เพิ่มกองด้านล่าง หรือกู้คืนจากไฟล์สำรอง</div>`;
         updatePortfolioCalculations();
         return;
       }
@@ -5588,23 +5679,318 @@
       renderBuilder();
     }
 
+    // ================================================================ v4.8.0 easy mode: three questions, plain Thai, same data and same verdicts
+    const VIEW_MODE_KEY = "tf12g_view_mode_v1";
+    const EASY_VERDICT = {
+      PASS: ["ผ่านเกณฑ์คัดกรอง", "badge-pass", "v_pass"], CAUTION: ["มีจุดต้องดู", "badge-caution", "v_caution"],
+      INCOMPLETE: ["ข้อมูลยังไม่พอ", "badge-nodata", "v_incomplete"], HARD_FAIL: ["ไม่ผ่านเกณฑ์", "badge-fail", "v_fail"]
+    };
+    const GLOSS = {
+      v_pass: ["ผ่านเกณฑ์คัดกรอง", "โครงสร้างกองไม่มีปัญหา มีข้อมูลพอ และได้คะแนนตั้งแต่ 70 ขึ้นไป แปลว่าผ่านตัวกรองของเว็บนี้เท่านั้น ไม่ได้แปลว่าควรซื้อ และไม่ได้แปลว่าจะกำไร"],
+      v_caution: ["มีจุดต้องดู", "ซื้อขายได้ตามปกติ แต่คะแนนไม่ถึง 70 มักเพราะค่าธรรมเนียมสูงหรือผลงานตามไม่ทัน ดูข้อ \"ระวัง\" ของกองนั้นก่อนตัดสินใจ บางกลุ่มไม่มีกองไหนได้ถึง 70 เลย"],
+      v_incomplete: ["ข้อมูลยังไม่พอ", "มักเป็นกองเปิดใหม่ที่ยังไม่มีผลงานครบ 1 ปี เว็บจึงยังไม่ตัดสิน ไม่ได้แปลว่ากองไม่ดี"],
+      v_fail: ["ไม่ผ่านเกณฑ์", "มีปัญหาที่ตัวโครงสร้างกอง เช่น จ่ายเงินปันผล (โดนหักภาษี) กองเล็กเสี่ยงถูกปิด หรือความเสี่ยงค่าเงินไม่เหมาะกับประเภทกอง"],
+      score: ["คะแนน", "เต็ม 100 มาจากค่าธรรมเนียม 40 · ตามตัวเปรียบเทียบได้ใกล้แค่ไหน 25 · เคยลงหนักแค่ไหน 15 · ผลตอบแทนเทียบกองกลุ่มเดียวกัน 10 · ขนาดกอง 10 คะแนนดูจากอดีต ยังไม่ได้พิสูจน์ว่าทำนายอนาคตได้"],
+      cost: ["ค่าใช้จ่ายต่อปี", "ค่าธรรมเนียมทุกอย่างที่หักจากกองทุกปี รวมค่าธรรมเนียมกองหลักในต่างประเทศและภาษีปันผลถ้ามี ไม่มีบิลส่งมา แต่หักออกจากมูลค่ากองทุกวัน จึงมีผลมากเมื่อถือนาน"],
+      drop: ["เคยลงแรงสุด", "ในช่วงไม่เกิน 5 ปีที่ผ่านมา ราคาเคยลดจากจุดสูงสุดลงมากี่เปอร์เซ็นต์ เช่น -20% คือเงิน 10,000 บาทเคยเหลือ 8,000 บาท อนาคตอาจลงมากกว่านี้ได้"],
+      master: ["กองหลักในต่างประเทศ", "กองไทยหลายกองไม่ได้ซื้อหุ้นเอง แต่เอาเงินไปซื้อกองทุนใหญ่ในต่างประเทศอีกที จึงมีค่าธรรมเนียมสองชั้น"],
+      index: ["กองดัชนี", "กองที่ซื้อหุ้นตามรายชื่อในดัชนีทั้งชุด ไม่ได้ให้คนเลือกหุ้น ค่าธรรมเนียมจึงมักถูกกว่า"],
+      rmf: ["RMF", "กองทุนรวมเพื่อการเลี้ยงชีพ ซื้อแล้วลดหย่อนภาษีได้ แต่ขายได้เมื่ออายุครบ 55 ปีและถือครบ 5 ปี และห้ามเว้นซื้อเกิน 1 ปีติดกัน ขายก่อนต้องคืนภาษี"],
+      esg: ["Thai ESG", "กองที่ลงทุนในไทยและลดหย่อนภาษีได้ ซื้อภายในปี 2569 ต้องถือ 5 ปี ซื้อตั้งแต่ปี 2570 ต้องถือ 8 ปี และลดหย่อนได้ไม่เกิน 100,000 บาท ขายก่อนต้องคืนภาษี"]
+    };
+    const term = (key, label) => `<button type="button" class="ez-term" data-term="${key}" title="แตะเพื่อดูความหมาย">${escapeHtml(label || GLOSS[key][0])}</button>`;
+    // Lists for beginners leave out sector / style tilts, foreign-currency classes and Thai ESG Extra (its classes belong to specific past money).
+    const EZ_TILT = /health|tech|เฮล|สุขภาพ|เทค|innov|อินโนเว|ดิจิ|digital|energy|artificial|momentum|islamic|esg|quality|ควอลิตี้|dividend|equal|low vol|mega/i;
+    const ezText = f => `${f.code} ${f.name_th || ""} ${f.name_en || ""}`;
+    const ezIndexFund = f => String(f.management_style || "").startsWith("P") && !EZ_TILT.test(ezText(f));
+    const ezThaiBond = f => f.peer_bucket === "BOND" && ["TH_GOV_BOND", "TH_BOND", "TH_BOND_PLUS_GLOBAL"].includes(f.overlap_profile) && !isMoneyMarket(f);
+    const ezEsg = f => f.category === "THAI_ESG_ESGX" && f.share_class !== "ThaiESGX" && !/แบบพิเศษ|ESGX/i.test(ezText(f));
+    const EASY_TOPICS = [
+      { id: "world", tax: null, c: "var(--blue)", name: "หุ้นทั่วโลก", desc: "กระจายหลายพันบริษัทในกองเดียว", has: f => !isTaxWrapper(f) && ["MSCI_ACWI", "MSCI_WORLD"].includes(f.overlap_profile) && ezIndexFund(f) },
+      { id: "us", tax: null, c: "var(--blue)", name: "หุ้นสหรัฐฯ", desc: "บริษัทใหญ่ในสหรัฐฯ 100–500 บริษัท", has: f => !isTaxWrapper(f) && ["SP500", "NASDAQ100", "US_TOTAL"].includes(f.overlap_profile) && ezIndexFund(f) },
+      { id: "bond", tax: null, c: "var(--green)", name: "พันธบัตรและหุ้นกู้ไทย", desc: "ให้รัฐหรือบริษัทกู้เงิน แกว่งน้อยกว่าหุ้น", has: f => !isTaxWrapper(f) && ezThaiBond(f) },
+      { id: "cash", tax: null, c: "var(--green)", name: "ที่พักเงินระยะสั้น", desc: "กองตลาดเงิน ขึ้นช้าแต่แทบไม่ลง ขายได้เร็ว", has: f => !isTaxWrapper(f) && f.peer_bucket === "BOND" && isMoneyMarket(f) },
+      { id: "gold", tax: null, c: "#A86E10", name: "ทองคำ", desc: "ราคาขึ้นลงตามทองโลก ไม่มีดอกเบี้ย", has: f => !isTaxWrapper(f) && f.peer_bucket === "GOLD" },
+      { id: "rmf-world", tax: "rmf", c: "var(--purple)", name: "RMF หุ้นโลกและสหรัฐฯ", desc: "ลดหย่อนภาษี ลงทุนหุ้นต่างประเทศ", has: f => f.category === "RMF" && ["MSCI_ACWI", "MSCI_WORLD", "SP500", "NASDAQ100"].includes(f.overlap_profile) && ezIndexFund(f) },
+      { id: "rmf-thai", tax: "rmf", c: "var(--purple)", name: "RMF หุ้นไทย", desc: "ลดหย่อนภาษี ลงทุนหุ้นไทย", has: f => f.category === "RMF" && f.overlap_profile === "THAI_EQUITY" },
+      { id: "rmf-bond", tax: "rmf", c: "var(--purple)", name: "RMF พันธบัตรและหุ้นกู้ไทย", desc: "ลดหย่อนภาษี แกว่งน้อยกว่าหุ้น", has: f => f.category === "RMF" && ezThaiBond(f) },
+      { id: "esg-thai", tax: "esg", c: "var(--red)", name: "Thai ESG หุ้นไทย", desc: "ลดหย่อนภาษี ลงทุนหุ้นไทยกลุ่มยั่งยืน", has: f => ezEsg(f) && f.peer_bucket === "EQUITY" },
+      { id: "esg-bond", tax: "esg", c: "var(--red)", name: "Thai ESG พันธบัตรไทย", desc: "ลดหย่อนภาษี ลงทุนพันธบัตรกลุ่มยั่งยืน", has: f => ezEsg(f) && f.peer_bucket === "BOND" }
+    ];
+    const EASY_MIXES = [
+      { id: "low", name: "แกว่งน้อย", eq: 30 }, { id: "mid", name: "กลาง ๆ", eq: 60 }, { id: "high", name: "แกว่งมาก", eq: 80 }
+    ];
+    const EASY_STRESS = { eq: 35, bond: 5 };         // stated on the page as an assumption, not a forecast
+    const easyState = { path: "", shown: 5, monthly: 1000, mix: "mid", q: "", invest: 10000 };
+    const isEasyMode = () => !!document.body?.classList?.contains("mode-easy");
+    const isOwner = () => !!document.body?.classList?.contains("is-owner");
+    const ezBaht = n => Math.round(n).toLocaleString("th-TH");
+    const ezPct = (n, d = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Number(n)).toFixed(d)}%`;
+
+    function easyTopicFunds(topic) {                  // best class of each project, same order as the detailed tabs
+      const seen = new Set();
+      return (state.universe?.funds || []).filter(f => f.verdict !== "HARD_FAIL" && !isUsdClass(f) && topic.has(f)).sort(byQuality)
+        .filter(f => { const k = f.proj_id || String(f.uid || f.code).split("|")[0]; return seen.has(k) ? false : seen.add(k); });
+    }
+    function easyTopicDrop(funds) {                   // median worst fall of the group, only when at least 5 funds have lived through 3 years
+      const x = funds.filter(f => f.max_dd_5y_pct != null && !f.mdd_short_history && !f.mdd_anomaly).map(f => Number(f.max_dd_5y_pct)).sort((a, b) => a - b);
+      if (x.length < 5) return null;
+      return x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2;
+    }
+    function easyCost(f) {
+      const pct = f.all_in_cost_pct ?? f.ter_pct ?? f.ter_est_pct ?? null;
+      if (pct == null) return null;
+      return { pct: Number(pct), per10k: Number(pct) * 100, prefix: unknownMasterTer(f) ? "อย่างน้อย " : isTerUpperBound(f) ? "ไม่เกิน " : "" };
+    }
+    function easyFailText(r) {
+      const t = String(r || "");
+      if (/ปันผล/.test(t)) return "จ่ายเงินปันผล ซึ่งโดนหักภาษี 10% และเงินก้อนนั้นไม่ได้โตต่อในกอง";
+      if (/สกุลเงิน USD/.test(t)) return "เป็นคลาสที่ซื้อขายเป็นเงินดอลลาร์ ต้องแลกเงินเอง";
+      if (/ตราสารหนี้ต่างประเทศ/.test(t)) return "ลงทุนตราสารหนี้ต่างประเทศแต่ไม่กันค่าเงินให้ครบ ค่าเงินอาจแกว่งกว่าดอกเบี้ยที่ได้";
+      const aum = t.match(/^AUM ([\d.,]+) ลบ\./);
+      if (aum) return `กองเล็กมาก (${aum[1]} ล้านบาท) เสี่ยงถูกปิดกอง`;
+      return t;
+    }
+    function easyReasons(f) {
+      const b = f.quality_breakdown || {}, sc = d => b[d]?.score, good = [], watch = [], bad = [];
+      if (f.verdict === "HARD_FAIL") (f.hard_fail_reasons || []).forEach(r => bad.push(easyFailText(r)));
+      if (sc("cost") != null && !unknownMasterTer(f)) {
+        if (sc("cost") >= 70) good.push("ค่าใช้จ่ายต่อปีต่ำ");
+        else if (sc("cost") <= 35) watch.push("ค่าใช้จ่ายต่อปีสูง ถือนานจะกินผลตอบแทนไปมาก");
+      }
+      if (unknownMasterTer(f)) watch.push("ยังไม่รู้ค่าธรรมเนียมของกองหลักในต่างประเทศ ค่าใช้จ่ายจริงสูงกว่าที่แสดง");
+      if (sc("td") != null && f.td_pct != null) {
+        if (sc("td") >= 80) good.push("ผลตอบแทนใกล้เคียงหรือดีกว่าตัวเปรียบเทียบของกอง");
+        else if (sc("td") <= 45) watch.push(`ผลตอบแทนแพ้ตัวเปรียบเทียบของกองราวปีละ ${Math.abs(f.td_pct).toFixed(1)}%`);
+      }
+      if (sc("peer_ret") != null && f.peer_diff_pct != null) {
+        if (sc("peer_ret") >= 65) good.push("ผลตอบแทนดีกว่าค่าเฉลี่ยของกองกลุ่มเดียวกัน");
+        else if (sc("peer_ret") <= 30) watch.push("ผลตอบแทนต่ำกว่าค่าเฉลี่ยของกองกลุ่มเดียวกัน");
+      }
+      if (sc("mdd") != null) {
+        if (sc("mdd") >= 70) good.push("เวลาตลาดลง เคยลงน้อยกว่ากองกลุ่มเดียวกัน");
+        else if (sc("mdd") <= 25) watch.push("เวลาตลาดลง เคยลงมากกว่ากองกลุ่มเดียวกัน");
+      }
+      if (f.verdict !== "HARD_FAIL" && f.aum_thb_m != null && f.aum_thb_m < 500) watch.push(`กองยังเล็ก (${ezBaht(f.aum_thb_m)} ล้านบาท)`);
+      if (f.verdict !== "HARD_FAIL" && f.max_dd_5y_pct != null && f.max_dd_5y_pct <= -15) watch.push(`ราคาแกว่งแรง เคยลงถึง ${Math.abs(Math.round(f.max_dd_5y_pct))}% ต้องถือได้นานและรับได้ถ้าลงอีก`);
+      const young = youngFundNote(f);
+      if (young) watch.push(young.replace(/ — ต้องครบ 1 ปีก่อนจึงมี TD และผลตอบแทนเทียบกลุ่ม คาดว่าได้ป้ายจริงราว /, " ต้องรอผลงานครบ 1 ปี คาดว่าตัดสินได้ราว "));
+      else if (f.verdict === "INCOMPLETE") watch.push("ข้อมูลผลงานหรือค่าธรรมเนียมยังไม่ครบ จึงยังตัดสินไม่ได้");
+      if (f.peer_bucket === "EQUITY" && fxClass(f) === "UNHEDGED" && f.overlap_profile !== "THAI_EQUITY") watch.push("ไม่ได้กันค่าเงิน ถ้าบาทแข็ง ผลตอบแทนจะลดลง");
+      if (isTaxWrapper(f)) watch.push(f.category === "RMF" || f.share_class === "RMF" ? "เงินถูกล็อกถึงอายุ 55 ปี" : /แบบพิเศษ|ESGX/i.test(ezText(f)) ? "เป็น Thai ESG แบบพิเศษ เงื่อนไขต่างกันตามปีที่ซื้อ ต้องอ่านหนังสือชี้ชวน" : "เงินถูกล็อก 5 ปี (ซื้อตั้งแต่ปี 2570 ล็อก 8 ปี)");
+      return { good, watch, bad };
+    }
+    function easySplit(monthly, eq) {
+      const m = Math.max(0, Math.round(Number(monthly) || 0)), equity = Math.round(m * eq / 100);
+      return { equity, bond: m - equity, stressPct: Math.round(eq * EASY_STRESS.eq / 100 + (100 - eq) * EASY_STRESS.bond / 100) };
+    }
+    const ezSearchKey = v => String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, "");
+    function easySearch(q) {
+      const k = ezSearchKey(q);
+      if (k.length < 2) return [];
+      const rank = f => { const c = ezSearchKey(f.code); return c === k ? 0 : c.startsWith(k) ? 1 : c.includes(k) ? 2 : ezSearchKey(`${f.name_th || ""}${f.name_en || ""}`).includes(k) ? 3 : 9; };
+      return (state.universe?.funds || []).map(f => [rank(f), f]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || byQuality(a[1], b[1])).map(x => x[1]);
+    }
+
+    // ---- pieces
+    const ezLink = path => `data-easy="${escapeHtml(path)}"`;
+    const ezBadge = f => { const [t, c, k] = EASY_VERDICT[f.verdict] || EASY_VERDICT.INCOMPLETE; return `<button type="button" class="ez-badge ${c}" data-term="${k}" title="แตะเพื่อดูความหมาย">${t}</button>`; };
+    const ezBadgeText = f => { const [t, c] = EASY_VERDICT[f.verdict] || EASY_VERDICT.INCOMPLETE; return `<span class="ez-badge ${c}">${t}</span>`; };
+    const ezBack = (path, label) => `<button type="button" class="ez-back" ${ezLink(path)}>← ${label}</button>`;
+    const EZ_DISCLAIMER = "เรียงตามคะแนนของเว็บนี้ ไม่ใช่คำแนะนำให้ซื้อ คะแนนดูจากผลงานในอดีต และทุกกองมีโอกาสขาดทุน";
+    function easyFacts(f) {
+      const c = easyCost(f), q = f.quality_score, dd = f.max_dd_5y_pct;
+      return `<div class="ez-facts">
+        <div><span><b>${q == null || f.verdict === "INCOMPLETE" ? "–" : `${Math.round(q)}`}<small style="display:inline"> / 100</small></b></span><span>${term("score")}</span></div>
+        <div><span><b>${c ? `${c.prefix ? `<small style="display:inline">${c.prefix}</small>` : ""}${ezBaht(c.per10k)} บาท` : "–"}</b></span><span>${term("cost")}<small>ต่อเงิน 10,000 บาท${c ? ` (${c.pct.toFixed(2)}%)` : ""}</small></span></div>
+        <div><span><b>${dd == null ? "–" : ezPct(Number(dd))}</b></span><span>${term("drop")}${f.mdd_short_history && dd != null ? "<small>กองยังใหม่ อาจยังไม่เจอช่วงลงหนัก</small>" : ""}</span></div>
+      </div>`;
+    }
+    function easyPoints(f, max) {
+      const r = easyReasons(f), li = (k, w, a) => a.map(t => `<li class="${k}"><em>${w}</em><span>${escapeHtml(t)}</span></li>`);
+      const good = max ? r.good.slice(0, max) : r.good, watch = max ? r.watch.slice(0, max) : r.watch;
+      return `<ul class="ez-pts">${[...li("bad", "ไม่ผ่าน", r.bad), ...li("good", "ดี", good), ...li("watch", "ระวัง", watch)].join("")}</ul>`;
+    }
+    const easyCard = f => `<article class="ez-card">
+        <div class="ez-stack" style="gap:6px"><div>${ezBadge(f)}</div><h3 class="ez-code">${escapeHtml(f.code)}</h3><div class="ez-note">${escapeHtml(f.name_th || "")} · ${escapeHtml(f.amc || "-")}</div></div>
+        ${easyFacts(f)}${easyPoints(f, 2)}
+        <button type="button" class="ez-btn quiet" ${ezLink(`fund/${encodeURIComponent(f.code)}`)}>ดูรายละเอียด ${escapeHtml(f.code)}</button></article>`;
+    const easyRow = (f, extra = "") => `<button type="button" class="ez-hit" ${ezLink(`fund/${encodeURIComponent(f.code)}`)}><span class="min-w-0"><strong style="overflow-wrap:anywhere">${escapeHtml(f.code)}</strong><span class="ez-note block">${escapeHtml((f.name_th || "").slice(0, 70))}${extra}</span></span><span class="flex-none">${ezBadgeText(f)}</span></button>`;
+
+    // ---- pages
+    function easyHome() {
+      const n = (state.universe?.funds || []).length;
+      return `<div class="ez-stack" style="gap:22px">
+        <div><h2 tabindex="-1">วันนี้อยากทำอะไร</h2><p class="ez-lead">ไม่ต้องสมัคร ไม่ต้องรู้ศัพท์การเงิน คำไหนมีเส้นประ แตะเพื่อดูความหมายได้</p></div>
+        <div class="ez-stack">
+          <button type="button" class="ez-choice" style="--c:var(--blue)" ${ezLink("find")}><strong>หากองทุน</strong><span>เลือกประเภท แล้วดูกองที่ได้คะแนนสูงสุดในกลุ่ม</span><i aria-hidden="true">→</i></button>
+          <button type="button" class="ez-choice" style="--c:var(--green)" ${ezLink("check")}><strong>เช็คกองที่ถืออยู่</strong><span>พิมพ์ชื่อกอง ดูว่าผ่านเกณฑ์ไหมและเสียค่าธรรมเนียมเท่าไหร่</span><i aria-hidden="true">→</i></button>
+          <button type="button" class="ez-choice" style="--c:var(--purple)" ${ezLink("plan")}><strong>แบ่งเงินลงทุนรายเดือน</strong><span>ลองดูว่าแต่ละสัดส่วนแบ่งเงินยังไง และอาจลงได้แค่ไหน</span><i aria-hidden="true">→</i></button>
+        </div>
+        <div class="ez-stack" style="gap:8px"><h3>เพิ่งเริ่มลงทุน อ่านก่อน 4 เรื่อง</h3>
+          <details><summary>มีเงินสำรองก่อนลงทุน</summary><p>เก็บเงินสดหรือเงินฝากไว้ราว 6 เดือนของค่าใช้จ่าย เพื่อไม่ต้องขายกองตอนขาดทุนเมื่อมีเรื่องฉุกเฉิน</p></details>
+          <details><summary>เงินที่จะใช้ใน 3 ปี ไม่ควรอยู่ในหุ้น</summary><p>หุ้นลงได้หลายสิบเปอร์เซ็นต์และอาจใช้เวลาหลายปีกว่าจะกลับมา ตอนวิกฤตปี 2551 หุ้นทั่วโลกลดลงราวครึ่งหนึ่ง</p></details>
+          <details><summary>ค่าธรรมเนียมต่างกันนิดเดียวก็มีผล</summary><p>เงิน 100,000 บาท ถ้าโตปีละ 6% นาน 20 ปี กองที่เก็บ 0.5% ต่อปีเหลือราว ${ezBaht(1e5 * Math.pow(1.055, 20))} บาท กองที่เก็บ 1.5% เหลือราว ${ezBaht(1e5 * Math.pow(1.045, 20))} บาท (ตัวอย่างการคำนวณ ไม่ใช่ผลตอบแทนที่รับประกัน)</p></details>
+          <details><summary>กองลดหย่อนภาษีล็อกเงิน</summary><p>${term("rmf")} ขายได้เมื่ออายุ 55 ปี ส่วน ${term("esg")} ต้องถือ 5–8 ปี ใช้เฉพาะเงินที่ไม่ต้องใช้ระหว่างนั้น</p></details>
+        </div>
+        <p class="ez-note">${n ? `มีข้อมูล ${ezBaht(n)} กองจาก ก.ล.ต. อัปเดตล่าสุด ${escapeHtml(state.universe.last_sync || "-")} · ` : ""}เว็บนี้เป็นเครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน</p>
+      </div>`;
+    }
+    function easyFind() {
+      const group = (title, note, list) => `<div class="ez-stack" style="gap:10px"><div><h3>${title}</h3>${note ? `<p class="ez-note">${note}</p>` : ""}</div><div class="ez-topics">${list.map(t =>
+        `<button type="button" class="ez-topic" style="--c:${t.c}" ${ezLink(`find/${t.id}`)}><strong>${t.name}</strong><span>${t.desc}</span></button>`).join("")}</div></div>`;
+      return `<div class="ez-stack" style="gap:24px">${ezBack("", "กลับหน้าแรก")}<h2 tabindex="-1">อยากดูกองแบบไหน</h2>
+        ${group("ลงทุนทั่วไป", "ไม่มีเงื่อนไขภาษีล็อกเงินไว้", EASY_TOPICS.filter(t => !t.tax))}
+        ${group("ลดหย่อนภาษี", "ได้ภาษีคืน แต่ขายก่อนครบกำหนดไม่ได้", EASY_TOPICS.filter(t => t.tax))}</div>`;
+    }
+    function easyTopicPage(id) {
+      const t = EASY_TOPICS.find(x => x.id === id);
+      if (!t) return easyFind();
+      const all = easyTopicFunds(t), drop = easyTopicDrop(all), pass = all.filter(f => f.verdict === "PASS").length;
+      return `<div class="ez-stack" style="gap:16px">${ezBack("find", "เลือกประเภทอื่น")}
+        <div><h2 tabindex="-1">${t.name}</h2><p class="ez-lead">${t.desc}${["world", "us", "rmf-world"].includes(t.id) ? ` · แสดงเฉพาะ${term("index")}` : ""}</p></div>
+        ${t.tax ? `<div class="ez-warn">${t.tax === "rmf" ? `${term("rmf")}: ขายได้เมื่ออายุครบ 55 ปีและถือครบ 5 ปี ห้ามเว้นซื้อเกิน 1 ปีติดกัน` : `${term("esg")}: ซื้อภายในปี 2569 ถือ 5 ปี · ซื้อตั้งแต่ปี 2570 ถือ 8 ปี ลดหย่อนได้ไม่เกิน 100,000 บาท`} · เช็คเงื่อนไขล่าสุดกับกรมสรรพากร</div>` : ""}
+        ${drop == null ? "" : `<div class="ez-warn">${drop > -0.5 ? "กองกลุ่มนี้แทบไม่เคยลงเลยใน 5 ปีที่ผ่านมา แต่ผลตอบแทนก็ต่ำตาม" : `กองทั่วไปในกลุ่มนี้เคยลงแรงสุดราว <strong>${ezPct(drop, drop > -10 ? 1 : 0)}</strong> ในช่วง 5 ปี คือเงิน 10,000 บาทเคยเหลือราว ${ezBaht(10000 * (1 + drop / 100))} บาท`}</div>`}
+        <p class="ez-note">${all.length ? `พบ ${all.length} กอง ผ่านเกณฑ์คัดกรอง ${pass} กอง${pass ? "" : " กลุ่มนี้ยังไม่มีกองที่ได้ถึง 70 คะแนน จึงแสดงกองที่คะแนนสูงสุดแทน"} · ${EZ_DISCLAIMER}` : "ไม่พบกองในกลุ่มนี้"}</p>
+        ${all.slice(0, easyState.shown).map(easyCard).join("")}
+        ${all.length > easyState.shown ? `<button type="button" class="ez-btn quiet" data-easy-more>ดูเพิ่มอีก ${Math.min(10, all.length - easyState.shown)} กอง</button>` : ""}</div>`;
+    }
+    function easyHits() {
+      const hits = easySearch(easyState.q);
+      if (ezSearchKey(easyState.q).length < 2) return `<p class="ez-note">พิมพ์อย่างน้อย 2 ตัวอักษร ชื่อย่อกองดูได้ในแอปที่ซื้อ เช่น SCBWORLD(E)</p>`;
+      if (!hits.length) return `<div class="ez-warn">ไม่พบ "${escapeHtml(easyState.q)}" ในเว็บนี้ เว็บนี้ไม่ได้มีทุกกองในไทย เช่น ไม่มีกองหุ้นไทยทั่วไปที่ไม่ลดหย่อนภาษี ลองพิมพ์แค่ส่วนต้นของชื่อ</div>`;
+      return `<div class="rounded-xl border border-slate-300 overflow-hidden">${hits.slice(0, 8).map(f => easyRow(f)).join("")}</div>${hits.length > 8 ? `<p class="ez-note">พบ ${hits.length} กอง พิมพ์เพิ่มเพื่อให้แคบลง</p>` : ""}`;
+    }
+    function easyCheck() {
+      const mine = (state.holdings || []).map(h => [h, fundByCode(h.code)]);
+      const move = f => { const m = f?.score_move; return m && m.from != null && m.to != null ? ` · คะแนน ${Math.round(m.from)} → ${Math.round(m.to)} เมื่อ ${thDate(m.date)}` : ""; };
+      return `<div class="ez-stack" style="gap:18px">${ezBack("", "กลับหน้าแรก")}<h2 tabindex="-1">เช็คกองที่ถืออยู่</h2>
+        <div class="ez-stack" style="gap:8px"><label for="easySearchInput"><strong>ชื่อย่อหรือชื่อกอง</strong></label><input id="easySearchInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escapeHtml(easyState.q)}" /></div>
+        <div id="easyHits" class="ez-stack" aria-live="polite">${easyHits()}</div>
+        <div class="ez-stack" style="gap:8px"><h3>กองของฉัน</h3>${mine.length
+          ? `<div class="rounded-xl border border-slate-300 overflow-hidden">${mine.map(([h, f]) => f ? easyRow(f, move(f)) : `<div class="ez-hit"><span><strong>${escapeHtml(h.code)}</strong><span class="ez-note block">ไม่มีข้อมูลในเว็บนี้</span></span></div>`).join("")}</div>`
+          : `<p class="ez-note">ยังไม่มี เปิดหน้ากองแล้วกด "เก็บไว้ในกองของฉัน" กลับมาครั้งหน้าจะเห็นทันทีว่าผลเปลี่ยนไหม</p>`}
+          <p class="ez-note">รายชื่อเก็บในเครื่องนี้เท่านั้น ไม่ได้ส่งไปไหน</p></div></div>`;
+    }
+    function easyAlternatives(f) {                    // same index, same currency treatment, same tax wrapper, clearly higher score
+      if (!f.overlap_profile || f.verdict === "PASS") return [];
+      const wrap = x => x.category === "RMF" || x.share_class === "RMF" ? "RMF" : ezEsg(x) ? "ESG" : isTaxWrapper(x) ? "ESGX" : "";
+      if (wrap(f) === "ESGX") return [];
+      return easyTopicFunds({ has: x => normCode(x.code) !== normCode(f.code) && x.overlap_profile === f.overlap_profile && x.peer_bucket === f.peer_bucket && fxClass(x) === fxClass(f) && wrap(x) === wrap(f)
+        && ["PASS", "CAUTION"].includes(x.verdict) && (f.verdict !== "CAUTION" || (x.quality_score ?? 0) >= (f.quality_score ?? 0) + 5) }).slice(0, 3);
+    }
+    function easyFundPage(code) {
+      const f = fundByCode(code);
+      if (!f) return `<div class="ez-stack">${ezBack("check", "ค้นหากอง")}<h2 tabindex="-1">ไม่พบกองนี้</h2><p class="ez-lead">${escapeHtml(code)} ไม่อยู่ในข้อมูลของเว็บนี้</p></div>`;
+      const c = easyCost(f), alt = easyAlternatives(f), held = (state.holdings || []).find(h => normCode(h.code) === normCode(f.code));
+      const doc = safeUrl(f.factsheet_url || f.official_url), risk = Number(f.risk_level);
+      const costLine = c ? `${c.prefix}<strong>${ezBaht(easyState.invest * c.pct / 100)} บาทต่อปี</strong>` : "ยังไม่มีข้อมูลค่าธรรมเนียม";
+      return `<div class="ez-stack" style="gap:18px"><button type="button" class="ez-back" data-easy-back>← กลับ</button>
+        <div class="ez-stack" style="gap:6px"><div>${ezBadge(f)}</div><h2 tabindex="-1" style="overflow-wrap:anywhere">${escapeHtml(f.code)}</h2><p class="ez-lead">${escapeHtml(f.name_th || "")} · ${escapeHtml(f.amc || "-")}${risk ? ` · ระดับความเสี่ยง ${risk} จาก 8` : ""}</p></div>
+        <div class="ez-card">${easyFacts(f)}<h3>ทำไมได้ผลแบบนี้</h3>${easyPoints(f)}</div>
+        <div class="ez-card"><h3>ถ้าลงทุนในกองนี้</h3><label for="easyInvest">จำนวนเงิน (บาท)</label><input id="easyInvest" type="number" inputmode="numeric" min="0" step="1000" value="${easyState.invest}" />
+          <p id="easyInvestOut">ค่าใช้จ่าย ${costLine} หักจากมูลค่ากองโดยไม่มีบิลส่งมา</p></div>
+        ${alt.length ? `<div class="ez-stack" style="gap:8px"><h3>กองคล้ายกันที่คะแนนสูงกว่า</h3><div class="rounded-xl border border-slate-300 overflow-hidden">${alt.map(x => easyRow(x, x.quality_score != null ? ` · ${Math.round(x.quality_score)} คะแนน` : "")).join("")}</div>
+          <p class="ez-note">ลงทุนตามดัชนีเดียวกันและจัดการค่าเงินแบบเดียวกัน${isTaxWrapper(f) ? " · กองลดหย่อนภาษีต้องใช้การสับเปลี่ยนไปกองประเภทเดียวกัน ห้ามขายออกมาซื้อใหม่" : " · ก่อนย้ายให้เช็คค่าธรรมเนียมขายและสับเปลี่ยน"}</p></div>` : ""}
+        <div class="ez-card"><h3>ก่อนซื้อ เช็ค 3 ข้อ</h3><ul class="ez-pts" style="gap:8px"><li style="display:block">เป็นเงินที่ไม่ต้องใช้${isTaxWrapper(f) ? "จนครบเงื่อนไขภาษี" : f.peer_bucket === "BOND" ? "ในช่วงสั้น ๆ" : "อย่างน้อย 3–5 ปี"}</li><li style="display:block">รับได้ถ้าลงแบบที่เคยเกิด${f.max_dd_5y_pct != null ? ` (${ezPct(Number(f.max_dd_5y_pct))})` : ""} หรือมากกว่านั้น</li><li style="display:block">อ่านหนังสือชี้ชวนสรุปแล้ว โดยเฉพาะค่าธรรมเนียมและยอดซื้อขั้นต่ำ</li></ul>
+          <div class="flex flex-wrap gap-2.5">${doc && doc !== "#" ? `<a class="ez-btn" href="${doc}" target="_blank" rel="noopener noreferrer">เปิดหนังสือชี้ชวน</a>` : ""}
+          ${held ? (Number(held.amount) > 0 ? `<span class="ez-note self-center">อยู่ในกองของฉันแล้ว</span>` : `<button type="button" class="ez-btn quiet" data-easy-drop="${escapeHtml(f.code)}">เอาออกจากกองของฉัน</button>`) : `<button type="button" class="ez-btn quiet" data-easy-keep="${escapeHtml(f.code)}">เก็บไว้ในกองของฉัน</button>`}
+          <button type="button" class="ez-btn quiet inspect-trigger" data-inspect="${escapeHtml(f.code)}">ดูผลตรวจ 12 ด่าน</button></div></div>
+        <p class="ez-note">เว็บนี้เป็นเครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน · ข้อมูลราคา ${escapeHtml(f.nav_date || "-")}</p></div>`;
+    }
+    function easyPlanResult() {
+      const mix = EASY_MIXES.find(m => m.id === easyState.mix) || EASY_MIXES[1], s = easySplit(easyState.monthly, mix.eq), bond = 100 - mix.eq;
+      return `<div class="ez-split" role="img" aria-label="หุ้น ${mix.eq}% ตราสารหนี้ ${bond}%"><span style="width:${mix.eq}%;background:var(--blue)">หุ้น ${mix.eq}%</span><span style="width:${bond}%;background:var(--green)">${bond >= 40 ? "ตราสารหนี้ " : ""}${bond}%</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="ez-card"><div>หุ้น<b class="ez-code block">${ezBaht(s.equity)} บาท/เดือน</b></div><button type="button" class="ez-btn quiet" ${ezLink("find/world")}>ดูกองหุ้นทั่วโลก</button></div>
+          <div class="ez-card"><div>ตราสารหนี้<b class="ez-code block">${ezBaht(s.bond)} บาท/เดือน</b></div><button type="button" class="ez-btn quiet" ${ezLink("find/bond")}>ดูกองตราสารหนี้</button></div></div>
+        <div class="ez-warn">สมมุติหุ้นลง ${EASY_STRESS.eq}% และตราสารหนี้ลง ${EASY_STRESS.bond}% พร้อมกัน พอร์ตนี้จะลงราว <strong>${s.stressPct}%</strong> คือเงิน 100,000 บาทเหลือราว ${ezBaht(1000 * (100 - s.stressPct))} บาท ของจริงอาจลงมากหรือน้อยกว่านี้</div>`;
+    }
+    function easyPlan() {
+      return `<div class="ez-stack" style="gap:18px">${ezBack("", "กลับหน้าแรก")}<div><h2 tabindex="-1">แบ่งเงินลงทุนรายเดือน</h2><p class="ez-lead">หุ้นโตได้มากกว่าในระยะยาวแต่ลงแรงกว่า ตราสารหนี้ช่วยให้แกว่งน้อยลง</p></div>
+        <div class="ez-stack" style="gap:8px"><label for="easyMonthly"><strong>ลงทุนเดือนละ (บาท)</strong></label><input id="easyMonthly" type="number" inputmode="numeric" min="0" step="500" value="${easyState.monthly}" /></div>
+        <div class="ez-stack" style="gap:8px"><strong>ถ้าพอร์ตลงหนัก รับได้แค่ไหน</strong><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${EASY_MIXES.map(m => { const s = easySplit(1, m.eq).stressPct;
+          return `<button type="button" class="ez-mix" data-easy-mix="${m.id}" aria-pressed="${m.id === easyState.mix}"><strong>${m.name}</strong><span class="ez-note block">หุ้น ${m.eq}% · อาจลงราว ${s}%</span></button>`; }).join("")}</div></div>
+        <div id="easyPlanOut" class="ez-stack">${easyPlanResult()}</div>
+        <p class="ez-note">เป็นตัวอย่างการแบ่งเงิน ไม่ใช่คำแนะนำเฉพาะตัวคุณ ถ้าไม่แน่ใจ เริ่มจากจำนวนน้อย หรือปรึกษาผู้แนะนำการลงทุนที่มีใบอนุญาต</p></div>`;
+    }
+
+    // ---- drawing and moving between pages (the phone's back button works: every page has its own #easy/... address)
+    function renderEasy(focus) {
+      const box = document.getElementById("easyApp");
+      if (!box) return;
+      const [page, ...rest] = easyState.path.split("/"), arg = rest.join("/");
+      const needsData = ["fund"].includes(page) || (page === "find" && arg) || page === "check";
+      const loaded = (state.universe?.funds || []).length > 0;
+      const failed = !document.getElementById("dataLoadError")?.classList.contains("hidden");
+      if (needsData && !loaded) {
+        box.innerHTML = `<div class="ez-stack">${ezBack("", "กลับหน้าแรก")}<h2 tabindex="-1">${failed ? "โหลดข้อมูลไม่สำเร็จ" : "กำลังโหลดข้อมูลกองทุน"}</h2><p class="ez-lead">${failed ? "เช็คอินเทอร์เน็ต แล้วเปิดหน้านี้ใหม่" : "ใช้เวลาไม่กี่วินาที"}</p></div>`;
+        return;
+      }
+      box.innerHTML = page === "find" ? (arg ? easyTopicPage(arg) : easyFind()) : page === "check" ? easyCheck() : page === "plan" ? easyPlan() : page === "fund" ? easyFundPage(arg) : easyHome();
+      if (focus) { box.querySelector?.("h2")?.focus?.({ preventScroll: true }); if (typeof window.scrollTo === "function") window.scrollTo(0, 0); }
+    }
+    function easyPathFromHash(h) {
+      const m = /^#easy\/?(.*)$/.exec(String(h || ""));
+      if (!m) return null;
+      return m[1].split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return ""; } }).join("/");
+    }
+    function easyGo(path) {
+      const hash = `#easy${path ? `/${path}` : ""}`;
+      if (typeof location !== "undefined" && location.hash !== hash) { easyState.moved = true; location.hash = hash; return; }     // hashchange draws the page
+      easyState.path = easyPathFromHash(hash) || ""; renderEasy(true);
+    }
+    function easyFromHash() {
+      const p = easyPathFromHash(typeof location !== "undefined" ? location.hash : "");
+      if (p === null) { if (isEasyMode()) { easyState.path = ""; renderEasy(true); } return; }
+      if (!isEasyMode()) document.body.classList.add("mode-easy");
+      if (p !== easyState.path) easyState.shown = 5;
+      easyState.path = p;
+      renderEasy(true);
+    }
+    function setViewMode(mode) {
+      safeSetStorage(VIEW_MODE_KEY, mode);
+      document.body.classList.toggle("mode-easy", mode === "easy");
+      if (mode === "easy") { easyState.path = ""; easyGo(""); return; }
+      if (typeof history !== "undefined" && typeof location !== "undefined") history.replaceState(null, "", location.pathname + location.search);
+      renderNotices();
+      switchTab(state.activeTab || "radar");
+      if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+    }
+    function showGloss(key) {
+      const g = GLOSS[key], box = document.getElementById("easyGloss");
+      if (!g || !box) return;
+      easyState.glossFrom = document.activeElement;
+      box.innerHTML = `<div class="ez-stack"><h3 id="easyGlossTitle" style="font-size:22px;font-weight:700">${escapeHtml(g[0])}</h3><p>${escapeHtml(g[1])}</p><button type="button" class="ez-btn" data-gloss-close>ปิด</button></div>`;
+      box.hidden = false;
+      box.querySelector?.("[data-gloss-close]")?.focus?.();
+    }
+    function closeGloss() {
+      const box = document.getElementById("easyGloss");
+      if (!box || box.hidden) return;
+      box.hidden = true;
+      easyState.glossFrom?.focus?.();
+    }
+
     function renderAll() {
       renderKPIs();
       renderEClassMonitor();
       renderHardFailSentinel();
       renderFlowFeed();
       renderRadarCards();
+      renderNotices();
+      if (isEasyMode()) renderEasy();
       if (state.activeTab === "screener") renderScreener();
       if (state.activeTab === "compare") renderCompare();
     }
 
     async function initApp() {
+      easyState.path = easyPathFromHash(typeof location !== "undefined" ? location.hash : "") || "";
+      if (isEasyMode()) renderEasy();          // the first screen does not wait for the data
       if (window.Chart?.defaults?.font) window.Chart.defaults.font.size = 13;   // v4.0.5: chart labels match the larger text
       // Load local persisted state
-      state.holdings = safeGetStorage("tf12g_holdings_v31", DEFAULT_HOLDINGS);
-      let hasSavedHoldings = false;
-      try { hasSavedHoldings = localStorage.getItem("tf12g_holdings_v31") !== null; } catch (e) {}
-      state.portfolioMode = safeGetStorage(PORT_MODE_KEY, hasSavedHoldings ? "own" : "sample");
+      state.holdings = safeGetStorage("tf12g_holdings_v31", []);
+      state.portfolioMode = "own";
       renderNotices();
       state.dcaBudget = safeGetStorage("tf12g_dca_v3", 0);
       state.eClassCost = safeGetStorage(ECLASS_COST_KEY, {}) || {};
@@ -5729,6 +6115,46 @@
     }
 
     // Event Listeners
+    window.addEventListener("hashchange", easyFromHash);
+    document.addEventListener("click", (e) => {          // v4.8.0 easy mode + mode switch
+      const hit = sel => e.target.closest(sel);
+      const mode = hit("[data-mode]");
+      if (mode) { setViewMode(mode.dataset.mode); return; }
+      const t = hit("[data-term]");
+      if (t) { showGloss(t.dataset.term); return; }
+      if (hit("[data-gloss-close]") || e.target.id === "easyGloss") { closeGloss(); return; }
+      if (hit("[data-easy-back]")) { if (easyState.moved) history.back(); else easyGo("check"); return; }
+      const go = hit("[data-easy]");
+      if (go) { easyGo(go.dataset.easy); return; }
+      if (hit("[data-easy-more]")) { easyState.shown += 10; renderEasy(); return; }
+      const mix = hit("[data-easy-mix]");
+      if (mix) { easyState.mix = mix.dataset.easyMix; renderEasy(); document.querySelector(`[data-easy-mix="${easyState.mix}"]`)?.focus(); return; }
+      const keep = hit("[data-easy-keep]");
+      if (keep) {
+        const f = fundByCode(keep.dataset.easyKeep);
+        if (f && !state.holdings.some(h => normCode(h.code) === normCode(f.code))) {
+          state.holdings.push({ code: f.code, role: (f.name_th || "").slice(0, 80), bucket: suggestBucket(f), amount: 0, dca: 0 });
+          holdingsChanged(`เก็บ ${f.code} ไว้แล้ว ดูได้ที่ "เช็คกองที่ถืออยู่"`);
+        }
+        return;
+      }
+      const drop = hit("[data-easy-drop]");
+      if (drop) {
+        state.holdings = state.holdings.filter(h => normCode(h.code) !== normCode(drop.dataset.easyDrop) || Number(h.amount) > 0);
+        holdingsChanged(`เอา ${drop.dataset.easyDrop} ออกแล้ว`);
+      }
+    });
+    document.addEventListener("input", (e) => {
+      const id = e.target.id;
+      if (id === "easySearchInput") { easyState.q = e.target.value; const b = document.getElementById("easyHits"); if (b) b.innerHTML = easyHits(); }
+      if (id === "easyMonthly") { easyState.monthly = Math.max(0, Number(e.target.value) || 0); const b = document.getElementById("easyPlanOut"); if (b) b.innerHTML = easyPlanResult(); }
+      if (id === "easyInvest") {
+        easyState.invest = Math.max(0, Number(e.target.value) || 0);
+        const f = fundByCode(easyState.path.replace(/^fund\//, "")), c = f && easyCost(f), b = document.getElementById("easyInvestOut");
+        if (b && c) b.innerHTML = `ค่าใช้จ่าย ${c.prefix}<strong>${ezBaht(easyState.invest * c.pct / 100)} บาทต่อปี</strong> หักจากมูลค่ากองโดยไม่มีบิลส่งมา`;
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeGloss(); });
     document.addEventListener("click", (e) => {
       const gotoTab = e.target.closest("[data-goto-tab]");
       if (gotoTab) {
@@ -6314,33 +6740,21 @@
       showToast("ล้างเช็กลิสต์แผนเรียบร้อย");
     });
     document.getElementById("resetPortfolioBtn").addEventListener("click", () => {
-      state.holdings = DEFAULT_HOLDINGS.map(x => ({ ...x }));
+      if (state.holdings.length && !window.confirm("ลบกองและยอดเงินทั้งหมดในเครื่องนี้? สำรองข้อมูลไว้ก่อนได้")) return;
+      state.holdings = [];
       state.editingIdx = null;
       state.dcaBudget = 0;
       state.eClassCost = {};
       safeSetStorage(ECLASS_COST_KEY, state.eClassCost);
       document.getElementById("dcaBudgetInput").value = 0;
       safeSetStorage("tf12g_dca_v3", state.dcaBudget);
-      state._keepSampleMode = true;
-      try { holdingsChanged("รีเซ็ตกลับเป็นพอร์ตตัวอย่างเรียบร้อย"); } finally { state._keepSampleMode = false; }
-      setPortfolioMode("sample");
+      holdingsChanged("ล้างพอร์ตแล้ว");
     });
     document.getElementById("dataNoticeClose").addEventListener("click", () => {
       safeSetStorage(DATA_NOTICE_KEY, true);
       renderNotices();
     });
-    document.getElementById("sampleStartEmpty").addEventListener("click", () => {
-      state.holdings = [];
-      state.editingIdx = null;
-      holdingsChanged("เริ่มพอร์ตว่างแล้ว — เพิ่มกองของคุณได้ที่ Tab 2");
-      switchTab("portfolio");
-    });
     document.getElementById("sampleEdit").addEventListener("click", () => switchTab("portfolio"));
-    document.getElementById("sampleKeep").addEventListener("click", () => {
-      saveHoldings();
-      setPortfolioMode("own");
-      showToast("ใช้พอร์ตตัวอย่างเป็นพอร์ตของคุณแล้ว — แก้ไขได้ทุกเมื่อที่ Tab 2");
-    });
 
     window.__TF12G_TEST__ = {
       state,
@@ -6382,6 +6796,7 @@
       portTargetMix,
       rebalancePath,
       renderScoreMoves,
+      EASY_TOPICS, EASY_VERDICT, GLOSS, easyState, easyTopicFunds, easyTopicDrop, easyCost, easyReasons, easySplit, easySearch, easyAlternatives, easyPathFromHash, renderEasy, setViewMode,
       roadmapModel, renderRoadmap, roadmapIcs, renderScoreEval, youngFundNote, v5Note,
       scoreMoves,
       moveDriverText,
