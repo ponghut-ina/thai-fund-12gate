@@ -42,5 +42,12 @@ for (const k of [400, 500, 600, 700, 800, 900]) {
 // the four KPI cards are colour blocks; old green-paper palette is gone
 assert.strictEqual((html.match(/class="kpi-block kpi-(blue|green|gold|purple) /g) || []).length, 4);
 assert(!/#EDF1EE|#163A2D|#22704F/.test(html), "v4.5 palette removed");
-assert(/linear-gradient\(90deg, var\(--green\) 0 25%, var\(--blue\) 25% 50%, var\(--red\) 50% 75%, var\(--purple\) 75% 100%\)/.test(css), "banknote stripe");
+// v4.9.1: folder tabs; no woven pattern; red marks failures only
+assert(!/--weave|--hem|--cloth|mask:/.test(css), "no textile pattern left");
+assert(/\.tab-btn\.active, \.tab-btn\.active:hover \{ background: var\(--page\); color: var\(--ink\)/.test(css), "the open tab joins the page");
+assert.deepStrictEqual([...html.matchAll(/class="ez-choice f(\d)" data-tab-label="([^"]+)"/g)].map(m => m[1] + m[2]), ["1หา", "2เช็ค", "3แบ่งเงิน"], "three folders, each with a label");
+assert(!Object.values(tabColor).includes(vars.red), "no tab is red");
+for (const k of ["purple", "green", "blue", "orange", "orchid", "teal", "grey"]) assert(ratio(vars[k], "#FFFFFF") >= 4.5, `white text on ${k}`);
+assert(!/border-radius: (?:999px|1[0-9]px)/.test(css), "no pills or big rounded corners");
+assert(!/linear-gradient/.test(css), "no gradients");
 console.log("test_v470.js OK");

@@ -78,7 +78,7 @@ const fund = (code, o = {}) => ({ code, uid: `${code}|main`, proj_id: code, name
   assert.strictEqual(api.easyPathFromHash("#easy"), "");
   assert.strictEqual(api.easyPathFromHash("#other"), null);
   const show = p => { api.easyState.path = p; api.renderEasy(); return els.easyApp.innerHTML; };
-  assert((show("").match(/class="ez-choice"/g) || []).length === 3);
+  assert((show("").match(/class="ez-choice f\d"/g) || []).length === 3);
   assert(show("find/world").includes("ไม่ใช่คำแนะนำให้ซื้อ") && els.easyApp.innerHTML.includes("ผ่านเกณฑ์คัดกรอง"));
   assert(show("find/rmf-world").includes("กลุ่มนี้ยังไม่มีกองที่ได้ถึง 70 คะแนน"));
   assert(!show("fund/<img src=x onerror=1>").includes("<img"), "address text is escaped");
