@@ -92,4 +92,17 @@ const fund = (code, o = {}) => ({ code, uid: `${code}|main`, proj_id: code, name
 assert(html.includes('safeGetStorage("tf12g_holdings_v31", [])'), "no sample portfolio for new visitors");
 ["roadmapAlert", "roadmapCard", "copyPortfolioJsonBtn"].forEach(id => assert(new RegExp(`id="${id}"[^>]*class="owner-only`).test(html), `${id} is owner-only`));
 assert(html.includes('property="og:image"') && fs.existsSync(path.join(__dirname, "..", "assets", "share.png")));
+// v4.8.1 start page: run the pre-paint script with different visitors
+{
+  const code = html.slice(html.indexOf("(function () {", html.indexOf("<body")), html.indexOf("</script>", html.indexOf("<body")));
+  const visit = (store, hash = "", search = "") => { const c = new Set(); vm.runInNewContext(code, { location: { hash, search }, document: { body: { classList: { add: x => c.add(x) } } },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } } }); return [...c].sort().join(" "); };
+  assert.strictEqual(visit({}), "mode-easy mode-start", "first visit: start page");
+  assert.strictEqual(visit({ tf12g_holdings_v31: "[]" }), "mode-easy mode-start", "saved portfolio but no choice yet: asked once");
+  assert.strictEqual(visit({ tf12g_view_mode_v1: '"easy"' }), "mode-easy");
+  assert.strictEqual(visit({ tf12g_view_mode_v1: '"pro"' }), "");
+  assert.strictEqual(visit({}, "#easy/fund/SCBGOLDE"), "mode-easy", "a shared link opens the fund, not the start page");
+  assert.strictEqual(visit({ tf12g_view_mode_v1: '"pro"' }, "", "?owner=1"), "is-owner");
+  assert(/id="startPage"[\s\S]*data-mode="easy"[\s\S]*data-mode="pro"[\s\S]*<header/.test(html));
+}
 console.log("test_v480.js OK");
