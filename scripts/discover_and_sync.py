@@ -2124,6 +2124,14 @@ def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None, nav_up
     return funds, stats
 
 
+def pinned_in(funds, pins):
+    """Portfolio codes that already have a record in `funds`."""
+    return {pins.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code")) for f in funds} - {None}
+
+
+EMPTY_NAV_LIMIT = 15
+
+
 def refresh_daily(api, rules, prev_funds, today, nav_updates=None):
     cfg = rules["sec_api"]
     eps = cfg["endpoints"]
@@ -2133,6 +2141,7 @@ def refresh_daily(api, rules, prev_funds, today, nav_updates=None):
         by_proj.setdefault(f.get("proj_id"), []).append(f)
     lookbacks = cfg.get("nav_lookback_days", [10, 40])
     breaker = Breaker()
+    any_nav, empty_run = False, 0
     out = []
     for proj_id, funds in by_proj.items():
         if not proj_id or str(proj_id).startswith("BASELINE_"):
@@ -2141,6 +2150,13 @@ def refresh_daily(api, rules, prev_funds, today, nav_updates=None):
         stats["projects"] += 1
         data = fetch_project(api, eps, proj_id, today, lookbacks, nav_only=True)
         breaker.record(data)
+        # v4.9.2: an empty answer is not an error to the client. If every fund that had a NAV before comes back empty,
+        # the endpoint is down: stop here rather than finish green with old prices.
+        if any_nav is False and not data["errors"] and any(f.get("nav") for f in funds):
+            any_nav = bool(data.get("nav"))
+            empty_run += 0 if any_nav else 1
+            if not any_nav and empty_run >= EMPTY_NAV_LIMIT:
+                raise SecApiError(f"NAV endpoint returned 0 rows for {empty_run} projects in a row that had a NAV before")
         if nav_updates is not None and data.get("nav"):
             nav_updates[proj_id] = data["nav"]
         if data["errors"]:
@@ -2893,12 +2909,14 @@ def main():
         nav_updates = {}
         try:
             live_prev = [f for f in prev_funds if prev_mode in LIVE_MODES]
-            prev_pins = {f.get("pinned_as") for f in live_prev if f.get("in_portfolio")}
+            # v4.9.2: match against the funds already in universe.json, not only the ones pinned last run. Otherwise a
+            # change to portfolio.json turns the next daily run into a full-market sweep for funds we already have.
+            prev_pins = pinned_in(live_prev, pins)
             if args.mode == "daily" and live_prev and all(p in prev_pins for p in pins.codes):
                 funds, stats = refresh_daily(api, rules, live_prev, today, nav_updates=nav_updates)
             else:
                 if args.mode == "daily":
-                    print("[INFO] ยังไม่มีข้อมูลจริงครบทุกกองในพอร์ต — สลับเป็น discover")
+                    print(f"[INFO] ยังไม่มีข้อมูลของบางกองในพอร์ต ({', '.join(p for p in pins.codes if p not in prev_pins) or 'ยังไม่เคยซิงก์จริง'}) — สลับเป็น discover")
                     effective = "discover"
                 funds, stats = discover(api, rules, pins, overrides, prev_by_uid if prev_mode in LIVE_MODES else {},
                                         today, limit=args.limit, nav_updates=nav_updates)
