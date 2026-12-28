@@ -569,7 +569,7 @@
     "backfill_chunk_days": 365
   },
   "master_fund_ter_pct": {
-    "_note": "v4.3.0: ค่าใช้จ่ายรวม (expense ratio) ของ ETF หลักที่กองไทยแบบ feeder ลงทุน — TER ใน SEC ของกอง feeder นับเฉพาะกองไทย จึงบวกส่วนนี้เข้า All-in Cost · กองหลักที่ไม่อยู่ในตารางแสดงเป็น 'ไม่ทราบ' (ไม่บวก) · ตรวจค่าจาก Fact Sheet ของ ETF ปีละครั้ง · Amundi MSCI World II (ES-WDEQ) ยังไม่ใส่ เพราะแหล่งข้อมูลให้ค่าไม่ตรงกัน (0.18–0.30%)",
+    "_note": "v4.3.0: ค่าใช้จ่ายรวม (expense ratio) ของ ETF หลักที่กองไทยแบบ feeder ลงทุน — TER ใน SEC ของกอง feeder นับเฉพาะกองไทย จึงบวกส่วนนี้เข้า All-in Cost · กองหลักที่ไม่อยู่ในตารางแสดงเป็น 'ไม่ทราบ' (ไม่บวก) · ตรวจค่าจาก Fact Sheet ของ ETF ปีละครั้ง · Amundi MSCI World II (ES-WDEQ) ยังไม่ใส่ เพราะแหล่งข้อมูลให้ค่าไม่ตรงกัน (0.18–0.30%) · v4.7.4: เพิ่ม ETF หลัก 22 ตัว (มี source รายตัว) · กองหลักที่เป็นกองทุน active (Schroder, JPMorgan, BGF ฯลฯ) ยังแสดง 'ไม่ทราบ' เพราะค่าธรรมเนียมขึ้นกับคลาสที่กองไทยถือ ซึ่ง ก.ล.ต. ไม่ได้ระบุ",
     "as_of": "2026-12",
     "table": [
       {
@@ -772,6 +772,208 @@
           "IMI",
           "CORE"
         ]
+      },
+      {
+        "ticker": "1321",
+        "ter": 0.09,
+        "match": [
+          "NEXT FUNDS NIKKEI 225 EXCHANGE TRADED FUND"
+        ],
+        "not": [],
+        "source": "JPX trust fee 0.0817% + ภาษี 10%"
+      },
+      {
+        "ticker": "1306",
+        "ter": 0.05,
+        "match": [
+          "NEXT FUNDS TOPIX EXCHANGE TRADED FUND"
+        ],
+        "not": [],
+        "source": "JPX trust fee 0.0492% + ภาษี 10%"
+      },
+      {
+        "ticker": "1329",
+        "ter": 0.05,
+        "match": [
+          "ISHARES CORE NIKKEI 225 ETF"
+        ],
+        "not": [],
+        "source": "blackrock.com/jp trust fee รวมภาษี"
+      },
+      {
+        "ticker": "ALLW",
+        "ter": 0.85,
+        "match": [
+          "BRIDGEWATER ALL WEATHER ETF"
+        ],
+        "not": [],
+        "source": "ssga.com"
+      },
+      {
+        "ticker": "3010",
+        "ter": 0.28,
+        "match": [
+          "ISHARES CORE MSCI ASIA EX JAPAN ETF"
+        ],
+        "not": [],
+        "source": "blackrock.com/hk"
+      },
+      {
+        "ticker": "2828",
+        "ter": 0.66,
+        "match": [
+          "HANG SENG CHINA ENTERPRISES INDEX ETF"
+        ],
+        "not": [],
+        "source": "HKEX Product Key Facts (ค่าใช้จ่ายปี 2566)"
+      },
+      {
+        "ticker": "2823",
+        "ter": 0.35,
+        "match": [
+          "ISHARES FTSE A50 CHINA INDEX ETF",
+          "ISHARES FTSE CHINA A50 ETF"
+        ],
+        "not": [],
+        "source": "HKEX Product Key Facts (ค่าใช้จ่ายปี 2566)"
+      },
+      {
+        "ticker": "2822",
+        "ter": 1.13,
+        "match": [
+          "CSOP FTSE CHINA A50 ETF"
+        ],
+        "not": [],
+        "source": "HKEX Product Key Facts (ค่าใช้จ่ายปี 2566)"
+      },
+      {
+        "ticker": "3188",
+        "ter": 0.82,
+        "match": [
+          "CHINAAMC CSI 300 INDEX ETF"
+        ],
+        "not": [],
+        "source": "HKEX Product Key Facts (ค่าใช้จ่ายปี 2566)"
+      },
+      {
+        "ticker": "SCHD",
+        "ter": 0.06,
+        "match": [
+          "SCHWAB U.S. DIVIDEND EQUITY ETF"
+        ],
+        "not": [],
+        "source": "schwabassetmanagement.com"
+      },
+      {
+        "ticker": "CQQQ",
+        "ter": 0.65,
+        "match": [
+          "INVESCO CHINA TECHNOLOGY ETF"
+        ],
+        "not": [],
+        "source": "schwab.wallst.com"
+      },
+      {
+        "ticker": "IGM",
+        "ter": 0.37,
+        "match": [
+          "ISHARES EXPANDED TECH SECTOR ETF"
+        ],
+        "not": [],
+        "source": "blackrock.com/us ธ.ค. 2569"
+      },
+      {
+        "ticker": "EMXC",
+        "ter": 0.25,
+        "match": [
+          "ISHARES MSCI EMERGING MARKETS EX CHINA ETF"
+        ],
+        "not": [
+          "UCITS"
+        ],
+        "source": "ishares.com/us"
+      },
+      {
+        "ticker": "RING",
+        "ter": 0.39,
+        "match": [
+          "ISHARES MSCI GLOBAL GOLD MINERS ETF"
+        ],
+        "not": [],
+        "source": "ishares.com/us"
+      },
+      {
+        "ticker": "SLVP",
+        "ter": 0.39,
+        "match": [
+          "ISHARES MSCI GLOBAL SILVER AND METALS MINERS ETF"
+        ],
+        "not": [],
+        "source": "ishares.com/us"
+      },
+      {
+        "ticker": "SMH (UCITS)",
+        "ter": 0.35,
+        "match": [
+          "VANECK SEMICONDUCTOR UCITS ETF"
+        ],
+        "not": [],
+        "source": "vaneck.com"
+      },
+      {
+        "ticker": "XAIX",
+        "ter": 0.35,
+        "match": [
+          "XTRACKERS ARTIFICIAL INTELLIGENCE & BIG DATA UCITS ETF"
+        ],
+        "not": [],
+        "source": "justetf.com"
+      },
+      {
+        "ticker": "VHYL",
+        "ter": 0.29,
+        "match": [
+          "VANGUARD FTSE ALL-WORLD HIGH DIVIDEND YIELD UCITS ETF"
+        ],
+        "not": [],
+        "source": "Vanguard factsheet มิ.ย. 2569"
+      },
+      {
+        "ticker": "EXW1",
+        "ter": 0.1,
+        "match": [
+          "ISHARES CORE EURO STOXX 50 UCITS ETF (DE)",
+          "ISHARES CORE EURO STOXX 50 UCITS ETF"
+        ],
+        "not": [],
+        "source": "lightyear.com"
+      },
+      {
+        "ticker": "IE00BZCQB185",
+        "ter": 0.65,
+        "match": [
+          "ISHARES MSCI INDIA UCITS ETF"
+        ],
+        "not": [],
+        "source": "justetf.com"
+      },
+      {
+        "ticker": "LU0292100046",
+        "ter": 0.45,
+        "match": [
+          "XTRACKERS MSCI KOREA UCITS ETF"
+        ],
+        "not": [],
+        "source": "extraetf.com"
+      },
+      {
+        "ticker": "JGLO",
+        "ter": 0.47,
+        "match": [
+          "JPMORGAN GLOBAL SELECT EQUITY ETF"
+        ],
+        "not": [],
+        "source": "schwab.wallst.com"
       }
     ]
   },
@@ -780,5 +982,26 @@
     "until": "2027-06-30",
     "version": "4.4.2-hybrid",
     "_note": "ล็อกสูตร Quality Score 6 เดือน: น้ำหนัก 40/25/15/10/10, missing_dimension_score 50, รวม master_fund_ter_pct ใน all_in_cost_pct, fx_peer_metrics = peer_ret, TD_SUSPECT เฉพาะกองดัชนี/ทองคำ — ระหว่างนี้แก้ได้เฉพาะข้อมูล (เช่นตาราง TER กองหลัก) และหน้าเว็บ"
+  },
+  "quality_score_v5": {
+    "mode": "shadow",
+    "not_before": "2027-07-01",
+    "td_common_period": "1y",
+    "bond_duration_vol_pct": {
+      "short_max": 1.0,
+      "medium_max": 3.0
+    },
+    "bond_window_months": 36,
+    "bond_vol_min_months": 12,
+    "bond_window_min_navs": 30,
+    "pass_enter": 70,
+    "pass_exit": 68,
+    "eval": {
+      "min_group_n": 5,
+      "min_months": 5,
+      "min_edge_rho": 0.03,
+      "min_win_ratio": 0.67
+    },
+    "_note": "v4.7.4: สูตรรุ่นถัดไป คำนวณคู่ขนานเท่านั้น (mode = shadow) ไม่มีผลกับป้ายหรือคะแนนที่แสดง · เปลี่ยนเป็น live ได้ตั้งแต่ not_before (หลังครบ Formula Freeze) ถ้าตั้ง live ก่อนวันนั้น ระบบจะคง shadow ไว้ · ต่างจาก v4 สามเรื่อง: MDD ตราสารหนี้เทียบกลุ่มอายุใกล้กัน (แบ่งจากความผันผวนของ NAV รายเดือน) และวัดช่วง bond_window_months เดือนล่าสุดเท่ากันทุกกอง, TD ใช้ช่วง td_common_period เหมือนกันทุกกอง, PASS เข้าที่ pass_enter และหลุดเมื่อต่ำกว่า pass_exit"
   }
 }

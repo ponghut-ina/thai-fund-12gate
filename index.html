@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.7.3</title>
+  <title>Thai Fund 12-Gate Monitor & Auto-Radar v4.7.4</title>
   <!-- v4.5.0: IBM Plex Sans Thai (text), Bai Jamjuree (headings, big numbers), IBM Plex Mono (dates, sync line) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -210,7 +210,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.7.3 Hybrid</span>
+            <span class="cover-version">v4.7.4 Hybrid</span>
           </div>
           <p class="cover-sub mt-0.5">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
         </div>
@@ -273,6 +273,8 @@
 
     <!-- TAB 1: MARKET RADAR & DAILY FLOW -->
     <section id="tab-radar" class="space-y-7">
+      <!-- v4.7.4: dated follow-ups from config/roadmap.json, shown from 7 days before the due date -->
+      <div id="roadmapAlert" hidden></div>
       <!-- Latest updates from the bot -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -940,6 +942,26 @@
         </div>
       </div>
 
+      <!-- v4.7.4: things to come back to, and whether the score has been right so far -->
+      <div id="roadmapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-start justify-between gap-4 flex-wrap">
+          <div class="max-w-3xl">
+            <h2 class="text-base font-semibold text-slate-900">งานที่ต้องกลับมาทำ</h2>
+            <p class="text-xs text-slate-500 mt-1">หน้าแรกจะเตือนตั้งแต่ 7 วันก่อนถึงกำหนด จนกว่าจะกดว่าทำแล้ว · กดปุ่มปฏิทินเพื่อให้มือถือเตือนด้วย</p>
+          </div>
+          <button id="roadmapIcsBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ดาวน์โหลดไฟล์ปฏิทิน (.ics)</button>
+        </div>
+        <div id="roadmapList" class="rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
+      </div>
+
+      <div id="scoreEvalCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="max-w-3xl">
+          <h2 class="text-base font-semibold text-slate-900">คะแนนใช้ได้จริงไหม</h2>
+          <p class="text-xs text-slate-500 mt-1">บอทเทียบคะแนนที่เก็บไว้ทุกเดือนกับผลตอบแทนที่เกิดขึ้นหลังจากนั้น เฉพาะกองที่ตามดัชนีเดียวกันและค่าเงินแบบเดียวกัน</p>
+        </div>
+        <div id="scoreEvalBox"></div>
+      </div>
+
       <div id="agentHqCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
         <div class="flex items-start justify-between gap-4 flex-wrap">
           <div class="max-w-3xl">
@@ -1234,7 +1256,7 @@
       const conf = f.data_confidence_pct ?? 0;
       const elig = f.eligibility || (f.verdict === "HARD_FAIL" ? "HARD_FAIL" : "ELIGIBLE");
       const thin = f.verdict === "INCOMPLETE";
-      const qCls = (q == null || thin) ? "badge-nodata" : (q >= V401.passMin ? "badge-pass" : "badge-caution");
+      const qCls = (q == null || thin) ? "badge-nodata" : (q >= V401.passMin || (f.verdict_v4 && f.verdict === "PASS") ? "badge-pass" : "badge-caution");
       const qLabel = q == null ? "Q -" : (thin ? `Q ${qText(f, 0)}?` : `Q ${qText(f, 1)}`);
       const confChip = conf > 0 && conf < 100
         ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ความครบถ้วนของข้อมูลที่ใช้คำนวณ Quality Score">ข้อมูล ${conf}%</span>`
@@ -1346,7 +1368,7 @@
     const BACKUP_FORMAT = "tf12g-backup";
     const BACKUP_KEYS = ["tf12g_holdings_v31", "tf12g_dca_v3", "tf12g_portfolio_mode_v1", "tf12g_builder_v2", "tf12g_builder_base_v1",
       "tf12g_bundles_v1", "tf12g_custom_combo_v1", "tf12g_combiner_mode_v1", "tf12g_eclass_cost_v1", "tf12g_checks_v3",
-      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012", "tf12g_port_target_v1"];
+      "tf12g_playbook_v3", "tf12g_custom_news_v3", "tf12g_data_notice_v4012", "tf12g_port_target_v1", "tf12g_roadmap_done_v1"];
     const isPlainObj = v => !!v && typeof v === "object" && !Array.isArray(v);
     const numOrNull = v => (v === null || v === undefined ? null : (Number.isFinite(Number(v)) && typeof v !== "boolean" && v !== "" ? Number(v) : NaN));
     const str = (v, n) => String(v ?? "").slice(0, n);
@@ -1397,6 +1419,7 @@
         id: str(n.id, 60), title: str(n.title, 300), category: str(n.category, 30), url: str(n.url, 500), source: str(n.source, 80),
         date: str(n.date, 30), summary: str(n.summary, 1000), impact: str(n.impact, 500), code: n.code ? str(n.code, 60) : undefined,
         type: n.type ? str(n.type, 40) : undefined })) : undefined,
+      tf12g_roadmap_done_v1: v => (isPlainObj(v) ? Object.fromEntries(Object.entries(v).slice(0, 100).map(([k, x]) => [str(k, 60), str(x, 10)])) : undefined),
       tf12g_data_notice_v4012: v => (typeof v === "boolean" ? v : undefined),
       tf12g_port_target_v1: v => cleanPortTarget(v) || undefined
     };
@@ -1516,6 +1539,7 @@
       const noNav = !out.nav_date && !!out.fund_status;
       if (noNav && !out.incomplete_reason) out.incomplete_reason = out.diag_nav?.rows_project
         ? "SEC ไม่มี NAV ของคลาสนี้ (คลาสอาจยังไม่เปิดขาย/ยังไม่มีผู้ถือ)" : "ยังไม่มี NAV จาก SEC (กองเปิดใหม่)";
+      if (out.verdict_v4) return out;                 // v4.7.4: formula v5 is live — its PASS line has a buffer, so keep the bot's verdict
       out.verdict = out.eligibility === "HARD_FAIL" ? "HARD_FAIL"
         : (noNav || q == null || conf < V401.minConf) ? "INCOMPLETE"
         : (q >= V401.passMin ? "PASS" : "CAUTION");
@@ -2362,7 +2386,7 @@
           ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}${d.status === "TD_SUSPECT" ? " — บวกเกิน +1.5%/ปี ผิดปกติสำหรับกองดัชนี (ดัชนี/ค่าเงินที่ใช้เทียบอาจไม่ตรง) จึงถูกหักคะแนน" : ""}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
             : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
-              : d.method === "short_history" ? "กองอายุ < 3 ปี — ไม่นับ (ถ่วงน้ำหนักใหม่)"
+              : d.method === "short_history" ? "กองอายุ < 3 ปี — นับเป็นค่ากลาง"
               : d.method === "anomaly" ? "ค่าผิดปกติ — ไม่นับ" : "เทียบเกณฑ์หมวด (กลุ่มเทียบไม่พอ)"})`],
           ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["aum", "AUM / สภาพคล่อง", d => d.raw != null ? `${Number(d.raw).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ลบ.` : "รอข้อมูล"]
@@ -2376,7 +2400,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">${qualityBadgeHtml(f)}<span class="text-[11px] text-slate-500">ความครบถ้วน ${f.data_confidence_pct ?? 0}%</span></div>
           </div>
           ${hfList}
-          ${f.verdict === "INCOMPLETE" ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600"><strong>ข้อมูลไม่พอ:</strong> ${escapeHtml(f.incomplete_reason || `ข้อมูลครบ ${f.data_confidence_pct ?? 0}% (ต้อง ≥ ${V401.minConf}%)`)} — คะแนนนี้ยังไม่ใช้จัดอันดับ</div>` : ""}
+          ${f.verdict === "INCOMPLETE" ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600"><strong>ข้อมูลไม่พอ:</strong> ${escapeHtml(f.incomplete_reason || `ข้อมูลครบ ${f.data_confidence_pct ?? 0}% (ต้อง ≥ ${V401.minConf}%)`)} — คะแนนนี้ยังไม่ใช้จัดอันดับ${youngFundNote(f) ? `<div class="mt-1">${escapeHtml(youngFundNote(f))}</div>` : ""}</div>` : ""}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             ${dims.map(([k, label, fmt]) => {
               const d = qb[k] || { score: null, weight: 0, status: "NO_DATA" };
@@ -2394,6 +2418,7 @@
               `;
             }).join("")}
           </div>
+          ${v5Note(f) ? `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600">${escapeHtml(v5Note(f))}</div>` : ""}
         `;
       }
 
@@ -2562,7 +2587,7 @@
       if (tabId === "screener") renderScreener();
       if (tabId === "compare") renderCompare();
       if (tabId === "news") renderStructuralNews();
-      if (tabId === "system") { renderSystemFlow(); renderGateGuide(); loadAgentHq(false); }
+      if (tabId === "system") { renderSystemFlow(); renderGateGuide(); renderRoadmap(); renderScoreEval(); loadAgentHq(false); }
     }
 
     // ---- v4.0.6 helpers
@@ -3169,6 +3194,116 @@
       if (more) { more.classList.toggle("hidden", shown.length <= 8); more.textContent = moveState.showAll ? "ย่อรายการ" : `แสดงทั้งหมด ${shown.length} กอง`; }
       return { range, all, shown, alerts };
     }
+    // ---------------------------------------------------------------- v4.7.4: follow-ups by date, score check, formula v5 (shadow)
+    const ROADMAP_DONE_KEY = "tf12g_roadmap_done_v1";
+    const thDate = iso => { const d = new Date(`${iso}T00:00:00+07:00`); return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric" }); };
+    const ictToday = (now = new Date()) => new Date(now.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+    const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400e3);
+    function youngFundNote(f) {                     // under 1 year: TD and peer figures cannot exist yet
+      const reg = String(f?.regis_date || "").slice(0, 10);
+      if (f?.verdict !== "INCOMPLETE" || !/^\d{4}-\d{2}-\d{2}$/.test(reg)) return "";
+      const y1 = new Date(`${reg}T00:00:00Z`); y1.setUTCFullYear(y1.getUTCFullYear() + 1);
+      if (ictToday() >= y1.toISOString().slice(0, 10)) return "";
+      const d = new Date(Date.UTC(y1.getUTCFullYear(), y1.getUTCMonth() + 1, 1));
+      return `กองใหม่ (จดทะเบียน ${thDate(reg)}) — ต้องครบ 1 ปีก่อนจึงมี TD และผลตอบแทนเทียบกลุ่ม คาดว่าได้ป้ายจริงราว ${d.toLocaleDateString("th-TH", { timeZone: "UTC", month: "short", year: "numeric" })}`;
+    }
+    function v5Note(f) {
+      const v = f?.v5;
+      if (!v || v.score == null || f.quality_score == null || f.verdict === "HARD_FAIL" || f.verdict_v4) return "";
+      if (Math.abs(v.score - f.quality_score) < 0.05 && v.verdict === f.verdict) return "";
+      const why = v.mdd_group ? ` · MDD เทียบกับ${v.mdd_group.startsWith("กลุ่ม") ? "" : " "}${v.mdd_group} ช่วง 3 ปีล่าสุด (${v.mdd}% / ค่ากลาง ${v.mdd_median}%)` : "";
+      return `สูตรรุ่นถัดไป (v5 กำลังทดลอง ยังไม่มีผลกับป้าย): ${Number(v.score).toFixed(1)} ${VERDICT_TH[v.verdict] || v.verdict}${why}`;
+    }
+    function roadmapModel(today = ictToday()) {
+      const done = safeGetStorage(ROADMAP_DONE_KEY, {}) || {};
+      const byCode = Object.fromEntries((state.universe?.funds || []).map(f => [normCode(f.code), f]));
+      const held = new Set((state.holdings || []).map(h => normCode(h.code)));
+      return (state.roadmap?.items || []).filter(x => x?.id && /^\d{4}-\d{2}-\d{2}$/.test(x.due || "")).map(x => {
+        const watch = (x.watch || []).map(code => { const f = byCode[normCode(code)]; return { code, found: !!f, td: f?.td_pct ?? null, period: f?.td_period || null }; });
+        const ready = watch.length > 0 && watch.every(w => w.td != null);
+        const days = dayDiff(today, x.due);
+        const isDone = !!done[x.id], skipped = !!x.skip_when_ready && ready;
+        const mine = !watch.length || watch.some(w => held.has(normCode(w.code)));
+        return { ...x, watch, ready, days, done: isDone, skipped, alert: !isDone && !skipped && days <= 7 && mine };
+      }).sort((a, b) => a.due.localeCompare(b.due));
+    }
+    const roadmapWhen = x => x.days > 0 ? `อีก ${x.days} วัน` : x.days === 0 ? "วันนี้" : `เลยมา ${-x.days} วัน`;
+    function roadmapBody(x) {
+      const chips = x.watch.map(w => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${w.td == null ? "badge-nodata" : "badge-info"}">${escapeHtml(w.code)}: ${w.td == null ? "รอข้อมูล" : `TD ${w.td > 0 ? "+" : ""}${Number(w.td).toFixed(2)}% (${escapeHtml(w.period || "-")})`}</span>`).join(" ");
+      return `<ul class="text-xs space-y-0.5">${(x.steps || []).map(t => `<li class="sys-rule">${escapeHtml(t)}</li>`).join("")}</ul>${chips ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : ""}`;
+    }
+    function renderRoadmap() {
+      const items = roadmapModel();
+      const box = document.getElementById("roadmapAlert"), due = items.filter(x => x.alert);
+      if (box) {
+        box.hidden = !due.length;
+        box.innerHTML = due.map(x => `<div role="status" class="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 p-4 space-y-2">
+            <div class="flex items-start justify-between gap-3 flex-wrap"><strong class="text-sm">${escapeHtml(x.title)} — ${roadmapWhen(x)}</strong>
+              <button type="button" data-roadmap-done="${escapeHtml(x.id)}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ทำแล้ว</button></div>
+            ${roadmapBody(x)}</div>`).join("");
+      }
+      const list = document.getElementById("roadmapList");
+      if (list) list.innerHTML = items.length ? items.map(x => `<div class="p-4 flex flex-col sm:flex-row sm:items-start gap-3">
+          <div class="min-w-0 flex-1 space-y-1.5"><div class="flex items-center gap-2 flex-wrap">
+              <span class="mono-num text-sm font-semibold text-slate-900">${thDate(x.due)}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${x.done || x.skipped ? "badge-pass" : x.days <= 7 ? "badge-caution" : "badge-nodata"}">${x.done ? "ทำแล้ว" : x.skipped ? "ไม่ต้องทำ — ข้อมูลครบแล้ว" : roadmapWhen(x)}</span></div>
+            <div class="text-sm font-semibold text-slate-900">${escapeHtml(x.title)}</div>
+            <div class="text-slate-700 space-y-1.5">${roadmapBody(x)}</div></div>
+          ${x.skipped ? "" : `<button type="button" data-roadmap-done="${escapeHtml(x.id)}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap">${x.done ? "ยังไม่ได้ทำ" : "ทำแล้ว"}</button>`}
+        </div>`).join("") : `<div class="p-4 text-xs text-slate-600">ไม่มีรายการ (อ่าน config/roadmap.json ไม่ได้)</div>`;
+      return items;
+    }
+    function toggleRoadmapDone(id) {
+      const done = safeGetStorage(ROADMAP_DONE_KEY, {}) || {};
+      if (done[id]) delete done[id]; else done[id] = ictToday();
+      safeSetStorage(ROADMAP_DONE_KEY, done);
+      renderRoadmap();
+    }
+    function roadmapIcs(items = roadmapModel()) {     // 09:00 Thai time, alarm at the start
+      const esc = t => String(t).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+      const fold = l => { let out = "", n = 0; for (const ch of l) { const c = ch.codePointAt(0), b = c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4; if (n + b > 73) { out += "\r\n "; n = 1; } out += ch; n += b; } return out; };
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//thai-fund-12gate//roadmap//TH"];
+      items.filter(x => !x.done && !x.skipped && x.days >= 0).forEach(x => {
+        const d = x.due.replace(/-/g, "");
+        lines.push("BEGIN:VEVENT", `UID:${x.id}@thai-fund-12gate`, `DTSTAMP:${d}T000000Z`, `DTSTART:${d}T020000Z`, `DTEND:${d}T023000Z`,
+          `SUMMARY:${esc(x.title)}`, `DESCRIPTION:${esc((x.steps || []).join("\n"))}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(x.title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+      });
+      return lines.concat("END:VCALENDAR").map(fold).join("\r\n") + "\r\n";
+    }
+    function downloadRoadmapIcs() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([roadmapIcs()], { type: "text/calendar;charset=utf-8" }));
+      a.download = "thai-fund-12gate.ics";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    const EVAL_TH = {
+      v4: { COLLECTING: ["badge-nodata", "ยังเก็บข้อมูล"], WORKS: ["badge-pass", "คะแนนสูงทำได้ดีกว่าจริง"], NOT_PROVEN: ["badge-caution", "ยังพิสูจน์ไม่ได้"] },
+      v5: { COLLECTING: ["badge-nodata", "ยังเก็บข้อมูล"], V5_BETTER: ["badge-pass", "v5 ดีกว่า"], V4_BETTER: ["badge-caution", "v4 ดีกว่า"], NO_CLEAR_WINNER: ["badge-caution", "ยังแยกไม่ออก"] }
+    };
+    function renderScoreEval() {
+      const box = document.getElementById("scoreEvalBox");
+      if (!box) return;
+      const d = state.scoreEval, s = d?.summary || {}, need = s.months_needed ?? state.rules?.quality_score_v5?.eval?.min_months ?? 5;
+      const rho = x => x == null ? "-" : `${x > 0 ? "+" : ""}${Number(x).toFixed(2)}`;
+      const row = (label, kind, res, n) => { const [c, t] = EVAL_TH[kind][res] || EVAL_TH[kind].COLLECTING; return `<div class="rounded-xl border border-slate-200 p-4 space-y-2"><div class="text-sm font-semibold text-slate-900">${label}</div>
+          <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${c}">${t}</span><div class="text-xs text-slate-600">มีข้อมูล ${n} จาก ${need} เดือนที่ต้องใช้</div></div>`; };
+      const funds = (state.universe?.funds || []).filter(f => f.v5 && f.verdict !== "HARD_FAIL");
+      const flips = funds.filter(f => f.v5.verdict !== f.verdict).length;
+      const live = funds.some(f => f.verdict_v4);
+      box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${row("คะแนนปัจจุบัน (สูตร v4)", "v4", s.v4_result, s.months_v4 || 0)}${row("สูตรรุ่นถัดไป (v5) เทียบกับ v4", "v5", s.v5_result, s.months_both || 0)}</div>
+        ${(d?.monthly || []).length ? `<div class="overflow-x-auto rounded-xl border border-slate-200 mt-3"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="px-3 py-2">คะแนนของเดือน</th><th class="px-3 py-2">ผลตอบแทนถึง</th><th class="px-3 py-2">v4</th><th class="px-3 py-2">v5</th><th class="px-3 py-2">จำนวนกอง</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${d.monthly.map(m => `<tr><td class="px-3 py-2 mono-num">${escapeHtml(m.month)}</td><td class="px-3 py-2 mono-num">${escapeHtml(m.end)}</td><td class="px-3 py-2 mono-num">${rho(m.v4?.rho)}</td><td class="px-3 py-2 mono-num">${rho(m.v5?.rho)}</td><td class="px-3 py-2 mono-num">${Number(m.v4?.funds || 0)}</td></tr>`).join("")}</tbody></table></div>
+          <p class="text-xs text-slate-500 mt-2">+1 = เรียงอันดับถูกทั้งหมด · 0 = ไม่บอกอะไรเลย · ติดลบ = เรียงกลับด้าน</p>` : `<p class="text-xs text-slate-600 mt-3">ตัวเลขเดือนแรกจะขึ้นต้นเดือน ก.พ. 2570 (คะแนนเดือน ธ.ค. เทียบกับผลตอบแทนเดือน ม.ค.)</p>`}
+        ${funds.length ? `<p class="text-xs text-slate-600 mt-3">${live ? "ตอนนี้ใช้สูตร v5 แล้ว" : `v5 คำนวณคู่ขนานทุกวัน แต่ยังไม่มีผลกับป้าย · วันนี้ถ้าใช้ v5 ป้ายจะต่างจากเดิม ${flips} กอง`} · v5 เทียบ MDD พันธบัตรตามอายุ, วัด TD ช่วง 1 ปีเท่ากันทุกกอง, และ PASS หลุดเมื่อต่ำกว่า 68</p>` : ""}`;
+    }
+    async function loadRoadmapAndEval() {
+      const get = async u => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+      [state.roadmap, state.scoreEval] = await Promise.all([get("./config/roadmap.json"), get("./data/score_eval.json")]);
+      renderRoadmap(); renderScoreEval();
+    }
+
     async function loadMonthSnapshot() {
       const month = String(state.universe?.last_sync || "").slice(0, 7);
       if (!/^\d{4}-\d{2}$/.test(month)) return null;
@@ -5589,6 +5724,7 @@
       startHudClock();
       renderPortfolio();
       renderAll();
+      if (loadedLive) loadRoadmapAndEval();    // v4.7.4
       if (loadedLive) loadMonthSnapshot();     // v4.7.3: month-to-date score moves
     }
 
@@ -5717,6 +5853,9 @@
         renderScoreMoves();
         return;
       }
+      const rdone = e.target.closest("[data-roadmap-done]");
+      if (rdone) { toggleRoadmapDone(rdone.dataset.roadmapDone); return; }
+      if (e.target.closest("#roadmapIcsBtn")) { downloadRoadmapIcs(); return; }
       if (e.target.closest("#scoreMoveMore")) { moveState.showAll = !moveState.showAll; renderScoreMoves(); return; }
       const ptBtn = e.target.closest(".port-target-btn");
       if (ptBtn) {
@@ -6243,6 +6382,7 @@
       portTargetMix,
       rebalancePath,
       renderScoreMoves,
+      roadmapModel, renderRoadmap, roadmapIcs, renderScoreEval, youngFundNote, v5Note,
       scoreMoves,
       moveDriverText,
       moveState,

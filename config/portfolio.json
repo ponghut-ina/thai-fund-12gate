@@ -2,8 +2,9 @@
   "_privacy_note": "ไฟล์นี้อยู่ใน repo สาธารณะ — เก็บแค่รหัสกองที่ต้องติดตาม ห้ามใส่ยอดเงินจริง (กรอกยอดในหน้าเว็บ ระบบเก็บใน localStorage ของเบราว์เซอร์เท่านั้น)",
   "owner_profile": "Thai 7+ Year DCA Core-Satellite & Tax-Saving Portfolio",
   "target_allocation": {
-    "equity_pct": 70,
-    "bond_pct": 30,
+    "equity_pct": 75,
+    "bond_pct": 15,
+    "gold_pct": 10,
     "rebalance_band_pct": 5,
     "review_months": [
       "June",
@@ -11,38 +12,40 @@
     ]
   },
   "dca_2027_plan": {
-    "equity_only_split": {
-      "SCBWORLD(E)": 60,
-      "KKP US500-UH-E": 40
-    },
     "pause_when_bond_overweight": [
-      "KKP INRMF"
+      "KKP GB THAI ESG"
     ]
   },
   "tracked_core_funds": [
     {
-      "code": "SCBWORLD(E)",
+      "code": "TLWORLD-X",
+      "amc": "TALIS",
+      "role": "Core Global Equity Index (Unhedged)",
+      "asset_bucket": "EQUITY"
+    },
+    {
+      "code": "KKP PGE RMF-UH",
+      "amc": "KKPAM",
+      "role": "RMF Global Equity (Unhedged)",
+      "asset_bucket": "EQUITY"
+    },
+    {
+      "code": "SCBTP(ThaiESGA)",
       "amc": "SCBAM",
-      "role": "Core Global Equity Index",
+      "role": "Thai ESG Equity",
       "asset_bucket": "EQUITY"
-    },
-    {
-      "code": "KKP US500-UH-E",
-      "amc": "KKPAM",
-      "role": "Core US Equity Index (Unhedged)",
-      "asset_bucket": "EQUITY"
-    },
-    {
-      "code": "KKP INRMF",
-      "amc": "KKPAM",
-      "role": "Bond Buffer (RMF)",
-      "asset_bucket": "BOND"
     },
     {
       "code": "KKP GB THAI ESG",
       "amc": "KKPAM",
-      "role": "2026 Tax-Saving Bond Base (Thai ESG)",
+      "role": "Thai ESG Government Bond",
       "asset_bucket": "BOND"
+    },
+    {
+      "code": "SCBGOLDE",
+      "amc": "SCBAM",
+      "role": "Gold",
+      "asset_bucket": "GOLD"
     }
   ]
 }

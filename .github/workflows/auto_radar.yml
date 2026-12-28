@@ -101,6 +101,11 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_structural_news.py --mode live
 
+      # v4.7.4: เทียบคะแนนใน snapshot รายเดือนกับผลตอบแทนที่เกิดขึ้นจริงหลังจากนั้น (รายงานอย่างเดียว)
+      - name: Check scores against later returns (best-effort)
+        continue-on-error: true
+        run: python scripts/evaluate_scores.py
+
       - name: Commit & push data
         env:
           MODE: ${{ steps.mode.outputs.run_mode }}
@@ -112,6 +117,7 @@ jobs:
           if [ -f data/structural_signals.json ]; then git add data/structural_signals.json; fi
           if [ -f data/quant_matrix.json ]; then git add data/quant_matrix.json; fi
           if [ -f data/nav_monthly_cache.json ]; then git add data/nav_monthly_cache.json; fi
+          if [ -f data/score_eval.json ]; then git add data/score_eval.json; fi
           if [ -d data/snapshots ]; then git add data/snapshots; fi
           if git diff --staged --quiet; then
             echo "No data changes to commit."

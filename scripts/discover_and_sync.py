@@ -1706,6 +1706,10 @@ def perf_metrics(perf, max_years=None):
             res["td_pct"] = round(f - b, 2)
             res["td_period"] = p
             break
+    by_period = {p: round(ok("fund", p) - ok("bench", p), 2) for p in ("1y", "3y", "5y")
+                 if ok("fund", p) is not None and ok("bench", p) is not None}
+    if by_period:
+        res["td_by_period"] = by_period           # v4.7.4: every period, for the v5 formula (one common period)
     for p in ("3y", "5y", "1y"):
         if p in perf["pctl"] and (max_years is None or PERIOD_YEARS.get(p, 0) <= max_years):
             res["peer_percentile"] = perf["pctl"][p]
@@ -2182,7 +2186,7 @@ def build_demo(overrides: Overrides, today_iso):
 # /factsheet/dividend-policy for every project, which silently blanked 233 funds). Kept values are marked
 # perf_carried_since and dropped after PERF_CARRY_MAX_DAYS so a fund whose factsheet really lost them doesn't keep
 # stale numbers forever.
-PERF_CARRY_KEYS = ("td_pct", "td_period", "peer_diff_pct", "peer_period", "peer_percentile", "peer_percentile_period")
+PERF_CARRY_KEYS = ("td_pct", "td_period", "td_by_period", "peer_diff_pct", "peer_period", "peer_percentile", "peer_percentile_period")
 PERF_CARRY_MAX_DAYS = 120
 
 
@@ -2250,6 +2254,7 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         "quality_score", "data_confidence_pct", "quality_breakdown", "e_class_cap_thb",
         "gate_verdict", "quality_status", "mdd_peer_group", "mdd_peer_n", "mdd_peer_median", "mdd_short_history", "mdd_anomaly",
         "ter_est_pct", "ter_est_from", "ter_est_kind", "quality_lower_bound", "incomplete_reason",
+        "v5", "quality_score_v4", "verdict_v4",
     )
     for f in funds:
         f = undo_override(dict(f))
@@ -2303,6 +2308,8 @@ def finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, mode, tod
         if not has_manual_cat and f.get("category") in ("GLOBAL_US_INDEX", "REGIONAL_INDEX"):
             f["category"] = index_category(f, rules)
 
+        if f.get("pinned_as") not in pins.codes:      # v4.7.4: removed from portfolio.json -> no longer a portfolio fund
+            f.pop("pinned_as", None)
         pin = f.get("pinned_as") or pins.match(f.get("proj_id"), f.get("sec_fund_class_name"), f.get("code"))
         if not pin and f.get("override_key") in pins.codes:
             pin = f["override_key"]
@@ -2790,7 +2797,7 @@ def load_dotenv():
 
 SNAPSHOT_FIELDS = ("code", "proj_id", "category", "share_class", "fx_class", "verdict", "quality_score",
                    "data_confidence_pct", "all_in_cost_pct", "ter_pct", "master_ter_pct", "td_pct", "max_dd_5y_pct",
-                   "aum_thb_m", "nav", "nav_date")
+                   "aum_thb_m", "nav", "nav_date", "overlap_profile")
 
 
 def write_monthly_snapshot(data_dir: Path, payload: dict, today=None):
@@ -2808,7 +2815,8 @@ def write_monthly_snapshot(data_dir: Path, payload: dict, today=None):
         "last_sync": payload.get("last_sync"),
         "fields": list(SNAPSHOT_FIELDS),
         "funds": [{**{k: f.get(k) for k in SNAPSHOT_FIELDS},
-                   "quality_parts": {d: e.get("score") for d, e in (f.get("quality_breakdown") or {}).items() if isinstance(e, dict)} or None}
+                   "quality_parts": {d: e.get("score") for d, e in (f.get("quality_breakdown") or {}).items() if isinstance(e, dict)} or None,
+                   "v5_score": (f.get("v5") or {}).get("score"), "v5_verdict": (f.get("v5") or {}).get("verdict")}
                   for f in payload.get("funds") or []],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -2907,6 +2915,10 @@ def main():
 
     funds = finalize(funds, rules, overrides, pins, prev_by_uid, prev_by_norm, effective, today_iso, today=today,
                      perf_seed=load_perf_seed())
+
+    import score_v5  # noqa: E402  (v4.7.4: next formula, calculated beside the frozen one)
+    v5_mode = score_v5.attach_v5(funds, prev_funds, rules, load_json(data_dir / "nav_monthly_cache.json", default={}) or {}, today)
+    print(f"[OK] formula v5: {v5_mode or 'off'}")
 
     if args.mode != "rescore" and effective in LIVE_MODES:
         problems = check_sanity(funds, stats, prev_funds, prev_mode, pins, rules)

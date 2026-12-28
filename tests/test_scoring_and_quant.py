@@ -157,7 +157,8 @@ class TestPhase1ScoringAndFixes(unittest.TestCase):
         self.assertTrue(str(doc["schema_version"]).startswith("4."), doc["schema_version"])
         funds = doc["funds"]
         self.assertGreaterEqual(len(funds), 300)   # grows with every discover run
-        self.assertEqual(sum(1 for f in funds if f.get("in_portfolio")), 4)
+        # size follows config/portfolio.json from the next bot run (exact match is checked in test_v474.py)
+        self.assertGreaterEqual(sum(1 for f in funds if f.get("in_portfolio")), 1)
 
         for f in funds:
             self.assertIn(f["peer_bucket"], ("EQUITY", "BOND", "BALANCED", "GOLD"))
