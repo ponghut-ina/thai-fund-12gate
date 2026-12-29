@@ -1,0 +1,23 @@
+name: Telegram test message
+
+# v4.10.0: กด Run workflow เพื่อส่งข้อความทดสอบเข้า Telegram โดยไม่ดึงข้อมูลใหม่ (ใช้เวลาไม่ถึงนาที)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send one test message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/notify_telegram.py --test

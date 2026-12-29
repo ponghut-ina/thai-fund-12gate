@@ -61,6 +61,10 @@ jobs:
           echo "run_mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "Mode: $MODE"
 
+      # v4.10.0: เก็บข้อมูลก่อนซิงก์ไว้เทียบว่ารอบนี้มีอะไรใหม่ (ใช้ทำข้อความ Telegram)
+      - name: Keep the data from before this sync
+        run: cp -r data "$RUNNER_TEMP/data_before"
+
       # ถ้า key ผิด / API ล่ม / ข้อมูลผิดปกติ สคริปต์จะ exit != 0 -> job fail -> ไม่ commit/push
       # (GitHub จะส่งอีเมลแจ้ง workflow failed ให้เจ้าของ repo)
       - name: Run SEC Open Data v2 discovery & 12-Gate engine
@@ -77,7 +81,7 @@ jobs:
           if [ -z "${SEC_API_KEY:-}" ]; then
             echo "::notice::SEC_API_KEY secret not set — script will use demo baseline (and refuse to overwrite live data)."
           fi
-          python scripts/discover_and_sync.py "${ARGS[@]}"
+          python scripts/discover_and_sync.py "${ARGS[@]}" 2>&1 | tee "$RUNNER_TEMP/sync.log"
 
       - name: Build Quant Matrix (Monthly NAV)
         continue-on-error: ${{ steps.mode.outputs.run_mode != 'quant-backfill' }}
@@ -131,3 +135,21 @@ jobs:
           done
           echo "::error::Push failed after 3 attempts"
           exit 1
+
+      # v4.10.0: ส่งสรุปเข้า Telegram ของเจ้าของ (ไม่ได้ตั้ง Secret = ข้าม) · ส่งไม่สำเร็จไม่ทำให้รอบนี้ล้ม
+      - name: Telegram summary (best-effort)
+        if: success() && steps.mode.outputs.run_mode != 'quant-backfill'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/notify_telegram.py --before "$RUNNER_TEMP/data_before"
+
+      - name: Telegram alert when the run failed (best-effort)
+        if: failure() || cancelled()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python scripts/notify_telegram.py --failed "$RUNNER_TEMP/sync.log"
