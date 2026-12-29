@@ -169,3 +169,21 @@ def test_unexpected_error_never_shows_the_token():
         assert "bad token" not in str(e)
     else:
         raise AssertionError("must raise")
+
+
+HEADINGS = ["ถึงเวลาทำ", "ผลประเมินกองในพอร์ตเปลี่ยน", "ราคาต่อหน่วย", "ข่าวและการเปลี่ยนแปลงของกอง", "กองอื่นที่เพิ่งผ่านเกณฑ์"]
+
+
+def test_every_heading_is_always_there(tmp_path):
+    f = [_fund("MY-A", in_portfolio=True)]
+    b, a = _dirs(tmp_path, f, f)
+    text, important, news = n.build_summary(b, a, CFG, {"items": [{"title": "X", "due": "2027-04-19"}, {"title": "Y", "due": "2027-03-22"}, {"title": "old", "due": "2026-01-01"}]})
+    at = [text.index(f"<b>{h}</b>") for h in HEADINGS]
+    assert at == sorted(at) and text.count("วันนี้ไม่มี") == 4 and "นัดถัดไป 22 มี.ค. 2570" in text
+    assert not important and not news            # an empty heading must not make a sound or count as news
+
+
+def test_heading_with_news_does_not_say_none(tmp_path):
+    b, a = _dirs(tmp_path, [_fund("MY-A", in_portfolio=True), _fund("B")], [_fund("MY-A", in_portfolio=True), _fund("B", verdict="PASS", quality_score=72.0)])
+    text = n.build_summary(b, a, CFG, {})[0]
+    assert text.count("วันนี้ไม่มี") == 3 and "กองอื่นที่เพิ่งผ่านเกณฑ์</b> (ไม่ใช่คำแนะนำให้ซื้อ)" in text

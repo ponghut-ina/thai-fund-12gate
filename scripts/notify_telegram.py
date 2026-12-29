@@ -158,9 +158,19 @@ def news_lines(before, after, cfg):
     return lines, any(x.get("relevance") == "PORTFOLIO" for x in fresh)
 
 
+def next_task(items, today):
+    due = min((d for d in (to_date(x.get("due")) for x in items or []) if d and d > today), default=None)
+    return f" (นัดถัดไป {thai_date(due, True)})" if due else ""
+
+
+def section(title, lines, note="", none=""):
+    """v4.10.2: every heading is always there, so an empty one reads as "checked, nothing today" and not as missing."""
+    return [f"<b>{title}</b>{note}"] + lines if lines else [f"<b>{title}</b>: วันนี้ไม่มี{none}"]
+
+
 def fit(head, blocks, foot):
     """Join the blocks; when too long, drop whole lines from the last block up so no tag is ever cut in half."""
-    blocks = [list(b) for b in blocks if len(b) > 1]
+    blocks = [list(b) for b in blocks if b]
     cut = False
     while True:
         text = "\n\n".join([head] + ["\n".join(b) for b in blocks] + (["ข้อความยาวเกิน ดูที่เหลือในเว็บ"] if cut else []) + [foot])
@@ -190,11 +200,11 @@ def build_summary(before_dir, after_dir, cfg, roadmap, test=False):
     head = (f"<b>{'ทดสอบ Telegram สำเร็จ' if test else 'กองทุนของฉัน'}</b> · ข้อมูลรอบ {thai_date(today, True)}")
     if not moved and not test:
         head += "\nยังไม่มีราคาใหม่ของกองในพอร์ต"
-    passed_block = ["<b>กองอื่นที่เพิ่งผ่านเกณฑ์</b> (ไม่ใช่คำแนะนำให้ซื้อ)"]
-    if passed:
-        passed_block.append(" · ".join(passed[:5]) + (f" และอีก {len(passed) - 5} กอง" if len(passed) > 5 else ""))
-    text = fit(head, [["<b>ถึงเวลาทำ</b>"] + tasks, ["<b>ผลประเมินกองในพอร์ตเปลี่ยน</b>"] + mine, ["<b>ราคาต่อหน่วย</b>"] + nav,
-                      ["<b>ข่าวและการเปลี่ยนแปลงของกอง</b>"] + news, passed_block], link(cfg["web_url"], "เปิดเว็บ"))
+    passed_line = [" · ".join(passed[:5]) + (f" และอีก {len(passed) - 5} กอง" if len(passed) > 5 else "")] if passed else []
+    text = fit(head, [section("ถึงเวลาทำ", tasks, none=next_task((roadmap or {}).get("items"), today)),
+                      section("ผลประเมินกองในพอร์ตเปลี่ยน", mine), section("ราคาต่อหน่วย", nav),
+                      section("ข่าวและการเปลี่ยนแปลงของกอง", news),
+                      section("กองอื่นที่เพิ่งผ่านเกณฑ์", passed_line, note=" (ไม่ใช่คำแนะนำให้ซื้อ)")], link(cfg["web_url"], "เปิดเว็บ"))
     return text, bool(tasks or mine or mine_news), bool(news or passed)
 
 

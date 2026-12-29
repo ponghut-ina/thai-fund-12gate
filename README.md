@@ -1,4 +1,4 @@
-# Thai Fund 12-Gate Monitor & Auto-Radar (v4.10.1)
+# Thai Fund 12-Gate Monitor & Auto-Radar (v4.10.2)
 
 เว็บแอปติดตามพอร์ตและสแกนกองทุนรวมไทยอัตโนมัติด้วยเกณฑ์ **v2.8 Apple-to-Apple 12-Gate**
 ทำงานแบบ Self-Updating ผ่าน GitHub Actions + **SEC Open Data API v2** + GitHub Pages (ฟรี ไม่มีค่าเซิร์ฟเวอร์)
@@ -61,6 +61,7 @@ flowchart TD
 - **ไม่มีเสียง:** ราคาต่อหน่วยของกองในพอร์ต · ข่าวกองที่เกี่ยวข้อง · กองที่เพิ่งผ่านเกณฑ์
 - **ตั้งค่า:** GitHub Secrets `TELEGRAM_BOT_TOKEN` และ `TELEGRAM_CHAT_ID` แล้วกด Actions → *Telegram test message* → Run workflow · ไม่ตั้ง = ข้าม ไม่กระทบอย่างอื่น
 - **ปรับ:** `config/telegram.json` → `send_when: "news_only"` ถ้าอยากได้เฉพาะรอบที่มีเรื่อง · `max_news` จำนวนข่าวต่อข้อความ
+- v4.10.2: ขึ้นครบ 5 หัวข้อทุกครั้ง หัวข้อที่ไม่มีเรื่องใหม่ขึ้นว่า "วันนี้ไม่มี"
 - v4.10.1: ถ้า Secret มีข้อความอื่นติดมาจะหยิบเฉพาะ token / ตัวเลขให้ ถ้าผิดรูปแบบจะบอกว่าตัวไหนผิด
 - ห้ามใส่ token หรือ chat id ในไฟล์ใด ๆ (repo สาธารณะ) · ข้อความไม่มียอดเงินในพอร์ต
 
