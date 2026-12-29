@@ -48,6 +48,8 @@ FAIL_HINTS = (
     (r"SEC API ล้มเหลว", "ติดต่อ ก.ล.ต. ไม่สำเร็จ มักเป็นปัญหาชั่วคราว รอรอบถัดไปได้"),
 )
 
+TOKEN_RE = re.compile(r"\d{6,}:[A-Za-z0-9_-]{30,}")
+CHAT_RE = re.compile(r"(?<![\d:])-?\d{5,}(?![\d:])")
 esc = lambda s: html.escape(str(s if s is not None else ""), quote=False)
 
 
@@ -228,7 +230,7 @@ def send(text, token, chat_id, silent=False, base="https://api.telegram.org", tr
                         400: "chat id ผิด หรือยังไม่ได้กด Start ที่บอท"}.get(e.code, "")
                 err += f" ({hint})" if hint else ""
                 break
-        except (OSError, ValueError) as e:
+        except Exception as e:      # the message of some errors holds the URL, and so the token: keep the type only
             err = f"network: {type(e).__name__}"
         if i < tries - 1:
             sleep(wait)
@@ -252,6 +254,15 @@ def main(argv=None):
     if not args.dry_run and not (token and chat):
         print("::notice::ยังไม่ได้ตั้ง TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID ใน GitHub Secrets — ข้ามการส่ง Telegram")
         return 1 if args.test else 0
+
+    if not args.dry_run:
+        # v4.10.1: a secret pasted with extra words or a line break still works; anything else is explained, not crashed on
+        t, c = TOKEN_RE.search(token), CHAT_RE.search(chat)
+        bad = [k for k, m in (("TELEGRAM_BOT_TOKEN", t), ("TELEGRAM_CHAT_ID", c)) if not m]
+        if bad:
+            print(f"::warning::ค่าใน GitHub Secret {' และ '.join(bad)} ไม่ถูกรูปแบบ — token ต้องเป็น ตัวเลข:ตัวอักษรยาว ๆ จาก BotFather และ chat id ต้องเป็นตัวเลข")
+            return 1
+        token, chat = t.group(), c.group()
 
     silent = False
     if args.failed is not None:

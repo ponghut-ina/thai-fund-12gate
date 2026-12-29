@@ -137,3 +137,35 @@ def test_workflow_and_config_hold_no_secret():
     assert "set -euo pipefail" in w and "tee \"$RUNNER_TEMP/sync.log\"" in w
     for f in ("config/telegram.json", "README.md", ".github/workflows/auto_radar.yml", ".github/workflows/telegram_test.yml"):
         assert not re.search(r"\b\d{8,12}:[A-Za-z0-9_-]{30,}", (ROOT / f).read_text(encoding="utf-8")), f
+
+
+GOOD = "1234567890:" + "A" * 35
+
+
+def _main(monkeypatch, token, chat):
+    sent = []
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", token)
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", chat)
+    monkeypatch.setattr(n, "send", lambda text, t, c, silent=False: sent.append((t, c)))
+    return n.main(["--test"]), sent
+
+
+def test_secret_pasted_with_extra_words_still_works(monkeypatch):
+    assert _main(monkeypatch, f"Use this token: {GOOD}\n", "CHAT ID = 987654321") == (0, [(GOOD, "987654321")])
+    assert _main(monkeypatch, GOOD, "-1001234567890")[1] == [(GOOD, "-1001234567890")]
+
+
+def test_wrong_secret_is_named_but_not_shown(monkeypatch, capsys):
+    code, sent = _main(monkeypatch, "my fund bot", "987654321")
+    out = capsys.readouterr().out
+    assert code == 1 and not sent and "TELEGRAM_BOT_TOKEN" in out and "TELEGRAM_CHAT_ID" not in out and "my fund bot" not in out
+    assert _main(monkeypatch, GOOD, GOOD)[0] == 1      # token pasted into the chat id box
+
+
+def test_unexpected_error_never_shows_the_token():
+    try:
+        n.send("hi", "12 34:bad token", "42", base="http://127.0.0.1:1", tries=1)
+    except RuntimeError as e:
+        assert "bad token" not in str(e)
+    else:
+        raise AssertionError("must raise")
