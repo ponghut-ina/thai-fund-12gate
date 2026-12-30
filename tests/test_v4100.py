@@ -62,11 +62,11 @@ def test_roadmap_is_told_once_per_mark_even_when_a_run_was_missed():
     day = datetime.date.fromisoformat
     hits, last = [], day("2027-03-01")
     for d in ("2027-03-12", "2027-03-14", "2027-03-16", "2027-03-19", "2027-03-21", "2027-03-22", "2027-03-23"):
-        if n.roadmap_lines(items, last, day(d)):
+        if n.roadmap_lines(items, last, day(d))[0]:
             hits.append(d)
         last = day(d)
     assert hits == ["2027-03-16", "2027-03-21", "2027-03-22"]
-    assert "เลยกำหนด 2 วัน" in n.roadmap_lines(items, day("2027-03-21"), day("2027-03-24"))[0]
+    assert "เลยกำหนด 2 วัน" in n.roadmap_lines(items, day("2027-03-21"), day("2027-03-24"))[0][0]
 
 
 def test_long_message_is_cut_between_lines():
@@ -146,7 +146,8 @@ def _main(monkeypatch, token, chat):
     sent = []
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", token)
     monkeypatch.setenv("TELEGRAM_CHAT_ID", chat)
-    monkeypatch.setattr(n, "send", lambda text, t, c, silent=False: sent.append((t, c)))
+    monkeypatch.setattr(n, "deliver", lambda text, pic, t, c, silent=False: sent.append((t, c)))
+    monkeypatch.setattr(n, "draw", lambda p, out: None)
     return n.main(["--test"]), sent
 
 

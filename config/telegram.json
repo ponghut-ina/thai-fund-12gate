@@ -2,6 +2,8 @@
   "_note": "v4.10.0: ตั้งค่าข้อความ Telegram · ห้ามใส่ token หรือ chat id ในไฟล์นี้ (repo สาธารณะ) ให้ใส่ใน GitHub Secrets ชื่อ TELEGRAM_BOT_TOKEN และ TELEGRAM_CHAT_ID",
   "_send_when_note": "every_run = ส่งสรุปทุกรอบ (รอบที่ไม่มีเรื่องสำคัญส่งแบบไม่มีเสียง) · news_only = ส่งเฉพาะรอบที่มีเรื่องสำคัญหรือมีข่าว · บอทล้มเหลวแจ้งเสมอ",
   "send_when": "every_run",
+  "_image_when_note": "sunday_and_important = ส่งรูปวันอาทิตย์และวันที่มีเรื่องสำคัญ · always = ทุกครั้ง · never = ไม่ส่งรูป",
+  "image_when": "sunday_and_important",
   "max_news": 6,
   "web_url": "https://ponghut-ina.github.io/thai-fund-12gate/"
 }

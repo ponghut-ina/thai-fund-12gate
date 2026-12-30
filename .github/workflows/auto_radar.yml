@@ -136,6 +136,21 @@ jobs:
           echo "::error::Push failed after 3 attempts"
           exit 1
 
+      # v4.11.0: ข้อความวันอาทิตย์เทียบราคากับสัปดาห์ก่อน — หยิบ universe.json ของรอบเมื่อสัปดาห์ก่อนจากประวัติ git
+      - name: Get last week's prices (Sundays, best-effort)
+        if: success() && steps.mode.outputs.run_mode != 'quant-backfill'
+        continue-on-error: true
+        run: |
+          if [ "$(TZ=Asia/Bangkok date +%u)" != "7" ]; then exit 0; fi
+          git fetch --quiet --shallow-since="21 days ago" origin "$GITHUB_REF_NAME"
+          OLD="$(git log -1 --format=%H --before='6 days ago' FETCH_HEAD -- data/universe.json)"
+          if [ -n "$OLD" ]; then git show "$OLD:data/universe.json" > "$RUNNER_TEMP/week.json"; fi
+
+      - name: Get the picture renderer ready (best-effort)
+        if: success() && steps.mode.outputs.run_mode != 'quant-backfill'
+        continue-on-error: true
+        run: pip install --quiet --disable-pip-version-check playwright==1.63.0
+
       # v4.10.0: ส่งสรุปเข้า Telegram ของเจ้าของ (ไม่ได้ตั้ง Secret = ข้าม) · ส่งไม่สำเร็จไม่ทำให้รอบนี้ล้ม
       - name: Telegram summary (best-effort)
         if: success() && steps.mode.outputs.run_mode != 'quant-backfill'
@@ -143,7 +158,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/notify_telegram.py --before "$RUNNER_TEMP/data_before"
+        run: python scripts/notify_telegram.py --before "$RUNNER_TEMP/data_before" --week "$RUNNER_TEMP/week.json"
 
       - name: Telegram alert when the run failed (best-effort)
         if: failure() || cancelled()

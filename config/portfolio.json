@@ -19,30 +19,35 @@
   "tracked_core_funds": [
     {
       "code": "TLWORLD-X",
+      "label_th": "หุ้นทั่วโลก",
       "amc": "TALIS",
       "role": "Core Global Equity Index (Unhedged)",
       "asset_bucket": "EQUITY"
     },
     {
       "code": "TLWORLDRMF",
+      "label_th": "หุ้นทั่วโลก (RMF)",
       "amc": "TALIS",
       "role": "RMF Global Equity (Unhedged)",
       "asset_bucket": "EQUITY"
     },
     {
       "code": "SCBTP(ThaiESGA)",
+      "label_th": "หุ้นไทย (Thai ESG)",
       "amc": "SCBAM",
       "role": "Thai ESG Equity",
       "asset_bucket": "EQUITY"
     },
     {
       "code": "KKP GB THAI ESG",
+      "label_th": "พันธบัตรไทย (Thai ESG)",
       "amc": "KKPAM",
       "role": "Thai ESG Government Bond",
       "asset_bucket": "BOND"
     },
     {
       "code": "SCBGOLDE",
+      "label_th": "ทองคำ",
       "amc": "SCBAM",
       "role": "Gold",
       "asset_bucket": "GOLD"

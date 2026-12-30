@@ -1892,6 +1892,41 @@ def apply_nav(fund, proj_data, n_classes):
         fund.pop("diag_nav", None)
 
 
+AUM_HOLD_RATIO = 0.7       # a fund does not lose 30% of its size between two syncs; when it seems to, wait for proof
+AUM_HOLD_DAYS = 7
+
+
+def hold_regressions(f, prev, today):
+    """v4.12.2: some evenings SEC returns only part of the NAV rows (2026-12-16 and 2026-12-29: whole classes or the last days
+    missing). Keep the previous values when the new ones are older, or when the project size collapses; a real collapse is
+    accepted once it has lasted AUM_HOLD_DAYS. Returns True when something was kept."""
+    if not prev:
+        return False
+    held = False
+    d0, d1 = str(prev.get("nav_date") or ""), str(f.get("nav_date") or "")
+    if prev.get("nav") and d0 and d1 < d0:
+        for k in ("nav", "nav_date", "aum_class_thb_m", "aum_thb_m", "aum_basis"):
+            f[k] = prev.get(k)
+        f.pop("diag_nav", None)
+        held = True
+    a0, a1 = prev.get("aum_thb_m"), f.get("aum_thb_m")
+    lost_classes = prev.get("aum_basis") == "sum_of_classes" and f.get("aum_basis") == "single"
+    f.pop("aum_pending", None)
+    if a0 and a1 is not None and (a1 < a0 * AUM_HOLD_RATIO or (lost_classes and a1 < a0)):
+        since = (prev.get("aum_pending") or {}).get("since") or today.isoformat()
+        try:
+            waited = (today - datetime.date.fromisoformat(since)).days
+        except ValueError:
+            waited = 0
+        if waited < AUM_HOLD_DAYS:
+            f["aum_pending"] = {"value": a1, "since": since}
+            f["aum_thb_m"], f["aum_basis"] = a0, prev.get("aum_basis")
+            held = True
+    elif held and prev.get("aum_pending"):
+        f["aum_pending"] = prev["aum_pending"]
+    return held
+
+
 def build_fund_from_sec(row, info, category, proj_data, n_classes, rules):
     cls = row.get("fund_class_name") or "main"
     name_th = info["name_th"]
@@ -2094,8 +2129,6 @@ def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None, nav_up
             print(f"[..] ดึงรายละเอียด {i}/{len(by_proj)} โครงการ (api calls={api.calls})", flush=True)
         data = fetch_project(api, eps, proj_id, today, lookbacks)
         breaker.record(data)
-        if nav_updates is not None and data.get("nav"):
-            nav_updates[proj_id] = data["nav"]
         for k in ENRICH_KEYS:
             if data.get(k):
                 hits[k] += 1
@@ -2103,13 +2136,17 @@ def discover(api, rules, pins, overrides, prev_by_uid, today, limit=None, nav_up
             stats["projects_with_errors"] += 1
             if len(stats["errors_sample"]) < 5:
                 stats["errors_sample"].append(f"{proj_id}: {data['errors'][0][:200]}")
-        n_cls = classes_per_proj.get(proj_id, 1)
+        n_cls, held = classes_per_proj.get(proj_id, 1), 0
         for uid, r, info, cat, pin in items:
             fund = build_fund_from_sec(r, info, cat, data, n_cls, rules)
+            held += hold_regressions(fund, prev_by_uid.get(uid), today)
             if pin:
                 fund["pinned_as"] = pin
             fund["sync_errors"] = data["errors"][:3] or None
             funds.append(fund)
+        stats["held_back"] = stats.get("held_back", 0) + held
+        if nav_updates is not None and data.get("nav") and not held:      # partial rows must not overwrite the monthly NAV cache
+            nav_updates[proj_id] = data["nav"]
 
     for f in carried:
         f = dict(f)
@@ -2157,20 +2194,23 @@ def refresh_daily(api, rules, prev_funds, today, nav_updates=None):
             empty_run += 0 if any_nav else 1
             if not any_nav and empty_run >= EMPTY_NAV_LIMIT:
                 raise SecApiError(f"NAV endpoint returned 0 rows for {empty_run} projects in a row that had a NAV before")
-        if nav_updates is not None and data.get("nav"):
-            nav_updates[proj_id] = data["nav"]
         if data["errors"]:
             stats["projects_with_errors"] += 1
             if len(stats["errors_sample"]) < 5:
                 stats["errors_sample"].append(f"{proj_id}: {data['errors'][0][:200]}")
-        for f in funds:
-            f = dict(f)
+        held = 0
+        for prev in funds:
+            f = dict(prev)
             before = (f.get("nav"), f.get("nav_date"))
             apply_nav(f, data, f.get("project_class_count") or len(funds))
+            held += hold_regressions(f, prev, today)
             if (f.get("nav"), f.get("nav_date")) != before:
                 stats["nav_updated"] += 1
             f["sync_errors"] = data["errors"][:3] or None
             out.append(f)
+        stats["held_back"] = stats.get("held_back", 0) + held
+        if nav_updates is not None and data.get("nav") and not held:      # partial rows must not overwrite the monthly NAV cache
+            nav_updates[proj_id] = data["nav"]
     return out, stats
 
 
@@ -2421,6 +2461,13 @@ def check_sanity(funds, stats, prev_funds, prev_mode, pins, rules):
     max_err = g.get("max_project_error_ratio", 0.2)
     if proj and err / proj > max_err:
         problems.append(f"เรียก API ล้มเหลว {err}/{proj} โครงการ (> {max_err:.0%}) ตัวอย่าง: {stats.get('errors_sample')}")
+    # v4.12.2: dozens of funds do not fail on the same evening (normal days: 0-5) — that is broken input, not news
+    if prev_mode in LIVE_MODES:
+        was = {f.get("uid"): f.get("verdict") for f in prev_funds}
+        fell = [f["code"] for f in funds if f.get("verdict") == "HARD_FAIL" and was.get(f.get("uid")) not in (None, "HARD_FAIL")]
+        limit = max(10, g.get("max_new_hard_fail_ratio", 0.03) * len(funds))
+        if len(fell) > limit:
+            problems.append(f"กองไม่ผ่านเกณฑ์พร้อมกันผิดปกติ {len(fell)} กอง (> {limit:.0f}) ตัวอย่าง: {', '.join(fell[:5])}")
     return problems
 
 
@@ -2977,6 +3024,8 @@ def main():
     print(f"[OK] mode={effective} funds={len(funds)} portfolio={sum(1 for f in funds if f['in_portfolio'])} "
           f"NO_DATA gates={n_nodata} events={len(changelog)}"
           + (f" api_calls={stats.get('api_calls')}" if stats.get("api_calls") else ""))
+    if stats.get("held_back"):
+        print(f"[WARN] SEC ส่งข้อมูลไม่ครบ {stats['held_back']} กอง — ใช้ราคา/ขนาดกองล่าสุดที่เชื่อถือได้ไปก่อน")
     if stats.get("endpoint_hits"):
         print(f"     endpoint hits: {stats['endpoint_hits']}")
     if args.dry_run:

@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Get the picture renderer ready (best-effort)
+        continue-on-error: true
+        run: pip install --quiet --disable-pip-version-check playwright==1.63.0
       - name: Send one test message
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

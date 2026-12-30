@@ -223,7 +223,8 @@
       "_note": "ถ้าข้อมูลรอบนี้ผิดปกติ สคริปต์จะ exit != 0 และไม่เขียนไฟล์ (workflow จะ fail ไม่ push)",
       "min_keep_ratio_vs_previous": 0.6,
       "max_project_error_ratio": 0.2,
-      "require_all_portfolio_funds": true
+      "require_all_portfolio_funds": true,
+      "max_new_hard_fail_ratio": 0.03
     },
     "_nav_lookback_note": "ลองหา NAV ย้อนหลัง 10 → 40 → 120 วัน (กองที่ไม่ส่ง NAV ทุกวันยังได้ขนาดกอง/AUM)"
   },
