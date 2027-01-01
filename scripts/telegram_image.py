@@ -19,10 +19,10 @@ CSS = """
 *{margin:0;box-sizing:border-box}
 body{width:1080px;background:#F5F2ED;font-family:'IBM Plex Sans Thai',sans-serif;color:#262327;padding:40px 48px 44px}
 h1{font:700 62px/1.3 'Bai Jamjuree',sans-serif;color:#3B1A3F}.dt{color:#453C48;font-size:36px;line-height:1.5}
-.hero{position:relative;margin-top:92px;min-height:290px;padding-right:470px!important;background:var(--t);border-top:12px solid var(--h);border-radius:0 20px 0 0;padding:14px 40px 52px}
+.hero{position:relative;margin-top:92px;min-height:290px;padding-right:390px!important;background:var(--t);border-top:12px solid var(--h);border-radius:0 20px 0 0;padding:14px 40px 52px}
 .hero:before{content:'วันนี้';position:absolute;top:-62px;left:0;height:56px;padding:4px 36px 0;border-radius:18px 18px 0 0;background:var(--h);color:#fff;font-size:36px;font-weight:600;line-height:1.4}
 .hero b{display:block;color:var(--h);font:700 60px/1.35 'Bai Jamjuree',sans-serif}.hero span{display:block;font-size:38px;line-height:1.5;text-wrap:balance}
-.art{position:absolute;right:30px;bottom:34px;width:440px;height:auto}
+.art{position:absolute;right:34px;bottom:32px;height:404px;width:auto}
 .sheet{position:relative;margin-top:-20px;background:#fff;border-radius:20px 20px 6px 6px;padding:34px 40px 14px;box-shadow:0 5px 0 #CFC5CB}
 .sheet h2{font:700 42px/1.35 'Bai Jamjuree',sans-serif}.sheet p{font-size:34px;color:#453C48;margin-bottom:8px}
 .r{display:grid;grid-template-columns:420px 1fr 170px;column-gap:20px;align-items:center;padding:14px 0;border-top:2px solid #D9CFDB}
@@ -48,11 +48,9 @@ def font_css():
 
 
 def art(name):
-    """The drawing from assets/art, placed inside the page. No drawing is not a reason to have no picture."""
-    try:
-        return (ROOT / "assets" / "art" / f"{name}.svg").read_text(encoding="utf-8").replace("<svg ", "<svg class=art ", 1)
-    except OSError:
-        return ""
+    """The picture from assets/art. A missing file is not a reason to have no summary picture."""
+    p = ROOT / "assets" / "art" / f"{name}.webp"
+    return f"<img class=art alt='' src='{p.as_uri()}'>" if p.is_file() else ""
 
 
 def page(r):

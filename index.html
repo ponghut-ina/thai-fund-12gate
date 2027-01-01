@@ -225,13 +225,13 @@
     .start-card strong { font-family: var(--f-display); font-size: 25px; font-weight: 700; line-height: 1.35; }
     .start-card > span, .start-card > b { grid-column: 1 / -1; } .start-card > .who { font-weight: 600; grid-column: 1; }
     .start-card img { grid-column: 2; grid-row: 1 / span 2; width: 92px; height: 92px; }
-    @media (max-width: 959px) { .start-brand { position: relative; min-height: 262px; } .start-brand p { max-width: calc(100% - 172px); } }
-    .start-art { display: block; position: absolute; right: 10px; bottom: 12px; width: 166px; height: auto; }
+    @media (max-width: 959px) { .start-brand { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; grid-template-rows: auto auto auto 1fr; } .start-brand h1 { grid-column: 1 / -1; } .start-brand .cover-seal { grid-column: 1 / -1; } .start-brand p { grid-column: 1; } }
+    .start-art { display: block; grid-column: 2; grid-row: 3 / span 2; width: auto; height: 196px; margin-top: 10px; }
     .start-card b { justify-self: start; margin-top: 8px; background: #fff; color: var(--ink); border-radius: 4px; padding: 8px 16px; font-weight: 600; } .start-card i { font-style: normal; }
     @media (min-width: 960px) {
       .start { grid-template-columns: 5fr 7fr; }
       .start-brand { padding: 72px 56px; }
-      .start-art { position: static; width: min(100%, 460px); margin: 40px auto 0; } .start-card img { width: 148px; height: 132px; grid-row: 1 / span 3; } .start-card > span { grid-column: 1; }
+      .start-art { height: min(46vh, 440px); margin: 32px auto 0; } .start-card img { width: 148px; height: 132px; grid-row: 1 / span 3; } .start-card > span { grid-column: 1; }
       .start-brand h1 { font-size: 44px; } .start-brand p { font-size: 19px; }
       .start-pick { justify-content: center; padding: 48px 24px; }
     }
@@ -256,7 +256,7 @@
     .ez-choice:focus-visible { outline-color: #fff; outline-offset: -7px; }
     .ez-choice strong { font-family: var(--f-display); font-size: 23px; font-weight: 700; line-height: 1.35; }
     .ez-choice strong { align-self: end; } .ez-choice span { grid-column: 1; align-self: start; font-size: 16px; line-height: 1.55; }
-    .ez-choice img, .start-card img { background: var(--art); border-radius: 5px; padding: 8px; object-fit: contain; }
+    .ez-choice img, .start-card img { background: var(--art); border-radius: 5px; padding: 6px; object-fit: contain; }
     .ez-choice img { grid-column: 2; grid-row: 1 / span 2; width: 84px; height: 84px; }
     @media (min-width: 700px) { .ez-choice img { width: 104px; height: 96px; margin: -6px 0; } }
     @media (hover: hover) { .ez-choice:hover { transform: translateY(-6px); } .start-card:hover { transform: translateY(-4px); } }
@@ -334,18 +334,18 @@
       <h1 id="startTitle"><span class="inline-block">เช็คกองทุนรวมไทย</span><span class="inline-block">ก่อนซื้อ</span></h1>
       <p>ดูค่าธรรมเนียมและผลงานย้อนหลังจากข้อมูล ก.ล.ต.</p>
       <p class="start-free">ไม่ต้องสมัคร ไม่ต้องล็อกอิน</p>
-      <img class="start-art" src="./assets/art/start.svg" width="296" height="252" alt="">
+      <img class="start-art" src="./assets/art/start.webp" width="760" height="900" alt="">
     </div>
     <div class="start-pick">
       <h2>เลือกแบบที่ใช้ถนัด</h2>
       <button type="button" data-mode="easy" class="start-card" style="--c:var(--green)">
-        <strong>แบบง่าย</strong><img src="./assets/art/check.svg" width="79" height="113" alt="">
+        <strong>แบบง่าย</strong><img src="./assets/art/check.webp" width="220" height="420" alt="">
         <span class="who">มือใหม่ หรืออยากได้คำตอบเร็ว&nbsp;ๆ</span>
         <span>ถามทีละขั้นด้วยภาษาธรรมดา เห็นคะแนน ค่าธรรมเนียมเป็นบาท ข้อดีและข้อระวังของแต่ละกอง</span>
         <b>ใช้แบบง่าย <i aria-hidden="true">→</i></b>
       </button>
       <button type="button" data-mode="pro" class="start-card" style="--c:var(--purple)">
-        <strong>แบบละเอียด</strong><img src="./assets/art/pro.svg" width="109" height="136" alt="">
+        <strong>แบบละเอียด</strong><img src="./assets/art/pro.webp" width="420" height="400" alt="">
         <span class="who">คนที่ซื้อกองทุนเป็นแล้ว และอยากดูตัวเลขครบ</span>
         <span>7 แท็บ มีผลตรวจ 12 ด่าน ตารางเทียบกอง จัดพอร์ต และแบ่งเงิน DCA</span>
         <b>ใช้แบบละเอียด <i aria-hidden="true">→</i></b>
@@ -361,7 +361,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.12.3 Hybrid</span>
+            <span class="cover-version">v4.14.0 Hybrid</span>
           </div>
           <p class="cover-sub mt-0.5 pro-only">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
           <p class="mt-0.5 easy-only text-sm" style="color:#F6F1F6">เช็คกองทุนรวมไทยก่อนซื้อ จากข้อมูล ก.ล.ต.</p>
@@ -5882,9 +5882,9 @@
       return `<div class="ez-stack" style="gap:22px">
         <div><h2 tabindex="-1">วันนี้อยากทำอะไร</h2><p class="ez-lead">ไม่ต้องสมัคร ไม่ต้องรู้ศัพท์การเงิน คำไหนมีเส้นประ แตะเพื่อดูความหมายได้</p></div>
         <div class="ez-stack">
-          <button type="button" class="ez-choice f1" data-tab-label="หา" style="--c:var(--blue)" ${ezLink("find")}><strong>หากองทุน</strong><span>เลือกประเภท แล้วดูกองที่ได้คะแนนสูงสุดในกลุ่ม</span><img src="./assets/art/find.svg" width="98" height="114" alt=""></button>
-          <button type="button" class="ez-choice f2" data-tab-label="เช็ค" style="--c:var(--green)" ${ezLink("check")}><strong>เช็คกองที่ถืออยู่</strong><span>พิมพ์ชื่อกอง ดูว่าผ่านเกณฑ์ไหมและเสียค่าธรรมเนียมเท่าไหร่</span><img src="./assets/art/check.svg" width="79" height="113" alt=""></button>
-          <button type="button" class="ez-choice f3" data-tab-label="แบ่งเงิน" style="--c:var(--purple)" ${ezLink("plan")}><strong>แบ่งเงินลงทุนรายเดือน</strong><span>ลองดูว่าแต่ละสัดส่วนแบ่งเงินยังไง และอาจลงได้แค่ไหน</span><img src="./assets/art/plan.svg" width="59" height="110" alt=""></button>
+          <button type="button" class="ez-choice f1" data-tab-label="หา" style="--c:var(--blue)" ${ezLink("find")}><strong>หากองทุน</strong><span>เลือกประเภท แล้วดูกองที่ได้คะแนนสูงสุดในกลุ่ม</span><img src="./assets/art/find.webp" width="376" height="420" alt=""></button>
+          <button type="button" class="ez-choice f2" data-tab-label="เช็ค" style="--c:var(--green)" ${ezLink("check")}><strong>เช็คกองที่ถืออยู่</strong><span>พิมพ์ชื่อกอง ดูว่าผ่านเกณฑ์ไหมและเสียค่าธรรมเนียมเท่าไหร่</span><img src="./assets/art/check.webp" width="220" height="420" alt=""></button>
+          <button type="button" class="ez-choice f3" data-tab-label="แบ่งเงิน" style="--c:var(--purple)" ${ezLink("plan")}><strong>แบ่งเงินลงทุนรายเดือน</strong><span>ลองดูว่าแต่ละสัดส่วนแบ่งเงินยังไง และอาจลงได้แค่ไหน</span><img src="./assets/art/plan.webp" width="274" height="420" alt=""></button>
         </div>
         <div class="ez-stack" style="gap:8px"><h3>เพิ่งเริ่มลงทุน อ่านก่อน 4 เรื่อง</h3>
           <details><summary>มีเงินสำรองก่อนลงทุน</summary><p>เก็บเงินสดหรือเงินฝากไว้ราว 6 เดือนของค่าใช้จ่าย เพื่อไม่ต้องขายกองตอนขาดทุนเมื่อมีเรื่องฉุกเฉิน</p></details>

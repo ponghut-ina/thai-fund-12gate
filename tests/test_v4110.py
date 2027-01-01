@@ -164,19 +164,21 @@ def test_photo_upload_format(tmp_path):
     assert parts["caption"].decode() == "คำอธิบาย" and parts["chat_id"] == b"42" and parts["parse_mode"] == b"HTML"
 
 
-def test_drawings_exist_are_plain_svg_and_match_the_day(tmp_path):
+def test_art_exists_is_light_and_matches_the_day():
     import re
-    import xml.etree.ElementTree as ET
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    used = set(re.findall(r'src="\./assets/art/([a-z]+)\.svg"', html))
-    assert used == {"start", "check", "pro", "find", "plan"}
+    used = set(re.findall(r'src="\./assets/art/([a-z]+)\.webp"', html))
+    assert used == {"start", "check", "pro", "find", "plan"} and "assets/art/" in html and ".svg\" width" not in html
     for name in used | {"quiet", "dca", "alert"}:
-        raw = (ROOT / "assets" / "art" / f"{name}.svg").read_text(encoding="utf-8")
-        ET.fromstring(raw)
-        assert "<script" not in raw and "href" not in raw and len(raw) < 20000
+        raw = (ROOT / "assets" / "art" / f"{name}.webp").read_bytes()
+        assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP" and raw[12:16] == b"VP8X" and raw[20] & 0x10   # has transparency
+        assert len(raw) < (120_000 if name in {"start", "quiet", "dca", "alert"} else 40_000)
+    for name in used:      # the size written in the page is the real one, so nothing jumps while loading
+        raw = (ROOT / "assets" / "art" / f"{name}.webp").read_bytes()
+        size = tuple(int.from_bytes(raw[i:i + 3], "little") + 1 for i in (24, 27))
+        assert f'{name}.webp" width="{size[0]}" height="{size[1]}"' in html
     base = {"date": "x", "things": [], "next": "", "period": "P", "rows": [], "changed": 0, "news": 0, "passed": 0}
-    part = lambda n_: pic.art(n_)[-400:]
-    assert part("quiet") in pic.page(base) and part("alert") in pic.page({**base, "things": ["1"]}) and part("dca") in pic.page({**base, "things": ["1"], "art": "dca"})
+    assert "/quiet.webp'" in pic.page(base) and "/alert.webp'" in pic.page({**base, "things": ["1"]}) and "/dca.webp'" in pic.page({**base, "things": ["1"], "art": "dca"})
     assert pic.art("nothing") == ""
 
 
