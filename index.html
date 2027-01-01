@@ -361,7 +361,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.12.2 Hybrid</span>
+            <span class="cover-version">v4.12.3 Hybrid</span>
           </div>
           <p class="cover-sub mt-0.5 pro-only">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
           <p class="mt-0.5 easy-only text-sm" style="color:#F6F1F6">เช็คกองทุนรวมไทยก่อนซื้อ จากข้อมูล ก.ล.ต.</p>
@@ -2893,7 +2893,7 @@
       box.innerHTML = [
         step(1, "", "ดึงข้อมูลจาก ก.ล.ต.", m.seen ? count(`${fmtN(m.seen)} คลาสกองทุน`) : "",
           `<p class="text-xs text-slate-600 mt-1">บอทเรียก SEC Open Data API v2 ด้วยคีย์ที่เก็บเป็น GitHub Secret (ไม่อยู่ในโค้ด) — รายชื่อกองทั้งตลาด, NAV และ AUM, ค่าธรรมเนียม (TER / ค่าขาย), ผลตอบแทนเทียบดัชนีและกลุ่ม AIMC, นโยบายปันผล, นโยบายค่าเงิน, Master Fund</p>
-           ${rules(["สแกนทั้งตลาดทุกวันอาทิตย์ 09:00 น. (Discover)", "อัปเดตกองในเรดาร์ทุกวันจันทร์–ศุกร์ 20:30 น. (Daily)", "ถ้าคีย์ผิด API ล่ม หรือข้อมูลผิดปกติ บอทจะหยุดและไม่เขียนทับข้อมูลเดิม"])}${m.seen ? bar(m.seen) : ""}`),
+           ${rules(["สแกนทั้งตลาดทุกเช้าวันอาทิตย์ 06:17 น. (Discover)", "อัปเดตกองในเรดาร์ทุกเช้าวันจันทร์–เสาร์ 06:17 น. (Daily)", "ถ้าคีย์ผิด API ล่ม หรือข้อมูลผิดปกติ บอทจะหยุดและไม่เขียนทับข้อมูลเดิม"])}${m.seen ? bar(m.seen) : ""}`),
         step(2, "", "คัดเข้าขอบเขต (Scope)", count(`เข้าเรดาร์ ${fmtN(m.inScope)} กอง`),
           `${rules([
             "จดทะเบียนปกติ ขายผู้ลงทุนทั่วไป และไม่ใช่กองกำหนดอายุโครงการ",
@@ -2980,8 +2980,8 @@
     }
 
     // ---------------------------------------------------------------- v4.6.0: Agent HQ — the bots, their schedule and last result
-    // cron in .github/workflows/auto_radar.yml (UTC): daily '30 13 * * 1-5' = Mon–Fri 20:30 ICT · discover '0 2 * * 0' = Sun 09:00 ICT
-    const AGENT_SCHEDULES = { daily: { utcH: 13, utcM: 30, days: [1, 2, 3, 4, 5] }, discover: { utcH: 2, utcM: 0, days: [0] } };
+    // cron in .github/workflows/auto_radar.yml: '17 23 * * *' UTC = 06:17 ICT every morning · Mon–Sat daily, Sun discover (days below are UTC days)
+    const AGENT_SCHEDULES = { daily: { utcH: 23, utcM: 17, days: [0, 1, 2, 3, 4, 5] }, discover: { utcH: 23, utcM: 17, days: [6] } };
     const AGENT_GRACE_H = 4;          // GitHub often starts scheduled runs 1–2 h late
     const AGENT_HQ_CACHE = "tf12g_agenthq_v1";
     function parseIctStamp(v) {
@@ -3016,8 +3016,8 @@
       : /auto_radar\.yml$/.test(r.path || "") || /Auto-Radar/.test(r.name || "") ? "radar" : "other";
     function runMode(r) {                                  // which job an Auto-Radar run was
       if (r.event === "workflow_dispatch") return "manual";
-      const d = new Date(r.created_at);
-      return d.getUTCDay() === 0 && d.getUTCHours() < 9 ? "discover" : "daily";
+      const d = new Date(new Date(r.created_at).getTime() + 7 * 3600e3);      // Thai weekday, as in the workflow
+      return d.getUTCDay() === 0 ? "discover" : "daily";
     }
     function commitMode(c) {
       const m = String(c.msg || "").match(/^chore\(auto-radar\): ([a-z-]+) sync/);
@@ -3058,11 +3058,11 @@
       const at = r => r ? new Date(r.run_started_at || r.created_at) : null;
       const tracked = hq?.tracked;
       return [
-        { id: "sync", name: "Sync Agent", role: "อัปเดตข้อมูลรายวัน", when: "จันทร์–ศุกร์ 20:30 น.",
+        { id: "sync", name: "Sync Agent", role: "อัปเดตข้อมูลรายวัน", when: "จันทร์–เสาร์ 06:17 น.",
           status: agentStatus({ lastOk: dailyOk || dataSync, lastRun: lastDaily, kind: "daily", now }), last: dailyOk || dataSync, next: scheduledRun("daily", now, 1),
           does: "ดึง NAV, AUM, TER ของกองในเรดาร์จาก ก.ล.ต. → คิด Quality Score และ 12 ด่านใหม่ → บันทึกสิ่งที่เปลี่ยนลง changelog → เก็บ snapshot รายเดือน · ถ้าข้อมูลผิดปกติจะหยุดเองโดยไม่เขียนทับ",
           files: ["data/universe.json", "data/changelog.json", "data/snapshots/"], cmd: "discover_and_sync.py --mode daily" },
-        { id: "discover", name: "Discover Agent", role: "สแกนหากองใหม่ทั้งตลาด", when: "วันอาทิตย์ 09:00 น.",
+        { id: "discover", name: "Discover Agent", role: "สแกนหากองใหม่ทั้งตลาด", when: "วันอาทิตย์ 06:17 น.",
           status: agentStatus({ lastOk: discOk, lastRun: lastDisc, kind: "discover", now }), last: discOk, next: scheduledRun("discover", now, 1),
           does: "อ่านรายชื่อกองทุกกองใน ก.ล.ต. → คัดเข้าขอบเขต (ขั้น 2) → กองใหม่เข้าเรดาร์ กองที่เลิกขายออกจากเรดาร์ → เติมประวัติ NAV รายเดือนให้ X-Ray",
           files: ["data/universe.json", "data/changelog.json"], cmd: "discover_and_sync.py --mode discover" },
@@ -3337,7 +3337,7 @@
             </div>
           </div>`).join("")
         : `<div class="p-4 text-xs text-slate-600">${range === "recent" && noBotData
-            ? "บอทจะเริ่มบันทึกคะแนนที่ขยับพร้อมเหตุผลหลังรอบซิงก์ถัดไป (จันทร์–ศุกร์ 20:30 น.) — ระหว่างนี้ดู &quot;ตั้งแต่ต้นเดือน&quot; ได้"
+            ? "บอทจะเริ่มบันทึกคะแนนที่ขยับพร้อมเหตุผลหลังรอบซิงก์ถัดไป (จันทร์–เสาร์ 06:17 น.) — ระหว่างนี้ดู &quot;ตั้งแต่ต้นเดือน&quot; ได้"
             : range === "month" && !state.monthSnap?.byCode ? "ยังไม่มี snapshot ของเดือนนี้ — บอทเก็บให้ในรอบซิงก์แรกของเดือน"
             : `ไม่มีกองที่คะแนนขยับตั้งแต่ ${min} คะแนน${moveState.filter === "mine" ? " ในพอร์ตของคุณ" : ""}`}</div>`;
       const more = document.getElementById("scoreMoveMore");

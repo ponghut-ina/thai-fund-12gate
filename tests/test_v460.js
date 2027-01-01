@@ -94,21 +94,22 @@ assert(html.includes('data-goto-tab="system"'), "a way in from the data notice")
 {
   const { api } = load();
   const yml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "auto_radar.yml"), "utf8");
-  assert(yml.includes("cron: '30 13 * * 1-5'") && yml.includes("cron: '0 2 * * 0'"), "schedule in the page matches the workflow");
+  assert(yml.includes("cron: '17 23 * * *'") && yml.includes("cron: '47 0 * * *'"), "schedule in the page matches the workflow");
   const now = new Date("2026-12-14T10:05:00Z");                 // Mon 17:05 ICT
-  assert.strictEqual(iso(api.scheduledRun("daily", now, -1)), "2026-12-11T13:30:00.000Z", "last weekday slot = Fri");
-  assert.strictEqual(iso(api.scheduledRun("daily", now, 1)), "2026-12-14T13:30:00.000Z", "tonight 20:30");
-  assert.strictEqual(iso(api.scheduledRun("discover", now, -1)), "2026-12-13T02:00:00.000Z");
-  assert.strictEqual(iso(api.scheduledRun("discover", now, 1)), "2026-12-20T02:00:00.000Z");
+  assert.strictEqual(iso(api.scheduledRun("daily", now, -1)), "2026-12-13T23:17:00.000Z", "this morning, Mon 06:17 ICT");
+  assert.strictEqual(iso(api.scheduledRun("daily", now, 1)), "2026-12-14T23:17:00.000Z", "tomorrow morning");
+  assert.strictEqual(iso(api.scheduledRun("discover", now, -1)), "2026-12-12T23:17:00.000Z", "Sunday 06:17 ICT");
+  assert.strictEqual(iso(api.scheduledRun("discover", now, 1)), "2026-12-19T23:17:00.000Z");
   assert.strictEqual(iso(api.parseIctStamp("2026-12-13 11:15 ICT")), "2026-12-13T04:15:00.000Z");
   assert.strictEqual(api.parseIctStamp("garbage"), null);
 
   const S = (lastOk, lastRun, t, kind = "daily") => api.agentStatus({ lastOk: lastOk && new Date(lastOk), lastRun, kind, now: new Date(t) });
-  assert.strictEqual(S("2026-12-11T15:18:00Z", null, "2026-12-14T10:05:00Z"), "ok");
-  assert.strictEqual(S("2026-12-11T15:18:00Z", null, "2026-12-14T14:30:00Z"), "pending", "1 h after 20:30 — GitHub is often late");
-  assert.strictEqual(S("2026-12-11T15:18:00Z", null, "2026-12-14T18:00:00Z"), "late", "4.5 h after the slot");
-  assert.strictEqual(S("2026-12-11T15:18:00Z", { status: "completed", conclusion: "failure", created_at: "2026-12-14T15:00:00Z" }, "2026-12-14T16:00:00Z"), "fail");
-  assert.strictEqual(S("2026-12-14T16:30:00Z", { status: "completed", conclusion: "failure", created_at: "2026-12-14T15:00:00Z" }, "2026-12-14T17:00:00Z"), "ok", "a later success clears the failure");
+  // slot: Mon 14 Dec 06:17 ICT = 13 Dec 23:17 UTC
+  assert.strictEqual(S("2026-12-14T00:10:00Z", null, "2026-12-14T10:05:00Z"), "ok");
+  assert.strictEqual(S("2026-12-11T23:40:00Z", null, "2026-12-14T00:30:00Z"), "pending", "1 h after 06:17 — GitHub is often late");
+  assert.strictEqual(S("2026-12-11T23:40:00Z", null, "2026-12-14T04:00:00Z"), "late", "more than 4 h after the slot");
+  assert.strictEqual(S("2026-12-11T23:40:00Z", { status: "completed", conclusion: "failure", created_at: "2026-12-14T00:00:00Z" }, "2026-12-14T00:20:00Z"), "fail");
+  assert.strictEqual(S("2026-12-14T01:10:00Z", { status: "completed", conclusion: "failure", created_at: "2026-12-14T00:00:00Z" }, "2026-12-14T02:00:00Z"), "ok", "the second try clears the failure");
   assert.strictEqual(S(null, { status: "in_progress", created_at: "2026-12-14T15:00:00Z" }, "2026-12-14T15:10:00Z"), "running");
   assert.strictEqual(S(null, null, "2026-12-14T10:05:00Z"), "unknown");
 }
@@ -118,23 +119,23 @@ assert(html.includes('data-goto-tab="system"'), "a way in from the data notice")
   const { api, els } = load();
   const st = api.state;
   st.universe = { last_sync: "2026-12-13 11:15 ICT", sync_mode: "discover", funds: [] };
-  st.quantMatrix = { generated_at: "2026-12-13 11:16 ICT" };
+  st.quantMatrix = { generated_at: "2026-12-14 06:41 ICT" };
   st.newsMeta = { last_sync: "2026-12-01 09:00 ICT" };                    // news step silently failing for 2 weeks
   st.changelogRaw = [{ type: "WATCH", timestamp: "2026-12-10 22:10 ICT" }, { type: "WATCH", timestamp: "2026-10-01 22:10 ICT" }];
   const run = (id, name, p, event, created, concl = "success", status = "completed", url) => ({ id, name, path: p, event, status, conclusion: concl,
     created_at: created, run_started_at: created, updated_at: new Date(new Date(created).getTime() + 600e3).toISOString(), html_url: url || `https://github.com/o/r/actions/runs/${id}` });
-  const hq = { at: Date.parse("2026-12-14T10:05:00Z"), slug: "o/r", tracked: ["SCBWORLD(E)", "<x>"], commits: [{ msg: "chore(auto-radar): daily sync 2026-12-11", date: "2026-12-11T15:18:11Z" }],
+  const hq = { at: Date.parse("2026-12-14T10:05:00Z"), slug: "o/r", tracked: ["SCBWORLD(E)", "<x>"], commits: [{ msg: "chore(auto-radar): daily sync 2026-12-14", date: "2026-12-13T23:40:11Z" }],
     runs: [
       run(1, "CI (tests)", ".github/workflows/ci.yml", "push", "2026-12-14T09:26:00Z", "failure"),
       run(2, "Auto-Radar & Daily 12-Gate Sync", ".github/workflows/auto_radar.yml", "schedule", "2026-12-13T03:58:00Z"),
-      run(3, "Auto-Radar & Daily 12-Gate Sync", ".github/workflows/auto_radar.yml", "schedule", "2026-12-11T15:02:00Z"),
+      run(3, "Auto-Radar & Daily 12-Gate Sync", ".github/workflows/auto_radar.yml", "schedule", "2026-12-13T23:25:00Z"),
       run(4, "pages build and deployment", "dynamic/pages/pages-build-deployment", "dynamic", "2026-12-14T09:26:10Z", null, "in_progress", "javascript:alert(1)"),
       run(5, "<img src=x onerror=1>", ".github/workflows/other.yml", "push", "2026-12-14T08:00:00Z")
     ] };
   const agents = api.renderAgentHq(hq, new Date("2026-12-14T10:05:00Z"));
   const by = Object.fromEntries(agents.map(a => [a.id, a]));
   assert.strictEqual(by.sync.status, "ok");
-  assert.strictEqual(iso(by.sync.last), "2026-12-11T15:18:11.000Z", "last daily success from the bot commit");
+  assert.strictEqual(iso(by.sync.last), "2026-12-13T23:40:11.000Z", "last daily success from the bot commit");
   assert.strictEqual(by.discover.status, "ok");
   assert.strictEqual(by.quant.status, "ok");
   assert.strictEqual(by.news.status, "late", "news file not refreshed by the last sync");
@@ -148,7 +149,7 @@ assert(html.includes('data-goto-tab="system"'), "a way in from the data notice")
   assert(runsHtml.includes("Auto-Radar · discover") && runsHtml.includes("Auto-Radar · daily") && runsHtml.includes("กำลังทำงาน"));
   assert(els.agentHqSource.innerHTML.includes('href="https://github.com/o/r/actions"'));
   // GitHub unreachable: still shows the data-file times
-  const off = api.renderAgentHq({ error: "GitHub จำกัดจำนวนครั้งต่อชั่วโมง" }, new Date("2026-12-14T10:05:00Z"));
+  const off = api.renderAgentHq({ error: "GitHub จำกัดจำนวนครั้งต่อชั่วโมง" }, new Date("2026-12-13T10:05:00Z"));
   assert.strictEqual(off.find(a => a.id === "sync").status, "ok", "falls back to universe.last_sync");
   assert(els.agentHqSource.innerHTML.includes("อ่านสถานะจาก GitHub ไม่ได้") && els.agentHqSource.innerHTML.includes("จำกัดจำนวนครั้ง"));
 }

@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import pytest  # noqa: E402
 import notify_telegram as n  # noqa: E402
 import telegram_image as pic  # noqa: E402
 
@@ -25,10 +26,10 @@ def test_first_saturday_then_monday():
 
 
 def _year(skip=()):
-    """Run the bot on its real days (Mon-Fri, Sun) and collect the days that carry a DCA reminder."""
-    hits, last, day = {}, D("2026-12-29"), D("2026-12-30")
+    """Run the bot every morning and collect the days that carry a DCA reminder."""
+    hits, last, day = {}, D("2026-12-31"), D("2027-01-01")
     while day < D("2027-07-01"):
-        if day.weekday() != 5 and day not in skip:
+        if day not in skip:
             text, short = n.dca_lines(DCA, last, day)
             if text:
                 hits[day] = (text, short)
@@ -37,20 +38,30 @@ def _year(skip=()):
     return hits
 
 
-def test_two_reminders_a_month_friday_and_sunday():
+def test_three_reminders_a_month_on_the_morning_itself():
     hits = _year()
-    assert [str(d) for d in hits][:4] == ["2027-01-01", "2027-01-03", "2027-02-05", "2027-02-07"] and len(hits) == 12
-    fri, sun = hits[D("2027-01-01")], hits[D("2027-01-03")]
-    assert "พรุ่งนี้ย้ายเงิน DCA" in fri[0][0] and "เสาร์ 2 ม.ค." in fri[0][0] and "จันทร์ 4 ม.ค.: TLWORLD-X, SCBGOLDE" in fri[0][1]
-    assert "พรุ่งนี้วัน DCA" in sun[0][0] and sun[1] == ["พรุ่งนี้วัน DCA: TLWORLD-X, SCBGOLDE"]
-    assert "กันเงิน RMF" in "".join(sun[0]) and "กันเงิน RMF ไว้ก่อน ยังไม่ต้องซื้อ" not in "".join(hits[D("2027-04-04")][0])
+    assert [str(d) for d in hits][:4] == ["2027-01-02", "2027-01-03", "2027-01-04", "2027-02-06"] and len(hits) == 18
+    sat, sun, mon = (hits[D(f"2027-01-0{i}")] for i in (2, 3, 4))
+    assert "วันนี้ย้ายเงิน DCA" in sat[0][0] and "เสาร์ 2 ม.ค." in sat[0][0] and "จันทร์ 4 ม.ค.: TLWORLD-X, SCBGOLDE" in sat[0][1]
+    assert sun[1] == ["พรุ่งนี้วัน DCA: TLWORLD-X, SCBGOLDE"] and "ย้ายวันนี้" in "".join(sun[0])
+    assert mon[1] == ["วันนี้วัน DCA: TLWORLD-X, SCBGOLDE"] and "ให้ทันเวลาปิดรับ" in "".join(mon[0])
+    assert "กันเงิน RMF ไว้ก่อน ยังไม่ต้องซื้อ" in "".join(mon[0]) and "กันเงิน RMF ไว้ก่อน ยังไม่ต้องซื้อ" not in "".join(hits[D("2027-04-05")][0])
 
 
 def test_missed_run_is_caught_by_the_next_one():
-    hits = _year(skip={D("2027-01-03")})
-    assert "วันนี้วัน DCA" in hits[D("2027-01-04")][0][0] and "ถ้ายังไม่ได้ซื้อ" in "".join(hits[D("2027-01-04")][0])
+    hits = _year(skip={D("2027-01-02")})
+    assert "ถ้ายังไม่ได้ย้ายเงิน" in "".join(hits[D("2027-01-03")][0])
     hits = _year(skip={D("2027-01-03"), D("2027-01-04")})
-    assert "เลยวัน DCA แล้ว" in hits[D("2027-01-05")][0][0]
+    assert "เลยวัน DCA แล้ว" in hits[D("2027-01-05")][0][0] and "ถ้ายังไม่ได้ซื้อ" in "".join(hits[D("2027-01-05")][0])
+
+
+def test_night_messages_make_no_sound():
+    t = lambda h: n.quiet_hours(datetime.datetime(2027, 1, 1, h, 49, tzinfo=n.ICT))
+    assert t(3) and t(22) and t(5) and not t(6) and not t(8) and not t(21)
+
+
+def test_first_try_says_it_will_try_again():
+    assert "ลองใหม่เองประมาณ 07:47 น." in n.build_failure("", "", "07:47") and "ลองใหม่เอง" not in n.build_failure("", "")
 
 
 def test_switched_off_and_next_date():
@@ -171,3 +182,10 @@ def test_drawings_exist_are_plain_svg_and_match_the_day(tmp_path):
 
 def test_dca_day_uses_the_dca_drawing(tmp_path):
     assert _report(tmp_path, "2027-01-03")["picture"]["art"] == "dca"
+
+
+def test_morning_schedule_and_skip_rule():
+    yaml = pytest.importorskip("yaml")
+    w = yaml.safe_load((ROOT / ".github" / "workflows" / "auto_radar.yml").read_text(encoding="utf-8"))
+    assert [c["cron"] for c in w[True]["schedule"]] == ["17 23 * * *", "47 0 * * *"]
+    assert w["jobs"]["sync"]["needs"] == "check" and "needs.check.outputs.go" in w["jobs"]["sync"]["if"]

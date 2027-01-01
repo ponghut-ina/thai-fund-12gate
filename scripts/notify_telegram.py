@@ -167,25 +167,28 @@ def dca_months(today):
 
 
 def dca_lines(cfg, last, today):
-    """Reminder on the run before the money moves (Friday) and the run before buying (Sunday). A missed run is caught by the next one."""
-    one = datetime.timedelta(days=1)
+    """Reminders on the morning itself: Saturday (move the money), Sunday (buying is tomorrow), Monday (buy). A missed run is caught by the next one."""
     for sat, mon in dca_months(today):
-        p = dca_plan(cfg, sat)
-        if not p or not last or not any(last < d - one <= today for d in (sat, mon)):
+        p, sun = dca_plan(cfg, sat), mon - datetime.timedelta(days=1)
+        if not p or not last or not any(last < d <= today for d in (sat, sun, mon)):
             continue
         buy, steps = ", ".join(p.get("buy") or []), []
-        if today < sat:
-            title, on = "พรุ่งนี้ย้ายเงิน DCA" if sat - today == one else "ใกล้วันย้ายเงิน DCA", sat
+        if today == sat:
+            title, on = "วันนี้ย้ายเงิน DCA", sat
             steps.append(f"แล้วซื้อวันจันทร์ {thai_date(mon)}: {buy}")
             short = f"{title} แล้วซื้อวันจันทร์"
         else:
-            n = (mon - today).days
-            title, on = {2: "จันทร์นี้วัน DCA", 1: "พรุ่งนี้วัน DCA", 0: "วันนี้วัน DCA"}.get(n, "เลยวัน DCA แล้ว"), mon
-            steps.append(f"ซื้อ: {buy}" + ("" if n > 0 else " · ถ้ายังไม่ได้ซื้อ ซื้อวันทำการถัดไปได้"))
+            title, on = ("พรุ่งนี้วัน DCA" if today == sun else "วันนี้วัน DCA" if today == mon else "เลยวัน DCA แล้ว"), mon
+            steps.append(f"ซื้อ: {buy}")
             short = f"{title}: {buy}"
+            if today == sun:
+                steps.append("ถ้ายังไม่ได้ย้ายเงิน ย้ายวันนี้")
+            elif today == mon:
+                steps.append("ส่งคำสั่งซื้อให้ทันเวลาปิดรับของแต่ละกอง (ดูในแอปที่ใช้ซื้อ)")
+                steps.append("ถ้าวันนี้เป็นวันหยุดกองทุน ให้ซื้อวันทำการถัดไป")
+            else:
+                steps.append("ถ้ายังไม่ได้ซื้อ ซื้อวันทำการถัดไปได้")
         steps += [p["note"]] if p.get("note") else []
-        if today < mon:
-            steps.append("ถ้าวันจันทร์เป็นวันหยุดกองทุน ให้ซื้อวันทำการถัดไป")
         return [f"• <b>{title}</b> · {'เสาร์' if on == sat else 'จันทร์'} {thai_date(on)}"] + [f"   – {esc(s)}" for s in steps], [short]
     return [], []
 
@@ -301,9 +304,15 @@ def build_report(before_dir, after_dir, cfg, roadmap, test=False, dca=None, week
                         "rows": rows, "changed": len(mine), "news": len(mine_news), "passed": len(passed)}}
 
 
-def build_failure(log_text, run_url):
+def quiet_hours(now):
+    """22:00-06:00: GitHub can start a run hours late, and nobody wants a sound at 3 am."""
+    return now.hour >= 22 or now.hour < 6
+
+
+def build_failure(log_text, run_url, retry_at=""):
     reason = next((msg for pat, msg in FAIL_HINTS if re.search(pat, log_text, re.I)), "ยังไม่ทราบสาเหตุ ให้เปิดบันทึกด้านล่างดู")
     return ("<b>บอทอัปเดตข้อมูลไม่สำเร็จ</b>\n" + esc(reason) + "\n\nเว็บยังใช้ข้อมูลรอบก่อนได้ตามปกติ"
+            + (f"\nบอทจะลองใหม่เองประมาณ {esc(retry_at)} น." if retry_at else "")
             + (f"\n{link(run_url, 'ดูบันทึกการรัน')}" if run_url else ""))
 
 
@@ -416,7 +425,8 @@ def main(argv=None):
             log = Path(args.failed).read_text(encoding="utf-8", errors="replace")
         except OSError:
             log = ""
-        text = build_failure(log, os.environ.get("RUN_URL", ""))
+        retry_at = os.environ.get("RETRY_AT", "")
+        text, silent = build_failure(log, os.environ.get("RUN_URL", ""), retry_at), bool(retry_at)
     else:
         labels = {x.get("code"): x.get("label_th") for x in load(ROOT / "config" / "portfolio.json", {}).get("tracked_core_funds") or []}
         r = build_report(args.data_dir if args.test else args.before, args.data_dir, cfg, load(ROOT / "config" / "roadmap.json", {}), test=args.test,
@@ -430,6 +440,8 @@ def main(argv=None):
                 print("[OK] ไม่มีเรื่องใหม่ — ไม่ส่ง Telegram (send_when=news_only)")
                 return 0
             silent = not important
+    if not args.test and quiet_hours(datetime.datetime.now(ICT)):
+        silent = True
     if args.dry_run:
         print(text + f"\n--- {len(text)} chars, visible={visible_len(text)}, silent={silent}, picture={bool(picture)}")
         if args.picture_out and picture:

@@ -2,10 +2,11 @@ name: Auto-Radar & Daily 12-Gate Sync
 
 on:
   schedule:
-    # Mon-Fri 20:30 ICT (13:30 UTC): daily NAV/AUM refresh + re-score
-    - cron: '30 13 * * 1-5'
-    # Sunday 09:00 ICT (02:00 UTC): full-market discovery sweep
-    - cron: '0 2 * * 0'
+    # v4.12.3: every morning 06:17 ICT (23:17 UTC the day before), so the Telegram message comes before the market opens.
+    # Mon-Sat = daily NAV/AUM refresh + re-score, Sunday = full-market discovery sweep.
+    - cron: '17 23 * * *'
+    # Second try 07:47 ICT (00:47 UTC): does nothing when this morning's sync is already in (GitHub may start runs late, SEC may be down)
+    - cron: '47 0 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -32,12 +33,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.go.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Is this morning's data already in?
+        id: go
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          LAST="$(python3 -c "import json; print(json.load(open('data/universe.json'))['last_sync'][:10])" || true)"
+          GO=true
+          if [ "$EVENT" = "schedule" ] && [ "$LAST" = "$(TZ=Asia/Bangkok date +%F)" ]; then GO=false; fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+          echo "last sync: $LAST -> go=$GO"
+
   sync:
+    needs: check
+    if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -49,11 +74,10 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
-          SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             MODE="$INPUT_MODE"
-          elif [ "$SCHEDULE" = "0 2 * * 0" ]; then
+          elif [ "$(TZ=Asia/Bangkok date +%u)" = "7" ]; then
             MODE="discover"
           else
             MODE="daily"
@@ -127,7 +151,7 @@ jobs:
             echo "No data changes to commit."
             exit 0
           fi
-          git commit -m "chore(auto-radar): ${MODE} sync $(date -u +'%Y-%m-%d')"
+          git commit -m "chore(auto-radar): ${MODE} sync $(TZ=Asia/Bangkok date +'%Y-%m-%d')"
           for i in 1 2 3; do
             if git push; then exit 0; fi
             echo "Push rejected (attempt $i) — rebasing on latest main"
@@ -166,5 +190,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RETRY_AT: ${{ github.event.schedule == '17 23 * * *' && '07:47' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python scripts/notify_telegram.py --failed "$RUNNER_TEMP/sync.log"

@@ -1,4 +1,4 @@
-# Thai Fund 12-Gate Monitor & Auto-Radar (v4.12.2)
+# Thai Fund 12-Gate Monitor & Auto-Radar (v4.12.3)
 
 เว็บแอปติดตามพอร์ตและสแกนกองทุนรวมไทยอัตโนมัติด้วยเกณฑ์ **v2.8 Apple-to-Apple 12-Gate**
 ทำงานแบบ Self-Updating ผ่าน GitHub Actions + **SEC Open Data API v2** + GitHub Pages (ฟรี ไม่มีค่าเซิร์ฟเวอร์)
@@ -44,14 +44,21 @@ flowchart TD
 
 | บอท | เมื่อไหร่ | ทำอะไร | เขียนไฟล์ |
 |---|---|---|---|
-| Sync Agent | จ.–ศ. 20:30 น. | อัปเดต NAV / AUM / TER → คิดคะแนนใหม่ → changelog → snapshot รายเดือน | `data/universe.json`, `data/changelog.json`, `data/snapshots/` |
-| Discover Agent | อา. 09:00 น. | สแกนทั้งตลาด หากองใหม่ คัดขอบเขตใหม่ | `data/universe.json`, `data/changelog.json` |
+| Sync Agent | จ.–ส. 06:17 น. | อัปเดต NAV / AUM / TER → คิดคะแนนใหม่ → changelog → snapshot รายเดือน | `data/universe.json`, `data/changelog.json`, `data/snapshots/` |
+| Discover Agent | อา. 06:17 น. | สแกนทั้งตลาด หากองใหม่ คัดขอบเขตใหม่ | `data/universe.json`, `data/changelog.json` |
 | Quant Agent | ต่อจากทุกรอบ | NAV รายเดือน → CAGR, Vol, Sharpe, MDD, correlation | `data/quant_matrix.json`, `data/nav_monthly_cache.json` |
 | News Agent | ต่อจากทุกรอบ | การเปลี่ยนแปลงเชิงโครงสร้าง + หัวข้อข่าว ก.ล.ต. | `data/structural_news.json` |
 | Hard-Fail Sentinel | ทุกรอบ Sync | เฝ้ากองใน `config/portfolio.json` แจ้ง ALERT เมื่อตกด่านโครงสร้าง | `data/changelog.json` |
 | CI Agent | ทุก push โค้ด | ตรวจ config + รันเทสต์ทั้งหมด | — |
 
 ถ้าบอทล้ม (คีย์ผิด / API ล่ม / ข้อมูลผิดปกติ) จะไม่ commit อะไรเลย ข้อมูลเดิมไม่ถูกเขียนทับ และ GitHub ส่งอีเมลแจ้งเจ้าของ repo
+
+## อัปเดต v4.12.3 — ย้ายมาส่งตอนเช้า
+
+- บอทรันทุกเช้า 06:17 น. (จ.–ส. อัปเดตรายวัน · อา. สแกนทั้งตลาด) ข้อความ Telegram จึงมาก่อนตลาดเปิด
+- รอบสำรอง 07:47 น. ทำงานเฉพาะเมื่อเช้านั้นยังไม่มีข้อมูลใหม่
+- เตือน DCA เช้าวันเสาร์ (ย้ายเงิน) อาทิตย์ (พรุ่งนี้ซื้อ) และจันทร์ (วันซื้อ)
+- ช่วง 22:00–06:00 น. ส่งแบบไม่มีเสียง
 
 ## อัปเดต v4.12.2 — กันข้อมูล ก.ล.ต. ที่ส่งมาไม่ครบ
 
@@ -428,7 +435,7 @@ SEC_API_KEY="<primary key>" python3 scripts/probe_sec_api.py
 ### 4) เปิดใช้งานอัตโนมัติ
 1. `Settings → Secrets and variables → Actions → New repository secret` ชื่อ `SEC_API_KEY` (ใส่ `SEC_API_KEY_SECONDARY` เพิ่มได้)
 2. `Actions → Run workflow → mode: discover`
-3. หลังจากนั้นทำงานเอง: **จ.–ศ. 20:30 น.** อัปเดต NAV/AUM + คะแนน, **อา. 09:00 น.** กวาดหากองใหม่ทั้งตลาด
+3. หลังจากนั้นทำงานเอง: **จ.–ส. 06:17 น.** อัปเดต NAV/AUM + คะแนน, **อา. 06:17 น.** กวาดหากองใหม่ทั้งตลาด
 
 ## เมื่อ workflow fail (ตั้งใจให้ fail แทนการเขียนข้อมูลผิด)
 
