@@ -1,5 +1,85 @@
 [
   {
+    "id": "evt-watch-SCBGOLDE-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "WATCH",
+    "code": "SCBGOLDE",
+    "amc": "SCBAM",
+    "category": "GOLD_SATELLITE",
+    "title": "คะแนนคุณภาพเปลี่ยน (กองในพอร์ต): SCBGOLDE",
+    "detail": "89.3 → 85.9 (-3.4, PASS) — MDD 5 ปี: -22.66% → -29.88% (ค่ากลางกลุ่ม -30.34%) (-3.8 คะแนน) · ผลตอบแทนเทียบกลุ่ม: +2.87% → +3.22% (+0.4 คะแนน)"
+  },
+  {
+    "id": "evt-score_up-v-SCBAXJE-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "SCORE_UP",
+    "code": "SCBAXJ(E)",
+    "amc": "SCBAM",
+    "category": "REGIONAL_INDEX",
+    "title": "ผลประเมินเปลี่ยน: SCBAXJ(E)",
+    "detail": "CAUTION → PASS (คะแนนคุณภาพ 60 → 72)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBFP-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBFP",
+    "amc": "SCBAM",
+    "category": "THAI_GLOBAL_BOND",
+    "title": "ผลประเมินเปลี่ยน: SCBFP",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 71 → 69)"
+  },
+  {
+    "id": "evt-score_up-v-ABSIRMF-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "SCORE_UP",
+    "code": "ABSI-RMF",
+    "amc": "ABERDEEN (THAILAND)",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: ABSI-RMF",
+    "detail": "CAUTION → PASS (คะแนนคุณภาพ 70 → 70)"
+  },
+  {
+    "id": "evt-radar_info-v-SCBRMS50-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "RADAR_INFO",
+    "code": "SCBRMS50",
+    "amc": "SCBAM",
+    "category": "RMF",
+    "title": "ผลประเมินเปลี่ยน: SCBRMS50",
+    "detail": "PASS → CAUTION (คะแนนคุณภาพ 70 → 64)"
+  },
+  {
+    "id": "evt-radar_info-hf-KGDBONDRMF-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "RADAR_INFO",
+    "code": "K-GDBONDRMF",
+    "amc": "KAsset",
+    "category": "RMF",
+    "title": "ไม่ผ่านด่านโครงสร้าง: K-GDBONDRMF",
+    "detail": "ไม่ผ่าน: ค่าเงิน: ตราสารหนี้ต่างประเทศ hedge 89% < 90% | ดุลยพินิจ (dynamic hedging) (0%-105% ของมูลค่าความเสี่ยง)"
+  },
+  {
+    "id": "evt-new_fund-ESTHEQESGTHAIESGA-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "NEW_FUND",
+    "code": "ES-THEQESG-ThaiESG-A",
+    "amc": "EASTSPRING",
+    "category": "THAI_ESG_ESGX",
+    "title": "เพิ่มเข้าเรดาร์ (สแกนครบตามรอบ): ES-THEQESG-ThaiESG-A",
+    "detail": "THAI_ESG_ESGX / ThaiESG — คุณภาพ 59/100 (ข้อมูล 50%) INCOMPLETE"
+  },
+  {
+    "id": "evt-watch-removed-20270102",
+    "timestamp": "2027-01-02 18:02 ICT",
+    "type": "WATCH",
+    "code": "AUTO-RADAR",
+    "amc": "SEC Open Data",
+    "category": "SYSTEM",
+    "title": "กองทุนหลุดขอบเขต 2 กอง",
+    "detail": "RKBC, ES-SETESG-ThaiESG-A"
+  },
+  {
     "id": "evt-new_fund-TLWORLD100-20261227",
     "timestamp": "2026-12-27 10:26 ICT",
     "type": "NEW_FUND",
@@ -718,85 +798,5 @@
     "category": "GLOBAL_US_INDEX",
     "title": "ไม่ผ่านด่านโครงสร้าง: KKP US500-H",
     "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-KKPUS500H-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H",
-    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-KKPUS500HE-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H-E",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "ไม่ผ่านด่านโครงสร้าง: KKP US500-H-E",
-    "detail": "ไม่ผ่าน: AUM 18.4 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-KKPUS500HE-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "KKP US500-H-E",
-    "amc": "KKPAM",
-    "category": "GLOBAL_US_INDEX",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: KKP US500-H-E",
-    "detail": "AUM เหลือ 18.4 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-TLUSNDQHA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TLUSNDQ-H-A",
-    "amc": "TALIS",
-    "category": "REGIONAL_INDEX",
-    "title": "ไม่ผ่านด่านโครงสร้าง: TLUSNDQ-H-A",
-    "detail": "ไม่ผ่าน: AUM 29.9 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-TLUSNDQHA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "TLUSNDQ-H-A",
-    "amc": "TALIS",
-    "category": "REGIONAL_INDEX",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: TLUSNDQ-H-A",
-    "detail": "AUM เหลือ 29.9 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-LHDEBTE-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-E",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-E",
-    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-aum50-LHDEBTE-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-E",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "AUM ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต.: LHDEBT-E",
-    "detail": "AUM เหลือ 43.0 ลบ. (< 50 ลบ.)"
-  },
-  {
-    "id": "evt-radar_info-hf-LHDEBTA-20261214",
-    "timestamp": "2026-12-14 22:53 ICT",
-    "type": "RADAR_INFO",
-    "code": "LHDEBT-A",
-    "amc": "LHFUND",
-    "category": "THAI_GLOBAL_BOND",
-    "title": "ไม่ผ่านด่านโครงสร้าง: LHDEBT-A",
-    "detail": "ไม่ผ่าน: AUM 43.0 ลบ. ต่ำกว่าเกณฑ์เลิกกอง ก.ล.ต. (50 ลบ.)"
   }
 ]
