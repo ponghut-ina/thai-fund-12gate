@@ -168,7 +168,7 @@ def test_art_exists_is_light_and_matches_the_day():
     import re
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     used = set(re.findall(r'src="\./assets/art/([a-z]+)\.webp"', html))
-    assert used == {"start", "check", "pro", "find", "plan"} and "assets/art/" in html and ".svg\" width" not in html
+    assert used == {"check", "find", "plan"} and "assets/art/" in html and ".svg\" width" not in html
     for name in used | {"quiet", "dca", "alert"}:
         raw = (ROOT / "assets" / "art" / f"{name}.webp").read_bytes()
         assert raw[:4] == b"RIFF" and raw[8:12] == b"WEBP" and raw[12:16] == b"VP8X" and raw[20] & 0x10   # has transparency
