@@ -15,6 +15,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#3B1A3F" />
+  <link rel="stylesheet" href="./assets/atropos-2.0.2.min.css" />
+  <script src="./assets/atropos-2.0.2.min.js" defer></script>
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icon-180.png" />
   <!-- v4.5.0: IBM Plex Sans Thai (text), Bai Jamjuree (headings, big numbers), IBM Plex Mono (dates, sync line) -->
@@ -80,7 +82,7 @@
     h1, h2, h3, .text-2xl, .text-3xl { font-family: var(--f-display); }
     h2.text-base, h3.text-base { font-size: 19px; line-height: 1.4; }
     h3.text-sm { font-size: 17px; line-height: 1.45; }
-    .mono-num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+    .mono-num { font-variant-numeric: tabular-nums; }
     ::selection { background: #D9E3ED; }
 
     /* each tab has its own colour: the tab marker, the top edge of its cards, its selected buttons */
@@ -103,15 +105,53 @@
     input::placeholder, textarea::placeholder { color: #6B6E73; }
     :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #3E7CC0; outline-offset: 2px; }
 
-    /* KPI colour blocks (Tab 1) */
-    .kpi-block { border: 0 !important; color: #fff; }
-    .kpi-block * { color: inherit !important; }
-    .kpi-block > div:first-child, .kpi-block > div:last-child { opacity: 0.88; }
-    .kpi-block .text-2xl { font-size: 32px; line-height: 1.15; }
-    .kpi-blue { background: var(--blue) !important; }
-    .kpi-green { background: var(--green) !important; }
-    .kpi-gold { background: var(--gold) !important; color: var(--gold-ink); }
-    .kpi-purple { background: var(--purple) !important; }
+    /* v4.15.0 KPI row (Tab 1): one white sheet with four figures. The card keeps its colour names; the sheet is plain */
+    .kpi-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #fff; border-radius: 3px; box-shadow: 0 1px 0 var(--edge), 0 4px 0 -1px #fff, 0 5px 0 -1px var(--edge); }
+    .kpi-strip > .kpi-block { padding: 20px 24px; border-radius: 0; }
+    .kpi-strip .text-2xl { font-size: 32px; line-height: 1.25; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kpi-strip .kpi-block > div:last-child { color: var(--ink-3); }
+    .kpi-strip > :nth-child(even) { border-left: 1px solid var(--rule); }
+    .kpi-strip > :nth-child(n+3) { border-top: 1px solid var(--rule); }
+    @media (min-width: 1024px) { .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .kpi-strip > :nth-child(n) { border-top: 0; } .kpi-strip > * + * { border-left: 1px solid var(--rule); } }
+    @media (max-width: 639px) { .kpi-strip > .kpi-block { padding: 16px; } .kpi-strip .text-2xl { font-size: 24px; } }
+
+    /* v4.15.0 notices: lines of text, not coloured boxes */
+    .notices > div:not(.hidden) { border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; background: none; padding: 10px 0; color: var(--ink-2); }
+    .notices > div:first-child { padding-top: 0; }
+    .notices > #staleNavNotice:not(.hidden) { background: #FCEFE4; padding: 12px 16px; border: 1px solid var(--gold); color: var(--gold-ink); margin: 12px 0; }
+    .notices:not(:has(> div:not(.hidden))) { display: none; }
+
+    /* v4.15.0 words instead of chips. Solid colour is for the verdict only */
+    .kind { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--ink-3); }
+    .is-good { color: var(--green); } .is-bad { color: var(--red); } .kind.is-warn, .note.is-warn { color: #874114; }
+    .score-line { display: flex; flex-direction: column; align-items: inherit; }
+    .q { font-family: var(--f-display); font-weight: 700; font-size: 24px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .q-pass { color: var(--green); } .q-caution { color: #874114; } .q-none { color: var(--ink-3); font-weight: 600; }
+    .notes { font-size: 13.5px; line-height: 1.55; color: var(--ink-3); }
+    .note { display: inline-block; white-space: nowrap; } .note:not(:last-child)::after { content: "·"; margin: 0 3px 0 6px; font-weight: 400; color: var(--ink-3); }
+    .note.is-top, .note.is-warn { font-weight: 600; }
+    .note.is-top { color: var(--green); }
+    .score-box { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 4px; max-width: 62%; flex: 0 0 auto; }
+    div:has(> .score-box) > :first-child { min-width: 0; flex: 1 1 0; overflow-wrap: anywhere; }
+    .score-box .score-line { align-items: flex-end; } .score-box .note { display: block; } .score-box .note::after { content: none !important; }
+    #screenerTableBody .score-line { align-items: center; }
+    #modalQualityBox .q { margin-right: 4px; }
+    .today-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .today-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 0; border-top: 1px solid var(--rule); }
+    @media (min-width: 1024px) {
+      .today-list { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); padding-top: 16px; }
+      .today-item { border-top: 0; padding: 0 24px; } .today-item:first-child { padding-left: 0; } .today-item + .today-item { border-left: 1px solid var(--rule); }
+    }
+    .feed-item { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 14px 0; } .feed-item + .feed-item { border-top: 1px solid var(--rule); } .feed-item button { align-self: flex-start; }
+    #builderSummaryBar { gap: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .sum-cell { min-width: 0; padding: 12px 16px 12px 0; } .sum-cell .text-sm { font-family: var(--f-display); font-size: 19px; font-variant-numeric: tabular-nums; }
+    .cmp-facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; } .cmp-facts > div > :not(:first-child) { grid-column: 2; text-align: right; }
+    .cmp-facts strong.text-emerald-700, .cmp-facts .text-indigo-700 { color: var(--ink); }
+    #modalMetaBar > div { background: none; border: 0; border-top: 2px solid var(--rule-2); border-radius: 0; padding: 8px 0 0; }
+    /* repeated row buttons are quiet; they fill in on hover */
+    button.inspect-trigger.bg-slate-900 { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-2); }
+    button.inspect-trigger.bg-slate-900:hover { background: var(--ink); color: #fff; }
+    @media (max-width: 639px) { #tab-screener select { flex: 1 1 42%; min-width: 0; } #screenerSearch { flex: 1 1 100%; min-height: 44px; } #tab-screener select { min-height: 44px; } }
 
     /* cover: plain plum; the folder tabs stand on its lower edge */
     .cover { background: var(--cover); }
@@ -119,13 +159,12 @@
     .cover-seal { position: relative; width: 50px; height: 38px; margin-top: 8px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--manila); color: var(--cover); border-radius: 0 4px 4px 4px; font-family: var(--f-display); font-weight: 700; font-size: 18px; line-height: 1; }
     .cover-seal::before { content: ""; position: absolute; left: 0; top: -7px; width: 24px; height: 8px; border-radius: 4px 4px 0 0; background: inherit; }
     .cover-title { font-family: var(--f-display); font-weight: 600; font-size: 24px; line-height: 1.2; color: #fff; }
-    .cover-version { font-family: var(--f-mono); font-size: 12.5px; padding: 1px 9px; border-radius: 4px; background: transparent; border: 1px solid var(--thread); color: #F6C9A3; }
+    .cover-version { font-size: 13px; color: rgba(243, 245, 248, 0.72); }
     .cover-sub { font-size: 15px; line-height: 1.55; color: rgba(243, 245, 248, 0.82); }
     .print-line {
-      font-family: var(--f-mono); font-size: 13.5px; line-height: 1.4; color: #F6F1F6; white-space: nowrap;
-      padding: 6px 11px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 14px; line-height: 1.4; color: #F6F1F6; white-space: nowrap; font-variant-numeric: tabular-nums; margin-right: 14px;
     }
-    .print-line.is-stale { color: var(--gold-ink); background: var(--gold); border-color: var(--gold); }
+    .print-line.is-stale { color: var(--gold-ink); background: var(--gold); border-radius: 4px; padding: 6px 11px; }
     @media (max-width: 639px) {
       .cover-sub, #hudClock { display: none; }
       .cover-title { font-size: 20px; }
@@ -148,7 +187,7 @@
     .badge-pass { background: var(--green); color: #fff; border: 1px solid var(--green); }
     .badge-caution { background: var(--gold); color: var(--gold-ink); border: 1px solid var(--gold); }
     .badge-fail { background: var(--red); color: #fff; border: 1px solid var(--red); }
-    .badge-info { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+    .badge-info { background: #EEEAEE; color: var(--ink-2); border: 1px solid #EEEAEE; }
     .badge-nodata { background: #EEEAEE; color: var(--grey); border: 1px dashed var(--rule-2); }
 
     /* states used by the app's scripts */
@@ -205,7 +244,7 @@
     .seg-btn { background: #EEEAEE; color: var(--ink-2); font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 4px; }
     .seg-btn:hover { background: #DAD3DB; }
     .seg-btn.seg-active { background: var(--tab); color: #fff; }
-    .move-delta { font-family: var(--f-mono); font-weight: 600; font-size: 14px; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+    .move-delta { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 17px; min-width: 3.2em; text-align: right; white-space: nowrap; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
     /* v4.8.0: easy mode (default for first-time visitors) next to the detailed tabs */
@@ -226,12 +265,25 @@
     .start-card > span, .start-card > b { grid-column: 1 / -1; } .start-card > .who { font-weight: 600; grid-column: 1; }
     .start-card img { grid-column: 2; grid-row: 1 / span 2; width: 92px; height: 92px; }
     @media (max-width: 959px) { .start-brand { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; grid-template-rows: auto auto auto 1fr; } .start-brand h1 { grid-column: 1 / -1; } .start-brand .cover-seal { grid-column: 1 / -1; } .start-brand p { grid-column: 1; } }
-    .start-art { display: block; grid-column: 2; grid-row: 3 / span 2; width: auto; height: 196px; margin-top: 10px; }
+    .start-example { grid-column: 1 / -1; margin-top: 30px; min-width: 0; }
+    .ex-tilt { width: 100%; max-width: 440px; }
+    .ex-tilt .atropos-inner { overflow: visible; }
+    .ex-tilt .atropos-shadow { background: var(--ink); filter: blur(24px); } .ex-tilt.atropos-active .atropos-shadow { opacity: 0.16 !important; }
+    .ex-folder { position: absolute; inset: -8px -8px 12px; background: var(--manila); border-radius: 0 5px 5px 5px; } .ex-folder::before { content: ""; position: absolute; left: 0; top: -13px; width: 112px; height: 14px; background: inherit; border-radius: 7px 7px 0 0; }
+    .ex-sheet { position: relative; background: #fff; border-radius: 3px; padding: 18px 20px 14px; box-shadow: 0 2px 0 var(--edge); }
+    .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .ex-head > div { min-width: 0; } .ex-head .ez-badge { flex: none; } @media (max-width: 479px) { .ex-head { flex-direction: column; gap: 8px; } .ex-sheet { padding: 16px 16px 10px; } }
+    .ex-head strong { display: block; font-family: var(--f-display); font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; } .ex-head div > span { display: block; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+    .ex-sheet dl { margin: 12px 0 0; } .ex-sheet dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); }
+    .ex-sheet dt { font-size: 15px; line-height: 1.5; } .ex-sheet dt small { font-size: 13px; color: var(--ink-3); } .ex-sheet dd { font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ex-sheet a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15.5px; font-weight: 600; color: var(--blue); } .ex-sheet a:hover { text-decoration: underline; }
+    .start-brand p.ex-note { font-size: 14px; line-height: 1.6; color: var(--ink-3); margin-top: 14px; max-width: 440px; }
+    .start-card > .gate-grid { grid-column: 2; grid-row: 1 / span 2; width: 92px; height: 92px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; background: var(--art); border-radius: 5px; }
+    .gate-grid i { display: grid; place-items: center; font-size: 13px; line-height: 1; font-weight: 600; border-radius: 2px; background: #DAD3DB; color: var(--ink-2); } .gate-grid .g-pass { background: var(--green); color: #fff; } .gate-grid .g-caution { background: var(--gold); color: var(--gold-ink); } .gate-grid .g-fail { background: var(--red); color: #fff; }
     .start-card b { justify-self: start; margin-top: 8px; background: #fff; color: var(--ink); border-radius: 4px; padding: 8px 16px; font-weight: 600; } .start-card i { font-style: normal; }
     @media (min-width: 960px) {
       .start { grid-template-columns: 5fr 7fr; }
       .start-brand { padding: 72px 56px; }
-      .start-art { height: min(46vh, 440px); margin: 32px auto 0; } .start-card img { width: 148px; height: 132px; grid-row: 1 / span 3; } .start-card > span { grid-column: 1; }
+      .start-example { margin-top: 44px; } .start-card img, .start-card > .gate-grid { width: 148px; height: 132px; grid-row: 1 / span 3; } .start-card > span { grid-column: 1; }
       .start-brand h1 { font-size: 44px; } .start-brand p { font-size: 19px; }
       .start-pick { justify-content: center; padding: 48px 24px; }
     }
@@ -334,7 +386,22 @@
       <h1 id="startTitle"><span class="inline-block">เช็คกองทุนรวมไทย</span><span class="inline-block">ก่อนซื้อ</span></h1>
       <p>ดูค่าธรรมเนียมและผลงานย้อนหลังจากข้อมูล ก.ล.ต.</p>
       <p class="start-free">ไม่ต้องสมัคร ไม่ต้องล็อกอิน</p>
-      <img class="start-art" src="./assets/art/start.webp" width="760" height="900" alt="">
+      <!-- v4.15.0: example result, filled by renderStartExample() from data/universe.json -->
+      <div class="start-example">
+        <div class="atropos ex-tilt" id="startTilt"><div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner">
+          <div class="ex-folder" data-atropos-offset="-2"></div>
+          <div class="ex-sheet">
+            <div class="ex-head"><div><strong id="exCode">ตัวอย่างผลตรวจ</strong><span id="exName">กำลังโหลดข้อมูลล่าสุด</span></div><span id="exVerdict" class="ez-badge badge-nodata" data-atropos-offset="6">รอข้อมูล</span></div>
+            <dl>
+              <div><dt>คะแนนคุณภาพ</dt><dd id="exScore">–</dd></div>
+              <div><dt>ค่าใช้จ่ายต่อปี <small>ต่อเงิน 10,000 บาท</small></dt><dd id="exCost">–</dd></div>
+              <div><dt>เคยลงแรงสุด <small>ใน 5 ปี</small></dt><dd id="exDrop">–</dd></div>
+            </dl>
+            <a id="exLink" href="#easy/check">เช็คกองอื่น →</a>
+          </div>
+        </div></div></div></div>
+        <p id="exNote" class="ex-note">ตัวอย่างจากข้อมูลจริง ไม่ใช่กองแนะนำ</p>
+      </div>
     </div>
     <div class="start-pick">
       <h2>เลือกแบบที่ใช้ถนัด</h2>
@@ -345,7 +412,7 @@
         <b>ใช้แบบง่าย <i aria-hidden="true">→</i></b>
       </button>
       <button type="button" data-mode="pro" class="start-card" style="--c:var(--purple)">
-        <strong>แบบละเอียด</strong><img src="./assets/art/pro.webp" width="420" height="400" alt="">
+        <strong>แบบละเอียด</strong><span id="startGates" class="gate-grid" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i></span>
         <span class="who">คนที่ซื้อกองทุนเป็นแล้ว และอยากดูตัวเลขครบ</span>
         <span>7 แท็บ มีผลตรวจ 12 ด่าน ตารางเทียบกอง จัดพอร์ต และแบ่งเงิน DCA</span>
         <b>ใช้แบบละเอียด <i aria-hidden="true">→</i></b>
@@ -361,7 +428,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="cover-title">Thai Fund 12-Gate Auto-Radar</h1>
-            <span class="cover-version">v4.14.0 Hybrid</span>
+            <span class="cover-version">v4.15.0 Hybrid</span>
           </div>
           <p class="cover-sub mt-0.5 pro-only">คัดกรองกองทุนรวมไทยด้วย 12-Gate และ Quality Score · ข้อมูลจาก ก.ล.ต. ซิงก์ทุกวันทำการ</p>
           <p class="mt-0.5 easy-only text-sm" style="color:#F6F1F6">เช็คกองทุนรวมไทยก่อนซื้อ จากข้อมูล ก.ล.ต.</p>
@@ -401,6 +468,8 @@
       <button type="button" onclick="location.reload()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ลองโหลดใหม่</button>
     </div>
 
+    <!-- v4.15.0: the notices share one plain block instead of three coloured boxes -->
+    <div class="notices">
     <!-- v4.0.12: data-quality notice (dismissible, remembered in this browser) -->
     <div id="dataNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <span><strong>เครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน</strong> · ข้อมูลบางกองไม่ครบ อ่าน Fund Fact Sheet ก่อนซื้อ</span>
@@ -418,6 +487,7 @@
       <span><strong>ยังไม่ได้ใส่กองของคุณ</strong> · ใส่แล้วเว็บจะเตือนเมื่อคะแนนหรือค่าธรรมเนียมเปลี่ยน (เก็บในเครื่องนี้เท่านั้น)</span>
       <button id="sampleEdit" type="button" class="font-semibold underline">ใส่กองของฉัน</button>
     </div>
+    </div>
 
     <!-- TAB 1: MARKET RADAR & DAILY FLOW -->
     <section id="tab-radar" class="space-y-7">
@@ -430,7 +500,7 @@
           <span id="todayUpdateBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full badge-info">0 รายการ</span>
           <span class="text-xs text-slate-500">กองใหม่ ผลประเมินที่เปลี่ยน และประกาศของระบบ จากรอบซิงก์ล่าสุด</span>
         </div>
-        <div id="todaySpotlightList" class="grid grid-cols-1 lg:grid-cols-3 gap-3"></div>
+        <div id="todaySpotlightList" class="today-list"></div>
       </div>
 
       <!-- v4.7.3: funds whose Quality Score moved, and why -->
@@ -460,14 +530,14 @@
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="kpi-strip">
         <div class="kpi-block kpi-blue rounded-xl p-5">
-          <div class="text-xs font-medium text-slate-500">กองทุนในขอบเขต Radar</div>
+          <div class="text-xs font-medium text-slate-500">กองที่ติดตาม</div>
           <div id="kpiTotalFunds" class="text-2xl font-bold text-slate-900 mt-1">0</div>
-          <div class="text-[11px] text-slate-500 mt-1">คัดกรอง -A / -E / RMF / ThaiESG</div>
+          <div class="text-[11px] text-slate-500 mt-1">คลาส A, E, RMF และ Thai ESG</div>
         </div>
         <div class="kpi-block kpi-green rounded-xl p-5">
-          <div class="text-xs font-medium text-slate-500">รายการอัปเดตใน Daily Flow</div>
+          <div class="text-xs font-medium text-slate-500">ความเคลื่อนไหวที่บันทึกไว้</div>
           <div id="kpiFlowCount" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
           <div id="kpiLastSync" class="text-[11px] text-slate-500 mt-1">ซิงก์ล่าสุด: -</div>
         </div>
@@ -477,14 +547,14 @@
           <div id="kpiPortAction" class="text-[11px] text-indigo-600 mt-1">เป้าหมาย -</div>
         </div>
         <div class="kpi-block kpi-purple rounded-xl p-5">
-          <div class="text-xs font-medium text-slate-500">กองทุนใหม่ / ตัวเทียบ (Radar)</div>
+          <div class="text-xs font-medium text-slate-500">กองนอกพอร์ตของคุณ</div>
           <div id="kpiRadarCandidates" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
-          <div id="kpiRadarNote" class="text-[11px] text-slate-500 mt-1">นอกเหนือจากกองในพอร์ตหลัก</div>
+          <div id="kpiRadarNote" class="text-[11px] text-slate-500 mt-1">ใช้เป็นตัวเทียบ</div>
         </div>
       </div>
 
       <!-- Action Alerts & Playbook Sentinel (E-Class Cap + Hard-Fail Emergency) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <!-- E-Class Cap Monitor -->
         <div id="eClassMonitorCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -507,10 +577,10 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="text-sm font-bold text-slate-900">Sentinel จับสัญญาณ Hard-Fail (ไม่ต้องรอ 6 เดือน)</h2>
+                <h2 class="text-sm font-bold text-slate-900">เฝ้ากองที่ตกเกณฑ์ (Hard-Fail)</h2>
                 <span id="hardFailOverallBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">ปลอดภัย</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">แสดงเหตุผล Hard-Fail จริงจาก 12-Gate (เช่น AUM &lt; 50 ลบ., ค่าเงิน, นโยบายปันผล) + เฝ้า TER เกินเพดานหมวด</p>
+              <p class="text-xs text-slate-500 mt-0.5">เตือนทันทีโดยไม่ต้องรอรอบทบทวน 6 เดือน เมื่อกองในพอร์ตตกด่านโครงสร้าง (เช่น AUM &lt; 50 ลบ., ค่าเงิน, นโยบายปันผล) หรือ TER เกินเพดานหมวด</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="openHardFailPlaybookBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white whitespace-nowrap transition">
@@ -546,7 +616,7 @@
         <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Auto-Generated Daily Flow</h2>
+              <h2 class="text-sm font-bold text-slate-900">ความเคลื่อนไหวรายวัน</h2>
               <p class="text-xs text-slate-500">อัปเดตอัตโนมัติเมื่อพบกองใหม่หรือคะแนนเปลี่ยน</p>
             </div>
             <select id="flowTypeFilter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 text-slate-700">
@@ -558,13 +628,13 @@
               <option value="SYSTEM_SYNC">สถานะระบบซิงก์</option>
             </select>
           </div>
-          <div id="flowFeedList" class="p-4 space-y-3 max-h-[540px] overflow-y-auto"></div>
+          <div id="flowFeedList" class="px-5 max-h-[540px] overflow-y-auto"></div>
         </div>
 
         <!-- Radar Fund Cards -->
         <div class="lg:col-span-7 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-900">กองทุนในขอบเขตที่ติดตาม (คลิกเพื่อเปิด 12-Gate Audit)</h2>
+            <h2 class="text-sm font-bold text-slate-900">กองที่ติดตาม</h2>
             <span id="radarShowingCount" class="text-xs text-slate-500"></span>
           </div>
           <div id="radarCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 scroll-mt-24"></div>
@@ -581,9 +651,9 @@
         <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 id="portfolioTitle" class="text-base font-bold text-slate-900">พอร์ตหลัก &amp; Cash-Flow Rebalancing</h2>
+              <h2 id="portfolioTitle" class="text-base font-bold text-slate-900">พอร์ตของฉัน</h2>
               <p class="text-xs text-slate-500">กรอกมูลค่าปัจจุบัน (บาท) เพื่อคำนวณสัดส่วนเทียบเป้าหมาย (เลือกได้ที่การ์ดกราฟ) และจัดสรรเงิน DCA รายเดือนอัตโนมัติ — เพิ่ม / ลบ / เปลี่ยนกองได้เมื่อ rebalance หรือสลับกอง</p>
-              <p class="text-[11px] text-emerald-700 mt-0.5">ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) ไม่ถูกส่งหรือบันทึกขึ้น GitHub — ย้ายเครื่อง/เบราว์เซอร์ใช้ปุ่ม "สำรองข้อมูลทั้งหมด" แล้ว "กู้คืนจากไฟล์สำรอง"</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">ยอดเงินเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งหรือบันทึกขึ้น GitHub — ย้ายเครื่อง/เบราว์เซอร์ใช้ปุ่ม "สำรองข้อมูลทั้งหมด" แล้ว "กู้คืนจากไฟล์สำรอง"</p>
             </div>
             <div class="w-full flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1">
               <button id="resetPortfolioBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">ล้างพอร์ตทั้งหมด</button>
@@ -636,8 +706,8 @@
                 <button type="button" data-port-target="70/30/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">70/30 Core</button>
                 <button type="button" data-port-target="80/20/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">80/20 Growth</button>
                 <button type="button" data-port-target="60/40/0" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">60/40 Defensive</button>
-                <button type="button" data-port-target="65/25/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">65/25/10 + Gold</button>
-                <button type="button" data-port-target="75/15/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">75/15/10 + Gold</button>
+                <button type="button" data-port-target="65/25/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">65/25/10 + Gold</button>
+                <button type="button" data-port-target="75/15/10" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">75/15/10 + Gold</button>
                 <button type="button" data-port-target="CUSTOM" class="port-target-btn text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">กำหนดเอง</button>
               </div>
               <div id="portTargetCustom" class="hidden flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
@@ -660,8 +730,8 @@
 
       <!-- v4.0.3: Combiner + X-Ray moved to their own tab -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-slate-600">ต้องการจัดชุดกองทุนใหม่ เทียบหลายชุด หรือดู Correlation / Backtest? ย้ายไปอยู่แท็บ <strong class="text-slate-900">3. Combiner &amp; X-Ray</strong> แล้ว</div>
-        <button type="button" data-goto-tab="combiner" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ไปที่ Combiner &amp; X-Ray →</button>
+        <div class="text-xs text-slate-600">ต้องการจัดชุดกองทุนใหม่ เทียบหลายชุด หรือดู Correlation / Backtest? อยู่ในแท็บ <strong class="text-slate-900">3. จัดชุดกอง</strong></div>
+        <button type="button" data-goto-tab="combiner" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white">ไปแท็บจัดชุดกอง →</button>
       </div>
     </section>
 
@@ -669,34 +739,33 @@
     <section id="tab-combiner" class="hidden space-y-7">
       <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
         <span>ใช้พอร์ตและงบ DCA จากแท็บ 2 · ผลลัพธ์นำเข้าพอร์ตได้ด้วยปุ่มด้านล่าง</span>
-        <button type="button" data-goto-tab="portfolio" class="font-semibold text-emerald-700 hover:underline">← กลับไปแท็บ Portfolio</button>
+        <button type="button" data-goto-tab="portfolio" class="font-semibold text-emerald-700 hover:underline">← กลับไปแท็บพอร์ตของฉัน</button>
       </div>
       <!-- Hybrid Portfolio Combiner v4 (Rule-based + Quality Score + Spillover) -->
       <div id="builderCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-base font-bold text-slate-900">Hybrid Portfolio Combiner (Quality Score v4 + Rule-Based)</h2>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">PHASE 2</span>
+              <h2 class="text-base font-bold text-slate-900">จัดชุดกองทุน</h2>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">จัดชุดกองทุนจากคะแนนคุณภาพ 40/25/15/10/10 + คุม Overlap &lt; 80% + แผนรับไม้ต่อ E-Class อัตโนมัติ (เครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน)</p>
+            <p class="text-xs text-slate-500 mt-0.5">เลือกกองจาก Quality Score v4 (40/25/15/10/10) คุมกองที่ถือซ้อนกันไม่ให้เกิน 80% และหากองรับช่วงให้เมื่อคลาส E เต็มเพดาน (เครื่องมือคัดกรอง ไม่ใช่คำแนะนำการลงทุน)</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="builderPresetBar" class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-preset="core70" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">70/30 Core</button>
             <button type="button" data-preset="growth80" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">80/20 Growth</button>
             <button type="button" data-preset="def60" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">60/40 Defensive</button>
-            <button type="button" data-preset="gold10" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">65/25/10 + Gold</button>
-            <button type="button" data-preset="acwiUh65" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200"
+            <button type="button" data-preset="gold10" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">65/25/10 + Gold</button>
+            <button type="button" data-preset="acwiUh65" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
                     title="หุ้น 65% (หุ้นโลกกองเดียว ไม่ hedge) · ตราสารหนี้ 25% (ไม่รวมตลาดเงิน) · ทอง 10% — คงค่า RMF / Thai ESG ที่เลือกไว้">65/25/10 DCA ACWI-UH</button>
-            <button type="button" data-preset="acwiUh75" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200"
+            <button type="button" data-preset="acwiUh75" class="builder-preset text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
                     title="สำหรับ DCA ยาว 25–35 ปี: หุ้น 75% (หุ้นโลกกองเดียว ไม่ hedge) · ตราสารหนี้ 15% (ไม่รวมตลาดเงิน) · ทอง 10% — คงค่า RMF / Thai ESG ที่เลือกไว้">75/15/10 DCA ACWI-UH (Long)</button>
             </span>
             <span id="builderRankToggle" class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-[11px] font-semibold" role="group" aria-label="วิธีเรียงกองในแต่ละช่อง">
               <button type="button" data-rank-mode="QUALITY" class="rank-mode-btn px-2.5 py-1.5" aria-pressed="true">เรียงตามคุณภาพ</button>
               <button type="button" data-rank-mode="COST" class="rank-mode-btn px-2.5 py-1.5" aria-pressed="false">เรียงตามต้นทุน</button>
             </span>
-            <button id="copyForAiBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">คัดลอกให้ AI วิเคราะห์</button>
+            <button id="copyForAiBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-900 border border-slate-300">คัดลอกให้ AI วิเคราะห์</button>
           </div>
         </div>
 
@@ -715,7 +784,7 @@
           <label class="space-y-1"><span class="block font-semibold text-slate-700">เป้าหุ้น (%)</span>
             <input id="bEq" type="number" min="0" max="100" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
           <label class="space-y-1">
-            <span class="flex items-center justify-between font-semibold text-slate-700"><span>Gold Satellite (0–10%)</span><span id="bBondComputed" class="text-[10px] font-medium text-sky-700">หนี้ 30%</span></span>
+            <span class="flex items-center justify-between font-semibold text-slate-700"><span>ทองคำ 0–10%</span><span id="bBondComputed" class="text-[10px] font-medium text-slate-500 whitespace-nowrap">หนี้ 30%</span></span>
             <input id="bGold" type="number" min="0" max="10" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
           <label class="space-y-1"><span class="block font-semibold text-slate-700">ในฝั่งหุ้น: หุ้นโลก (%)</span>
             <input id="bWorld" type="number" min="0" max="100" step="5" class="builder-input w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /></label>
@@ -849,11 +918,10 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-base font-bold text-slate-900">Quantitative Portfolio X-Ray (Correlation · Sharpe · True MDD · Backtest)</h2>
+              <h2 class="text-base font-bold text-slate-900">เอกซเรย์พอร์ต (X-Ray)</h2>
               <span id="quantSourceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-nodata">กำลังโหลด Quant Matrix...</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full badge-pass">Rule-Guided Quant (No Overfit MVO)</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">วัดความสัมพันธ์ราคาจริง (Monthly NAV), Volatility, Sharpe Ratio, True Portfolio MDD (Diversification Benefit) และจำลอง Backtest/DCA</p>
+            <p class="text-xs text-slate-500 mt-0.5">ดูจาก NAV รายเดือนจริง: กองเคลื่อนไหวตามกันแค่ไหน (Correlation) ผันผวนเท่าไหร่ (Volatility) คุ้มความเสี่ยงไหม (Sharpe) พอร์ตเคยลงลึกสุดเท่าไหร่ (Max Drawdown) และลองย้อนหลังแบบ Backtest / DCA</p>
           </div>
         </div>
 
@@ -921,7 +989,7 @@
     <!-- TAB 3: 12-GATE SCREENER -->
     <section id="tab-screener" class="hidden space-y-5">
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3">
-        <input id="screenerSearch" type="text" placeholder="ค้นหารหัสกองทุน, บลจ., หรือ Master Fund..." class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="screenerSearch" type="text" placeholder="รหัสกอง บลจ. หรือกองหลัก" class="flex-1 min-w-[200px] text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <select id="screenerCategory" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
           <option value="ALL">ทุกหมวด</option>
           <option value="GLOBAL_US_INDEX">ดัชนีหลัก: หุ้นโลก / US</option>
@@ -950,7 +1018,7 @@
           <option value="CAUTION">CAUTION (คะแนน &lt; 70)</option>
           <option value="INCOMPLETE">ข้อมูลไม่พอ (&lt; 60%)</option>
           <option value="HARD_FAIL">HARD FAIL (ด่านโครงสร้าง)</option>
-          <option value="TOP10">★ ท็อป 10% ของหมวด</option>
+          <option value="TOP10">ท็อป 10% ของหมวด</option>
         </select>
         <select id="screenerSort" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
           <option value="quality_desc">เรียง: Quality Score สูงสุด</option>
@@ -969,7 +1037,7 @@
               <th class="py-3 px-3 font-semibold">Master Fund / นโยบาย</th>
               <th class="py-3 px-3 font-semibold text-center">Quality Score /100</th>
               <th class="py-3 px-3 font-semibold text-center">12-Gate / โครงสร้าง</th>
-              <th class="py-3 px-4 font-semibold text-right">ตรวจสอบ</th>
+              <th class="py-3 px-4 font-semibold" aria-label="เปิดผลตรวจ"></th>
             </tr>
           </thead>
           <tbody id="screenerTableBody" class="divide-y divide-slate-100"></tbody>
@@ -982,8 +1050,8 @@
     <section id="tab-compare" class="hidden space-y-5">
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Same Index / Category Twin Compare</h2>
-          <p class="text-xs text-slate-500">จัดกลุ่มตาม <code>overlap_profile</code> — ดัชนีหรือหมวดที่กองลงทุนจริง (<span id="compareGroupCount">-</span> กลุ่ม เช่น MSCI World, S&amp;P 500, ทองคำ, ตราสารหนี้ไทย) ไม่ใช่เฉพาะ Master Fund เดียวกัน · เทียบ FX Hedge, คลาส, เพดาน E-Class และลิงก์ Fact Sheet ข้าม บลจ.</p>
+          <h2 class="text-base font-bold text-slate-900">เทียบกองที่ลงทุนดัชนีเดียวกัน</h2>
+          <p class="text-xs text-slate-500">จัดกลุ่มตามดัชนีหรือหมวดที่กองลงทุนจริง (<span id="compareGroupCount">-</span> กลุ่ม เช่น MSCI World, S&amp;P 500, ทองคำ, ตราสารหนี้ไทย) ไม่ใช่เฉพาะ Master Fund เดียวกัน · เทียบ FX Hedge, คลาส, เพดาน E-Class และลิงก์ Fact Sheet ข้าม บลจ.</p>
         </div>
         <div class="flex flex-wrap gap-1.5" id="compareGroupButtons"></div>
       </div>
@@ -996,10 +1064,9 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-bold text-slate-900">Structural &amp; Regulatory News Radar</h2>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass">Signal Only • ไร้ Noise ตลาดรายวัน</span>
+            <h2 class="text-base font-bold text-slate-900">ข่าวที่กระทบตัวกองทุน</h2>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">อัตโนมัติทุกรอบซิงก์: การเปลี่ยนแปลงเชิงโครงสร้างของกองทุนจากข้อมูล SEC (master fund, ค่าธรรมเนียม, สถานะ, นโยบาย) + หัวข้อข่าวกองทุนรวมจากเว็บ ก.ล.ต. · บันทึกประกาศ บลจ./ภาษีเองได้ทางขวา</p>
+          <p class="text-xs text-slate-500 mt-0.5">เก็บเฉพาะเรื่องที่เปลี่ยนตัวกอง เช่น กองหลัก ค่าธรรมเนียม สถานะ นโยบาย จากข้อมูล ก.ล.ต. ทุกรอบซิงก์ ไม่รวมข่าวตลาดรายวัน · บันทึกประกาศ บลจ. หรือภาษีเองได้ในช่องบันทึก</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5" id="newsCatButtons">
           <button type="button" data-newscat="ALL" class="news-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">ทั้งหมด</button>
@@ -1036,7 +1103,7 @@
               </select>
               <input id="customNewsUrl" type="url" placeholder="ลิงก์แหล่งอ้างอิง (https://...)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <button id="addCustomNewsBtn" type="button" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
-                + เพิ่มเข้า Structural News
+                บันทึกประกาศ
               </button>
             </div>
           </div>
@@ -1157,13 +1224,13 @@
 
         <!-- 3-Point Fact Sheet Checklist -->
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2">
-          <div class="text-xs font-bold text-indigo-900">3-Point Fact Sheet Pre-Buy Checklist (บันทึกแยกตามกองทุน)</div>
+          <div class="text-xs font-bold text-indigo-900">เช็ก Fact Sheet 3 ข้อก่อนซื้อ (บันทึกแยกตามกอง)</div>
           <div id="modalFactChecklist" class="space-y-1.5 text-xs text-slate-700"></div>
         </div>
 
         <!-- 12 Gates List -->
         <div>
-          <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">ผลการประเมิน 12-Gate <span id="modalGateVersion" class="normal-case"></span> (Apple-to-Apple)</div>
+          <div class="text-xs font-bold text-slate-700 mb-2">ผลตรวจ 12 ด่าน <span id="modalGateVersion"></span></div>
           <div id="modalGatesList" class="space-y-2"></div>
         </div>
       </div>
@@ -1221,6 +1288,24 @@
       THAI_ESG_ESGX: "Thai ESG / ESGX",
       GOLD_SATELLITE: "Gold Satellite"
     };
+
+    // v4.15.0: the bot writes category / verdict / event codes into its text; readers see the words
+    const CLASS_TH = { OTHER: "ไม่แบ่งคลาส", General: "ชนิดทั่วไป" };
+    const isOwnerView = () => !!document.body?.classList?.contains?.("is-owner");
+    const classText = v => CLASS_TH[v] || v;
+    const NEWS_TYPE_TH = {
+      NEW_FUND: "กองใหม่", MASTER_CHANGE: "เปลี่ยนกองหลัก", STATUS_CHANGE: "สถานะเปลี่ยน", TERM_CHANGE: "อายุโครงการเปลี่ยน",
+      DIVIDEND_CHANGE: "นโยบายปันผลเปลี่ยน", FX_POLICY_CHANGE: "นโยบายค่าเงินเปลี่ยน", POLICY_CHANGE: "นโยบายลงทุนเปลี่ยน",
+      FEE_UP: "ค่าธรรมเนียมเพิ่ม", FEE_DOWN: "ค่าธรรมเนียมลด", FRONTEND_FEE_UP: "ค่าธรรมเนียมขายเพิ่ม", FRONTEND_FEE_DOWN: "ค่าธรรมเนียมขายลด",
+      AUM_FLOOR: "กองเล็กกว่าเกณฑ์"
+    };
+    const EVENT_TH = { NEW_FUND: "กองใหม่", SCORE_UP: "ผลประเมินเปลี่ยน", WATCH: "แจ้งเตือน", RADAR_INFO: "ข่าวกองนอกพอร์ต", SYSTEM_SYNC: "ระบบ" };
+    const plainCodes = s => String(s ?? "")
+      .replace(/\b(GLOBAL_US_INDEX|REGIONAL_INDEX|THAI_GLOBAL_BOND|BALANCED|RMF|THAI_ESG_ESGX|GOLD_SATELLITE) \/ ([A-Za-z-]+)(?= —)/g,
+        (m, c, k) => CAT_LABELS[c] === k ? k : `${CAT_LABELS[c]} (${classText(k)})`)
+      .replace(/\b(GLOBAL_US_INDEX|REGIONAL_INDEX|THAI_GLOBAL_BOND|BALANCED|RMF|THAI_ESG_ESGX|GOLD_SATELLITE) \(([A-Za-z-]+)\)/g,
+        (m, c, k) => CAT_LABELS[c] === k ? k : `${CAT_LABELS[c]} (${classText(k)})`)
+      .replace(/\bHARD_FAIL\b/g, "HARD FAIL").replace(/\bINCOMPLETE\b/g, "ข้อมูลไม่พอ");
 
     const DD_LIMITS = {
       GLOBAL_US_INDEX: -25.0,
@@ -1359,7 +1444,7 @@
       if (!f || !f.cat_rank) return "";
       const top = f.cat_top_pct <= 10;
       const title = `อันดับคุณภาพที่ ${f.cat_rank} จาก ${f.cat_rank_n} กองใน${f.cat_rank_label} (ท็อป ${f.cat_top_pct}%) — นับเฉพาะกองที่ผ่านโครงสร้างและข้อมูลครบพอ`;
-      return ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${top ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}" title="${escapeHtml(title)}">${top ? "★ " : ""}#${f.cat_rank}/${f.cat_rank_n}${top ? ` ท็อป ${f.cat_top_pct}%` : ""}</span>`;
+      return ` <span class="note${top ? " is-top" : ""}" title="${escapeHtml(title)}">อันดับ ${f.cat_rank}/${f.cat_rank_n}${top ? ` (ท็อป ${f.cat_top_pct}%)` : ""}</span>`;
     }
 
     // v4.4.2: how fresh SEC NAVs are. last_sync = when the bot ran; max nav_date = newest NAV it could get.
@@ -1403,31 +1488,28 @@
     function qualityBadgeHtml(f) {
       const q = f.quality_score;
       const conf = f.data_confidence_pct ?? 0;
-      const elig = f.eligibility || (f.verdict === "HARD_FAIL" ? "HARD_FAIL" : "ELIGIBLE");
       const thin = f.verdict === "INCOMPLETE";
-      const qCls = (q == null || thin) ? "badge-nodata" : (q >= V401.passMin || (f.verdict_v4 && f.verdict === "PASS") ? "badge-pass" : "badge-caution");
-      const qLabel = q == null ? "Q -" : (thin ? `Q ${qText(f, 0)}?` : `Q ${qText(f, 1)}`);
+      const qCls = (q == null || thin) ? "q-none" : (q >= V401.passMin || (f.verdict_v4 && f.verdict === "PASS") ? "q-pass" : "q-caution");
+      const qLabel = q == null ? "–" : (thin ? `${qText(f, 0)}?` : qText(f, 1));
       const confChip = conf > 0 && conf < 100
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ความครบถ้วนของข้อมูลที่ใช้คำนวณ Quality Score">ข้อมูล ${conf}%</span>`
-        : "";
-      const hfChip = elig === "HARD_FAIL"
-        ? ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full badge-fail">HARD FAIL</span>`
+        ? ` <span class="note" title="ความครบถ้วนของข้อมูลที่ใช้คำนวณ Quality Score">ข้อมูล ${conf}%</span>`
         : "";
       const channelChip = f.special_channel
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200" title="คลาสรายย่อยที่ซื้อได้เฉพาะช่องทาง/แอปที่ บลจ. กำหนด (เช่น Series X) — เช็คช่องทางซื้อใน Fact Sheet ก่อน">ช่องทางพิเศษ</span>` : "";
+        ? ` <span class="note is-warn" title="คลาสรายย่อยที่ซื้อได้เฉพาะช่องทาง/แอปที่ บลจ. กำหนด (เช่น Series X) — เช็คช่องทางซื้อใน Fact Sheet ก่อน">ช่องทางพิเศษ</span>` : "";
       const usdChip = isUsdClass(f)
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="ซื้อขายเป็นดอลลาร์ — ผู้ลงทุนรับความเสี่ยงค่าเงินเอง">คลาส USD</span>` : "";
+        ? ` <span class="note is-warn" title="ซื้อขายเป็นดอลลาร์ — ผู้ลงทุนรับความเสี่ยงค่าเงินเอง">คลาส USD</span>` : "";
       const estChip = f.ter_pct == null && f.ter_est_pct != null
         ? (isTerUpperBound(f)
-          ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
-          : ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
+          ? ` <span class="note" title="SEC ยังไม่มี TER ของคลาส E นี้ — ใช้ TER ของคลาส ${escapeHtml(f.ter_est_from || "อื่น")} เป็นเพดาน คลาส E มักถูกกว่ามาก คะแนนจริงจึงสูงกว่าที่แสดง">TER เพดาน</span>`
+          : ` <span class="note" title="SEC ไม่มี TER ของคลาสนี้ — ใช้ค่าจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")} ในกองเดียวกัน">TER ประมาณ</span>`) : "";
       // v4.4.2
       const mterChip = unknownMasterTer(f)
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600" title="ยังไม่รวม TER กองหลัก (ตรวจใน Fact Sheet) — ต้นทุนรวมจริงสูงกว่าที่แสดง">+ไม่ทราบ TER กองหลัก</span>` : "";
+        ? ` <span class="note" title="ยังไม่รวม TER กองหลัก (ตรวจใน Fact Sheet) — ต้นทุนรวมจริงสูงกว่าที่แสดง">+ไม่ทราบ TER กองหลัก</span>` : "";
       const staleDays = fundNavStaleDays(f);
       const navChip = staleDays != null
-        ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200" title="NAV ของกองนี้ (${escapeHtml(f.nav_date)}) เก่ากว่า NAV ล่าสุดของระบบ ${staleDays} วัน — กองอาจหยุดรายงาน/ปิดรับ ตรวจกับ บลจ.">NAV เก่า (${escapeHtml(String(f.nav_date).slice(0, 10))})</span>` : "";
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${qCls}">${qLabel}</span>${catRankChip(f)}${fxChip(f)}${channelChip}${confChip}${hfChip}${usdChip}${estChip}${mterChip}${navChip}`;
+        ? ` <span class="note is-warn" title="NAV ของกองนี้ (${escapeHtml(f.nav_date)}) เก่ากว่า NAV ล่าสุดของระบบ ${staleDays} วัน — กองอาจหยุดรายงาน/ปิดรับ ตรวจกับ บลจ.">NAV เก่า (${escapeHtml(String(f.nav_date).slice(0, 10))})</span>` : "";
+      // v4.15.0: the score is a figure, the rest are words; only the verdict keeps a solid badge
+      return `<span class="q ${qCls}" title="Quality Score เต็ม 100">${qLabel}</span><span class="notes">${catRankChip(f)}${fxChip(f)}${channelChip}${confChip}${usdChip}${estChip}${mterChip}${navChip}</span>`;
     }
     function normCode(v) { return String(v || "").toUpperCase().replace(/[^0-9A-Z\u0E00-\u0E7F]/g, ""); }
     // E-Class, plus E-type classes filed under another class: SCBRM...(E) (RMF), SCBTB(ThaiESGE) (ThaiESG)
@@ -1895,7 +1977,7 @@
       const m = computePortfolioMetrics();
       if (!(m.total > 0)) {
         document.getElementById("kpiPortSplit").textContent = "—";
-        document.getElementById("kpiPortAction").textContent = "ยังไม่ได้กรอกมูลค่าพอร์ต (แท็บ Portfolio)";
+        document.getElementById("kpiPortAction").textContent = "ยังไม่ได้กรอกมูลค่าพอร์ต (แท็บ 2)";
         return;
       }
       document.getElementById("kpiPortSplit").textContent = m.gold > 0
@@ -1917,25 +1999,17 @@
         container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">ไม่มีเหตุการณ์ในหมวดนี้</div>`;
         return;
       }
-      const badgeMap = {
-        NEW_FUND: { label: "NEW FUND", cls: "badge-info" },
-        SCORE_UP: { label: "SCORE UP", cls: "badge-pass" },
-        WATCH: { label: "WATCH", cls: "badge-caution" },
-        RADAR_INFO: { label: "RADAR", cls: "badge-nodata" },
-        SYSTEM_SYNC: { label: "AUTO-SYNC", cls: "bg-slate-100 text-slate-600 border border-slate-200" }
-      };
       container.innerHTML = items.map(ev => {
-        const b = badgeMap[ev.type] || badgeMap.SYSTEM_SYNC;
         const canInspect = (state.universe.funds || []).some(f => f.code === ev.code);
         return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-1.5">
+          <div class="feed-item">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.cls}">${b.label}</span>
+              <span class="kind${ev.type === "WATCH" ? " is-warn" : ""}">${EVENT_TH[ev.type] || EVENT_TH.SYSTEM_SYNC}</span>
               <span class="text-[11px] text-slate-400">${escapeHtml(ev.timestamp)}</span>
             </div>
-            <div class="text-xs font-bold text-slate-900">${escapeHtml(ev.title)}</div>
-            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(ev.detail)}</p>
-            ${canInspect ? `<button type="button" data-inspect="${escapeHtml(ev.code)}" class="inspect-trigger text-[11px] font-semibold text-emerald-700 hover:underline pt-0.5">เปิดตรวจ 12-Gate &rarr;</button>` : ""}
+            <div class="text-xs font-bold text-slate-900">${escapeHtml(plainCodes(ev.title))}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(plainCodes(ev.detail))}</p>
+            ${canInspect ? `<button type="button" data-inspect="${escapeHtml(ev.code)}" class="inspect-trigger text-[11px] font-semibold text-emerald-700 hover:underline pt-0.5">ตรวจกองนี้ &rarr;</button>` : ""}
           </div>
         `;
       }).join("");
@@ -1998,12 +2072,12 @@
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-bold text-slate-900">${escapeHtml(f.code)}</span>
-                  ${f.in_portfolio ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-white">พอร์ตหลัก</span>` : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded badge-info">RADAR</span>`}
+                  ${f.in_portfolio ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-white">พอร์ตหลัก</span>` : ""}
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${safeText(f.amc)} • ${escapeHtml(CAT_LABELS[f.category] || f.category)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${safeText(f.amc)} · ${escapeHtml(CAT_LABELS[f.category] || f.category)}</div>
               </div>
-              <div class="flex flex-col items-end gap-1">
-                <div class="flex items-center gap-1 flex-wrap justify-end">${qualityBadgeHtml(f)}</div>
+              <div class="score-box">
+                <div class="score-line">${qualityBadgeHtml(f)}</div>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(f.verdict)}" title="${escapeHtml((f.hard_fail_reasons || []).join(" · ") || `ด่านผ่าน ${f.score_passed}/${f.score_total}`)}">
                   ${verdictText(f)}${f.verdict === "INCOMPLETE" ? ` · ข้อมูล ${f.data_confidence_pct ?? 0}%` : ""}
                 </span>
@@ -2012,18 +2086,18 @@
 
             <div class="text-xs text-slate-700 line-clamp-2">${safeText(f.master_fund || f.name_th)}</div>
 
-            <div class="flex flex-wrap gap-1.5">
-              <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${safeText(f.share_class)}</span>
-              ${f.all_in_cost_pct != null ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">All-in ${Number(f.all_in_cost_pct).toFixed(2)}%</span>` : ""}
-              ${f.risk_level ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">ความเสี่ยงระดับ ${f.risk_level}</span>` : ""}
-              ${f.nav ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">NAV ${f.nav}</span>` : ""}
-              ${f.e_class_cap_note ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded badge-info">E-Class Cap (Info)</span>` : ""}
+            <div class="notes">
+              <span class="note">${safeText(classText(f.share_class))}</span>
+              ${f.all_in_cost_pct != null ? `<span class="note">All-in ${Number(f.all_in_cost_pct).toFixed(2)}%</span>` : ""}
+              ${f.risk_level ? `<span class="note">ความเสี่ยง ${f.risk_level}</span>` : ""}
+              ${f.nav ? `<span class="note">NAV ${f.nav}</span>` : ""}
+              ${f.e_class_cap_note ? `<span class="note">มีเพดานคลาส E</span>` : ""}
             </div>
           </div>
 
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
             <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-500 hover:text-emerald-700 hover:underline">${f.official_url_is_lookup ? "ข้อมูลกอง" : "หน้ากองทุน บลจ."}</a>
-            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">ตรวจ 12-Gate</button>
+            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">ตรวจ 12 ด่าน</button>
           </div>
         </div>
       `).join("");
@@ -2033,13 +2107,13 @@
       const list = document.getElementById("portfolioInputsList");
       const n = state.holdings.length;
       const title = document.getElementById("portfolioTitle");
-      if (title) title.textContent = `พอร์ตหลัก ${n} กองทุน & Cash-Flow Rebalancing`;
+      if (title) title.textContent = n ? `พอร์ตของฉัน ${n} กอง` : "พอร์ตของฉัน";
       if (!n) {
         list.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">ยังไม่มีกองในพอร์ต — เพิ่มกองด้านล่าง หรือกู้คืนจากไฟล์สำรอง</div>`;
         updatePortfolioCalculations();
         return;
       }
-      const bucketOpt = (b, cur) => `<option value="${b}" ${b === cur ? "selected" : ""}>${b}</option>`;
+      const bucketOpt = (b, cur) => `<option value="${b}" ${b === cur ? "selected" : ""}>${BUCKET_TH[b] || b}</option>`;
       list.innerHTML = state.holdings.map((h, idx) => {
         const f = fundByCode(h.code);
         const scoreTag = f ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${f.quality_score != null && f.verdict !== "INCOMPLETE" ? `Q ${qText(f, 0)}` : verdictText(f)}</span>`
@@ -2412,7 +2486,7 @@
 
       tbody.innerHTML = funds.map(f => {
         const eligBadge = f.eligibility === "HARD_FAIL"
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail">โครงสร้าง HARD_FAIL</span>`
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail">HARD FAIL</span>`
           : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>`;
         return `
         <tr class="hover:bg-slate-50 transition">
@@ -2422,22 +2496,22 @@
           </td>
           <td class="py-3 px-3">
             <div class="text-xs font-medium text-slate-800">${escapeHtml(CAT_LABELS[f.category] || f.category)}</div>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${safeText(f.share_class)}</span>
+            <div class="text-[11px] text-slate-500">${safeText(classText(f.share_class))}</div>
           </td>
           <td class="py-3 px-3 text-xs text-slate-700 max-w-xs">
             <div>${safeText(f.master_fund || f.name_th)}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${safeText(f.data_status)}</div>
           </td>
           <td class="py-3 px-3 text-center">
-            <div>${qualityBadgeHtml(f)}</div>
-            <div class="text-[10px] text-slate-400 mt-1">${f.all_in_cost_pct != null && f.ter_pct !== null ? `All-in ${Number(f.all_in_cost_pct).toFixed(2)}%` : (f.all_in_cost_pct != null && f.ter_est_pct != null ? `All-in ${isTerUpperBound(f) ? "≤" : "~"}${Number(f.all_in_cost_pct).toFixed(2)}%` : "TER รอข้อมูล Fact Sheet")}</div>
+            <div class="score-line">${qualityBadgeHtml(f)}</div>
+            <div class="text-[10px] text-slate-400">${f.all_in_cost_pct != null && f.ter_pct !== null ? `All-in ${Number(f.all_in_cost_pct).toFixed(2)}%` : (f.all_in_cost_pct != null && f.ter_est_pct != null ? `All-in ${isTerUpperBound(f) ? "≤" : "~"}${Number(f.all_in_cost_pct).toFixed(2)}%` : "TER รอข้อมูล Fact Sheet")}</div>
           </td>
           <td class="py-3 px-3 text-center">
             <div>${eligBadge}</div>
             <div class="text-[10px] font-medium text-slate-400 mt-0.5">ข้อมูล ${f.data_confidence_pct ?? 0}% · ด่านผ่าน ${f.score_passed}/${f.score_total}</div>
           </td>
           <td class="py-3 px-4 text-right">
-            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">Audit</button>
+            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">ตรวจ</button>
           </td>
         </tr>
       `;
@@ -2456,7 +2530,7 @@
       const btnBox = document.getElementById("compareGroupButtons");
       if (btnBox) btnBox.innerHTML = keys.map(k => {
         const active = k === state.compareGroup;
-        const mine = groups[k].some(f => f.in_portfolio) ? " ★" : "";
+        const mine = groups[k].some(f => f.in_portfolio) ? " · มีในพอร์ต" : "";
         return `<button type="button" data-group="${escapeHtml(k)}" class="cmp-btn px-3 py-1.5 rounded-lg text-xs ${active ? "font-semibold bg-slate-900 text-white" : "font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(PROFILE_LABELS[k] || k)} (${groups[k].length})${mine}</button>`;
       }).join("");
       const allInGroup = (groups[state.compareGroup] || []).slice()
@@ -2479,15 +2553,15 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-base font-bold text-slate-900">${escapeHtml(f.code)}</h3>
-                <div class="text-xs text-slate-500">${safeText(f.amc)} • ${safeText(f.share_class)}</div>
+                <div class="text-xs text-slate-500">${safeText(f.amc)} · ${safeText(classText(f.share_class))}</div>
               </div>
-              <div class="flex flex-col items-end gap-1">
-                <div class="flex items-center gap-1 flex-wrap justify-end">${qualityBadgeHtml(f)}</div>
+              <div class="score-box">
+                <div class="score-line">${qualityBadgeHtml(f)}</div>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
               </div>
             </div>
 
-            <div class="space-y-2 text-xs border-t border-slate-100 pt-3">
+            <div class="cmp-facts space-y-2 text-xs border-t border-slate-100 pt-3">
               <div><span class="text-slate-500">หมวด:</span> <span class="text-slate-800">${escapeHtml(CAT_LABELS[f.category] || f.category)}${f.in_portfolio ? ` · <strong class="text-emerald-700">อยู่ในพอร์ต</strong>` : ""}</span></div>
               <div><span class="text-slate-500">Master / สินทรัพย์:</span> <strong class="text-slate-800">${safeText(f.master_fund || f.name_th)}</strong></div>
               <div><span class="text-slate-500">ต้นทุนรวม (All-in):</span> <strong class="text-emerald-700">${f.all_in_cost_pct != null ? `${Number(f.all_in_cost_pct).toFixed(2)}%/ปี` : "-"}</strong>${` <span class="text-slate-400">(${escapeHtml(terText(f))})</span>`}</div>
@@ -2502,7 +2576,7 @@
 
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
             <a href="${safeUrl(f.official_url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">${f.official_url_is_lookup ? "ดูข้อมูลกอง" : "เปิดหน้า บลจ."}</a>
-            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-emerald-700">ดู 12-Gate เต็ม</button>
+            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-emerald-700">ดูผลตรวจ 12 ด่าน</button>
           </div>
         </div>
       `;
@@ -2524,7 +2598,7 @@
 
       document.getElementById("modalMetaBar").innerHTML = `
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Master Fund</span><strong class="text-slate-900">${safeText(f.master_fund || f.name_th)}</strong></div>
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Share Class / Peer Bucket</span><strong class="text-slate-900">${safeText(f.share_class)} • ${safeText(f.peer_bucket)}${f.risk_level ? " • ระดับ " + f.risk_level : ""}</strong></div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">คลาส / ประเภทสินทรัพย์</span><strong class="text-slate-900">${safeText(f.share_class)} • ${safeText(BUCKET_TH[f.peer_bucket] || f.peer_bucket)}${f.risk_level ? " • ความเสี่ยงระดับ " + f.risk_level : ""}</strong></div>
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">สถานะข้อมูล</span><strong class="text-slate-900">${safeText(f.data_status)}</strong></div>
       `;
 
@@ -2535,14 +2609,14 @@
           ["cost", "ต้นทุนรวม (All-in Cost)", d => d.raw != null ? `${Number(d.raw).toFixed(2)}%/ปี${d.status === "UPPER_BOUND_E" ? ` — ไม่เกินนี้ (TER คลาส ${escapeHtml(f.ter_est_from || "อื่น")} ใช้เป็นเพดาน · คลาส E จริงมักถูกกว่า คะแนนจริงจึงสูงกว่า)` : (d.status === "ESTIMATED_SIBLING" ? ` (TER ประมาณจากคลาส ${escapeHtml(f.ter_est_from || "อื่น")})` : "")}${costBreakdownNote(f)}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["td", "Tracking Difference", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}${d.status === "TD_SUSPECT" ? " — บวกเกิน +1.5%/ปี ผิดปกติสำหรับกองดัชนี (ดัชนี/ค่าเงินที่ใช้เทียบอาจไม่ตรง) จึงถูกหักคะแนน" : ""}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["mdd", "MDD เทียบกองดัชนี/กลุ่มเดียวกัน", d => d.raw == null ? "รอข้อมูล"
-            : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `อันดับใน${d.peer_group || "กลุ่ม"} n=${d.peer_n}`
+            : `${Number(d.raw).toFixed(2)}% (${d.method === "percentile" ? `เทียบ ${d.peer_n} กองใน${String(d.peer_group || "กลุ่ม").replace(/[A-Z0-9]+(?:_[A-Z0-9]+)+|[A-Z0-9]{4,}/g, k => PROFILE_LABELS[k] || CAT_LABELS[k] || k)}`
               : d.method === "short_history" ? "กองอายุ < 3 ปี — นับเป็นค่ากลาง"
               : d.method === "anomaly" ? "ค่าผิดปกติ — ไม่นับ" : "เทียบเกณฑ์หมวด (กลุ่มเทียบไม่พอ)"})`],
           ["peer_ret", "ผลตอบแทนเทียบกลุ่ม AIMC", d => d.raw != null ? `${d.raw > 0 ? "+" : ""}${Number(d.raw).toFixed(2)}%${d.period ? ` (${d.period})` : ""}${fxPeerNote(d)}` : "รอข้อมูล — นับเป็นค่ากลาง"],
           ["aum", "AUM / สภาพคล่อง", d => d.raw != null ? `${Number(d.raw).toLocaleString("th-TH", { maximumFractionDigits: 1 })} ลบ.` : "รอข้อมูล"]
         ];
         const hfList = Array.isArray(f.hard_fail_reasons) && f.hard_fail_reasons.length
-          ? `<div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><strong>ไม่ผ่านเกณฑ์โครงสร้าง (HARD_FAIL):</strong> ${f.hard_fail_reasons.map(r => escapeHtml(r)).join(" • ")}</div>`
+          ? `<div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><strong>ไม่ผ่านด่านโครงสร้าง (HARD FAIL):</strong> ${f.hard_fail_reasons.map(r => escapeHtml(r)).join(" • ")}</div>`
           : "";
         qBox.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2560,7 +2634,7 @@
                 <div class="p-2 rounded-lg bg-white border border-slate-200 space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold text-slate-800">${label} <span class="text-slate-400">(${d.weight}%)</span></span>
-                    <span class="mono-num font-bold ${d.score == null ? "text-slate-400" : "text-slate-900"}">${d.score != null ? `${Number(d.score).toFixed(0)}/100` : "NO_DATA"}</span>
+                    <span class="mono-num font-bold ${d.score == null ? "text-slate-400" : "text-slate-900"}">${d.score != null ? `${Number(d.score).toFixed(0)}/100` : "ไม่มีข้อมูล"}</span>
                   </div>
                   <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="${barCls} h-full rounded-full" style="width:${pct}%"></div></div>
                   <div class="text-[10px] text-slate-500">${escapeHtml(fmt(d))}</div>
@@ -2588,11 +2662,11 @@
       document.getElementById("modalGatesList").innerHTML = f.gates.map(g => `
         <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-3 ${g.scored === false || g.status === "NA" ? "opacity-80" : ""}">
           <div>
-            <div class="text-xs font-bold text-slate-900">Gate ${g.gate}: ${escapeHtml(g.name)}${g.scored === false ? ` <span class="font-medium text-slate-400">(ไม่นับคะแนน — ขึ้นกับพอร์ตของคุณ)</span>` : ""}${[3, 4, 11].includes(g.gate) || (g.gate === 6 && g.status === "HARD_FAIL") ? ` <span class="font-medium text-rose-500">· ด่านโครงสร้าง</span>` : ""}</div>
+            <div class="text-xs font-bold text-slate-900">ด่าน ${g.gate}: ${escapeHtml(g.name)}${g.scored === false ? ` <span class="font-medium text-slate-400">(ไม่นับคะแนน — ขึ้นกับพอร์ตของคุณ)</span>` : ""}${[3, 4, 11].includes(g.gate) || (g.gate === 6 && g.status === "HARD_FAIL") ? ` <span class="font-medium text-rose-500">· ด่านโครงสร้าง</span>` : ""}</div>
             <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(g.detail)}</div>
             <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(g.source_tag)}</div>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(g.status)}">${g.status === "NA" ? "ไม่เกี่ยว" : g.status}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${verdictClass(g.status)}">${({ NA: "ไม่เกี่ยว", NO_DATA: "ไม่มีข้อมูล", HARD_FAIL: "ไม่ผ่าน", INFO: "ข้อมูลประกอบ" })[g.status] || g.status}</span>
         </div>
       `).join("");
 
@@ -2647,7 +2721,7 @@
           : `<span class="text-slate-400">– เว็บ ก.ล.ต.: ${escapeHtml(w.error || "ไม่ได้ตรวจในรอบนี้")}</span>`);
       box.innerHTML = `
         <div><strong class="text-slate-800">อัปเดตล่าสุด ${escapeHtml(m.last_sync || "-")}</strong></div>
-        <div><span class="text-emerald-700 font-semibold">✓ ข้อมูลกองทุน SEC API</span> ${sd.items ?? 0} รายการใน 180 วัน (เกี่ยวกับพอร์ตของคุณ ${sd.portfolio_or_related ?? 0}) — ตรวจจากการเปลี่ยนแปลงระหว่างรอบซิงก์</div>
+        <div><span class="text-emerald-700 font-semibold">✓ ข้อมูลกองทุน SEC API</span> ${sd.items ?? 0} รายการใน 180 วัน${isOwnerView() ? ` (เกี่ยวกับพอร์ตของคุณ ${sd.portfolio_or_related ?? 0})` : ""} — ตรวจจากการเปลี่ยนแปลงระหว่างรอบซิงก์</div>
         <div>${webLine}</div>`;
     }
 
@@ -2662,7 +2736,7 @@
         if (item.category !== "SEC_DATA") return true;            // regulatory news concerns everyone
         if (myCodes.has(normCode(item.code))) return true;
         const f = universeByCode.get(normCode(item.code));
-        return !!(f && f.overlap_profile && myProfiles.has(f.overlap_profile)) || item.relevance === "PORTFOLIO";
+        return !!(f && f.overlap_profile && myProfiles.has(f.overlap_profile)) || (isOwnerView() && item.relevance === "PORTFOLIO");
       };
       const all = [...state.customNews, ...state.structuralNews]
         .filter(item => state.newsCategory === "ALL" || item.category === state.newsCategory)
@@ -2670,13 +2744,13 @@
         .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
       const catMeta = {
-        SEC_DATA: { label: "ข้อมูลกองทุน (SEC API)", cls: "badge-info" },
-        SEC_RULE: { label: "ข่าว ก.ล.ต.", cls: "badge-info" },
-        TAX_RULE: { label: "สรรพากร (Tax)", cls: "badge-pass" },
-        AMC_POLICY: { label: "ประกาศ บลจ.", cls: "badge-caution" }
+        SEC_DATA: { label: "ข้อมูลกองทุน (SEC API)" },
+        SEC_RULE: { label: "ข่าว ก.ล.ต." },
+        TAX_RULE: { label: "สรรพากร (Tax)" },
+        AMC_POLICY: { label: "ประกาศ บลจ." }
       };
-      const typeTone = t => /MASTER|STATUS|DIVIDEND|AUM_FLOOR|TERM|FEE_UP/.test(t || "") ? "badge-fail"
-        : (/FX_POLICY|POLICY|FRONTEND_FEE_UP/.test(t || "") ? "badge-caution" : "badge-pass");
+      const typeTone = t => /MASTER|STATUS|DIVIDEND|AUM_FLOOR|TERM|FEE_UP/.test(t || "") ? "is-bad"
+        : (/FX_POLICY|POLICY|FRONTEND_FEE_UP/.test(t || "") ? "is-warn" : "");
 
       if (!all.length) {
         container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
@@ -2689,30 +2763,30 @@
         const url = safeUrl(item.url);   // already HTML-escaped
         const mine = item.category === "SEC_DATA" && isMine(item);
         const codeChip = item.code
-          ? `<button type="button" data-inspect="${escapeHtml(item.code)}" class="inspect-trigger text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">${escapeHtml(item.code)}</button>`
+          ? `<button type="button" data-inspect="${escapeHtml(item.code)}" class="inspect-trigger text-xs font-semibold text-slate-900 underline underline-offset-4">${escapeHtml(item.code)}</button>`
           : "";
         const relChip = item.category === "SEC_DATA"
-          ? (item.relevance === "PORTFOLIO" || myCodes.has(normCode(item.code))
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail">กองในพอร์ต</span>`
-            : (mine ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution">ดัชนีเดียวกับพอร์ต</span>` : ""))
+          ? ((isOwnerView() && item.relevance === "PORTFOLIO") || myCodes.has(normCode(item.code))
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">กองในพอร์ต</span>`
+            : (mine ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">ดัชนีเดียวกับพอร์ต</span>` : ""))
           : "";
         return `
           <div class="bg-white rounded-xl border ${mine ? "border-amber-300" : "border-slate-200"} shadow-sm p-4 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cm.cls}">${cm.label}</span>
-                ${item.type ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${typeTone(item.type)}">${escapeHtml(item.type)}</span>` : ""}
+                ${item.type ? `<span class="kind ${typeTone(item.type)}">${escapeHtml(NEWS_TYPE_TH[item.type] || String(item.type).replace(/_/g, " "))}</span>` : ""}
+                ${item.category === "SEC_DATA" ? "" : `<span class="kind">${cm.label}</span>`}
                 ${codeChip}${relChip}
                 <span class="text-xs font-medium text-slate-500">${escapeHtml(item.source || "")}</span>
               </div>
               <span class="text-[11px] text-slate-400">${escapeHtml(item.date || "")}${item.date_is_estimate ? " (วันที่ระบบพบ)" : ""}</span>
             </div>
-            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(item.title || "")}</h3>
-            ${item.summary ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.summary)}</p>` : ""}
-            ${item.impact ? `<div class="text-[11px] font-medium text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5">ผลกระทบ: ${escapeHtml(item.impact)}</div>` : ""}
+            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(plainCodes(item.title))}</h3>
+            ${item.summary ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(plainCodes(item.summary))}</p>` : ""}
+            ${item.impact ? `<div class="text-xs text-slate-900"><strong>ผลกระทบ:</strong> ${escapeHtml(item.impact)}</div>` : ""}
             <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
               ${url !== "#" ? `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline">${item.category === "SEC_DATA" ? "เปิดหน้ากองทุน" : "เปิดประกาศต้นฉบับ"} &rarr;</a>` : "<span></span>"}
-              <button type="button" data-copy-news="${escapeHtml(item.id)}" class="copy-news-btn text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white transition">
+              <button type="button" data-copy-news="${escapeHtml(item.id)}" class="copy-news-btn text-xs text-slate-500 hover:text-slate-900 underline underline-offset-4">
                 คัดลอกไว้อัปเดต Skill
               </button>
             </div>
@@ -2790,31 +2864,16 @@
         return;
       }
 
-      const tagCls = {
-        NEW_FUND: "badge-info",
-        SCORE_UP: "badge-pass",
-        WATCH: "badge-caution",
-        RADAR_INFO: "badge-nodata",
-        SYSTEM_SYNC: "bg-slate-100 text-slate-600 border border-slate-200"
-      };
-      const tagText = {
-        NEW_FUND: "NEW",
-        SCORE_UP: "UP",
-        WATCH: "ALERT",
-        RADAR_INFO: "RADAR",
-        SYSTEM_SYNC: "SYNC"
-      };
-
       box.innerHTML = items.map(ev => {
         const canInspect = (state.universe.funds || []).some(f => f.code === ev.code);
         return `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1.5 min-w-0">
+          <div class="today-item">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${tagCls[ev.type] || tagCls.SYSTEM_SYNC}">${tagText[ev.type] || "INFO"}</span>
+              <span class="kind${ev.type === "WATCH" ? " is-warn" : ""}">${EVENT_TH[ev.type] || EVENT_TH.SYSTEM_SYNC}</span>
               <span class="mono-num text-[10px] text-slate-500">${escapeHtml(ev.timestamp)}</span>
             </div>
-            <div class="text-sm font-semibold text-slate-900 line-clamp-2">${escapeHtml(ev.title)}</div>
-            <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(ev.detail)}</p>
+            <div class="text-sm font-semibold text-slate-900 line-clamp-2">${escapeHtml(plainCodes(ev.title))}</div>
+            <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(plainCodes(ev.detail))}</p>
             ${canInspect ? `<button type="button" data-inspect="${escapeHtml(ev.code)}" class="inspect-trigger self-start text-xs font-semibold text-emerald-700 hover:underline">ตรวจกองนี้ &rarr;</button>` : ""}
           </div>
         `;
@@ -3316,13 +3375,13 @@
       if (note) note.textContent = `กองที่ Quality Score ขยับตั้งแต่ ${min} คะแนน${range === "month" && state.monthSnap?.created_at ? ` เทียบกับ ${String(state.monthSnap.created_at).slice(0, 10)}` : " เทียบรอบซิงก์ก่อนหน้า"} พร้อมบอกว่ามิติไหนทำให้เปลี่ยน · กองในพอร์ตของคุณขึ้นก่อน · ไม่รวมกองที่ไม่ผ่านด่านโครงสร้างทั้งก่อนและหลัง`;
       const noBotData = !(state.universe?.funds || []).some(f => f.score_move);
       const vchip = m => m.vFrom && m.vTo && m.vFrom !== m.vTo
-        ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.worse ? "badge-fail" : "badge-pass"}">${escapeHtml(m.vFrom)} → ${escapeHtml(m.vTo)}</span>` : "";
+        ? `<span class="kind${m.worse ? " is-bad" : m.vTo === "PASS" ? " is-good" : ""}">${escapeHtml(plainCodes(m.vFrom))} → ${escapeHtml(plainCodes(m.vTo))}</span>` : "";
       const limit = moveState.showAll ? shown.length : 8;
       list.innerHTML = shown.length ? shown.slice(0, limit).map(m => `
           <div class="p-4 flex flex-col sm:flex-row sm:items-start gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                ${m.mine ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full badge-info">ในพอร์ต</span>` : ""}
+                ${m.mine ? `<span class="kind">ในพอร์ต</span>` : ""}
                 <span class="text-sm font-semibold text-slate-900">${escapeHtml(m.code)}</span>
                 <span class="text-xs text-slate-500">${escapeHtml(CAT_LABELS[m.f.category] || m.f.category || "")}</span>
                 ${vchip(m)}
@@ -3332,7 +3391,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <span class="mono-num text-sm text-slate-700">${m.from.toFixed(1)} → <strong class="text-slate-900">${m.to.toFixed(1)}</strong></span>
-              <span class="move-delta ${m.delta < 0 ? "badge-fail" : "badge-pass"}">${m.delta > 0 ? "+" : "−"}${Math.abs(m.delta).toFixed(1)}</span>
+              <span class="move-delta ${m.delta < 0 ? "is-bad" : "is-good"}">${m.delta > 0 ? "+" : "−"}${Math.abs(m.delta).toFixed(1)}</span>
               <button type="button" data-inspect="${escapeHtml(m.code)}" class="inspect-trigger text-xs font-semibold text-sky-700 hover:underline whitespace-nowrap">ตรวจ →</button>
             </div>
           </div>`).join("")
@@ -3536,7 +3595,7 @@
 
       const entries = Object.entries(groups);
       const rows = !entries.length
-        ? `<div class="text-xs text-slate-500">ไม่มีกอง E-Class (รวม RMF / Thai ESG ชนิด E) ที่มีเพดานวงเงินในพอร์ต (ตั้งเพดานต่อ บลจ. ได้ที่ E_CLASS_CAPS_BY_AMC)</div>`
+        ? `<div class="text-xs text-slate-500">ในพอร์ตยังไม่มีกองคลาส E ที่มีเพดานวงเงิน (นับรวม RMF / Thai ESG ชนิด E)</div>`
         : entries.map(([amc, g]) => {
         const amt = g.amt, cap = g.cap;
         const pct = Math.min(100, (amt / cap) * 100);
@@ -3548,7 +3607,7 @@
         if (rawPct >= 100) {
           anyFull = true;
           barColor = "bg-indigo-600";
-          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">เต็มเพดานแล้ว! สลับ DCA ไป ${escapeHtml(overflowFor(g))}</span>`;
+          statusTag = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full badge-info">เต็มเพดานแล้ว สลับ DCA ไป ${escapeHtml(overflowFor(g))}</span>`;
         } else if (rawPct >= 85) {
           anyWarn = true;
           barColor = "bg-amber-500";
@@ -3586,12 +3645,12 @@
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-info";
         card.className = "bg-indigo-50/40 rounded-xl border-2 border-indigo-300 shadow-sm p-4 space-y-3";
       } else if (anyWarn) {
-        badge.textContent = "ใกล้เต็ม (>=85%)";
+        badge.textContent = "ใกล้เต็ม (≥ 85%)";
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-caution";
         card.className = "bg-amber-50/40 rounded-xl border border-amber-300 shadow-sm p-4 space-y-3";
       } else {
-        badge.textContent = "ปกติ (ยังไม่เต็มเพดาน)";
-        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass";
+        badge.textContent = entries.length ? "ยังไม่เต็มเพดาน" : "ยังไม่มีกองคลาส E";
+        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${entries.length ? "badge-pass" : "badge-nodata"}`;
         card.className = "bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3";
       }
     }
@@ -3605,23 +3664,24 @@
       const alerts = getHardFailAlerts();
 
       if (alerts.length === 0) {
-        badge.textContent = "ปลอดภัย (0 Hard-Fail)";
-        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-pass";
+        const nMine = (state.universe.funds || []).filter(f => f.in_portfolio).length;
         card.className = "bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3";
-        body.innerHTML = `
-          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>พอร์ตหลักทั้ง ${(state.universe.funds || []).filter(f => f.in_portfolio).length} กองทุน ยังไม่พบสัญญาณ Hard-Fail</strong> — ไม่จำเป็นต้องขายหรือสลับกองก่อนรอบทบทวน 6 เดือน (มิ.ย. / ธ.ค.)
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
-            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">AUM &ge; 50 ลบ.<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
-            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">TER ไม่เกินเพดานหมวด<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
-            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">ผ่านด่านโครงสร้าง 12-Gate<div class="font-bold text-emerald-700 mt-0.5">ปกติ</div></div>
-          </div>
-        `;
+        // v4.15.0: an empty portfolio was shown as "ปลอดภัย"; nothing has been checked yet
+        badge.textContent = nMine ? "ไม่พบกองตกเกณฑ์" : "ยังไม่มีกองให้ตรวจ";
+        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${nMine ? "badge-pass" : "badge-nodata"}`;
+        body.innerHTML = nMine ? `
+          <p class="text-xs text-slate-700"><strong class="text-slate-900">กองในพอร์ตทั้ง ${nMine} กองยังไม่ตกเกณฑ์</strong> — ไม่ต้องขายหรือสลับกองเพราะเกณฑ์นี้ก่อนรอบทบทวน 6 เดือน (มิ.ย. / ธ.ค.)</p>
+          <ul class="text-xs text-slate-700 space-y-1">
+            <li>AUM ตั้งแต่ 50 ลบ. ขึ้นไป: <strong class="text-emerald-700">ผ่าน</strong></li>
+            <li>TER ไม่เกินเพดานหมวด: <strong class="text-emerald-700">ผ่าน</strong></li>
+            <li>ด่านโครงสร้าง 12-Gate: <strong class="text-emerald-700">ผ่าน</strong></li>
+          </ul>` : `
+          <p class="text-xs text-slate-700">ใส่กองที่ถืออยู่ในแท็บพอร์ตของฉัน แล้วระบบจะตรวจ 3 เรื่องให้ทุกรอบซิงก์: AUM ต่ำกว่า 50 ลบ. หรือไม่, TER เกินเพดานหมวดหรือไม่ และผ่านด่านโครงสร้างหรือไม่</p>
+          <button type="button" data-goto-tab="portfolio" class="text-xs font-semibold text-sky-700 hover:underline">ใส่กองของฉัน →</button>`;
       } else {
         const nHard = alerts.filter(a => a.severity === "HARD").length;
         if (nHard) {
-          badge.textContent = `พบสัญญาณอันตราย (${nHard} กอง)!`;
+          badge.textContent = `ตกเกณฑ์ ${nHard} กอง`;
           badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-fail";
           card.className = "bg-rose-50/50 rounded-xl border-2 border-rose-300 shadow-sm p-4 space-y-3";
         } else {
@@ -3653,7 +3713,7 @@
 
       let steps = [];
       if (type === "eclass") {
-        badge.textContent = "E-CLASS CAP PLAYBOOK";
+        badge.textContent = "แผนคลาส E";
         badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info";
         title.textContent = "แผนรับมือ 1-2-3 เมื่อวงเงิน E-Class เต็มเพดาน";
         // v4.4.1: built from this browser's E-type holdings and the caps in config, not fixed fund codes
@@ -3676,7 +3736,7 @@
           },
           {
             step: "แผนที่ 3: อัปเดตยอดพอร์ตและคุมสัดส่วนตามเป้าหมายต่อตามรอบ 6 เดือน",
-            detail: "บันทึกยอดเงินใหม่ในแท็บ '2. Portfolio & DCA' เพื่อเช็กสัดส่วนหุ้น/ตราสารหนี้/ทองเทียบเป้าหมายที่เลือก และทบทวนใหญ่ตามรอบ มิ.ย. / ธ.ค. ตามปกติ"
+            detail: "บันทึกยอดเงินใหม่ในแท็บ 2. พอร์ตของฉัน เพื่อเช็กสัดส่วนหุ้น/ตราสารหนี้/ทองเทียบเป้าหมายที่เลือก และทบทวนใหญ่ตามรอบ มิ.ย. / ธ.ค. ตามปกติ"
           }
         ];
       } else {
@@ -3868,15 +3928,15 @@
       return null;
     }
     const FX_BADGE = {
-      UNHEDGED: { label: "UNHEDGED", cls: "bg-orange-50 text-orange-700 border border-orange-200", tip: "ไม่ป้องกันความเสี่ยงค่าเงิน — รับผลบาท/ดอลลาร์เต็มที่" },
-      DYNAMIC: { label: "DYNAMIC", cls: "bg-sky-50 text-sky-700 border border-sky-200", tip: "ป้องกันค่าเงินตามดุลยพินิจผู้จัดการกองทุน (บางส่วน ปรับได้)" },
-      HEDGED: { label: "HEDGED", cls: "bg-indigo-50 text-indigo-700 border border-indigo-200", tip: "ป้องกันความเสี่ยงค่าเงินทั้งหมด/เกือบทั้งหมด" }
+      UNHEDGED: { label: "ไม่ hedge ค่าเงิน", cls: "note", tip: "ไม่ป้องกันความเสี่ยงค่าเงิน — รับผลบาท/ดอลลาร์เต็มที่" },
+      DYNAMIC: { label: "hedge บางส่วน", cls: "note", tip: "ป้องกันค่าเงินตามดุลยพินิจผู้จัดการกองทุน (บางส่วน ปรับได้)" },
+      HEDGED: { label: "hedge ค่าเงิน", cls: "note", tip: "ป้องกันความเสี่ยงค่าเงินทั้งหมด/เกือบทั้งหมด" }
     };
     function fxChip(f) {
       const b = FX_BADGE[fxClass(f)];
       if (!b) return "";
       const h = f.fx_hedging_pct != null ? ` · สถิติ SEC hedge ${Number(f.fx_hedging_pct).toFixed(0)}%` : "";
-      return ` <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${b.cls}" title="${escapeHtml(b.tip + h)}">${b.label}</span>`;
+      return ` <span class="${b.cls}" title="${escapeHtml(b.tip + h)}">${b.label}</span>`;
     }
     const fxMatchRank = (f, want) => {
       if (!want || want === "ANY") return 0;
@@ -4458,14 +4518,14 @@
                 <div class="text-right">
                   <div class="text-sm font-bold text-slate-900">${s.qualityScore != null ? s.qualityScore : "-"}<span class="text-[10px] font-medium text-slate-500">/100</span></div>
                   ${s.whatIfQualityScore != null ? `<div class="text-[10px] font-semibold text-amber-700" title="คะแนนเมื่อคิดต้นทุนจาก Effective Cost (ใช้จัดอันดับในแท็บนี้เท่านั้น)">What-if ${s.whatIfQualityScore}</div>` : ""}
-                  ${s.qualityWarn ? `<div class="text-[10px] font-bold text-amber-700" title="${escapeHtml([s.belowPass ? `คะแนนรวม < ${V401.passMin}` : "", s.incompleteCodes.length ? `INCOMPLETE: ${s.incompleteCodes.join(", ")}` : "", s.proxyCodes.length ? `Proxy: ${s.proxyCodes.join(", ")}` : ""].filter(Boolean).join(" · "))}">⚠ ไม่ใช่ PASS ทั้งชุด</div>` : ""}
+                  ${s.qualityWarn ? `<div class="text-[10px] font-bold text-amber-700" title="${escapeHtml([s.belowPass ? `คะแนนรวม < ${V401.passMin}` : "", s.incompleteCodes.length ? `INCOMPLETE: ${s.incompleteCodes.join(", ")}` : "", s.proxyCodes.length ? `Proxy: ${s.proxyCodes.join(", ")}` : ""].filter(Boolean).join(" · "))}">ไม่ใช่ PASS ทั้งชุด</div>` : ""}
                   <div class="text-[10px] text-slate-500">ต้นทุน ${fmtPct(s.allInCostPct)}/ปี</div>
                   ${s.effCostPct != null ? `<div class="text-[10px] font-semibold text-amber-700" title="All-in จริง + ค่า hedge สมมติ ${s.hedgeCostPct}%/ปี">Effective ${fmtPct(s.effCostPct)}/ปี</div>` : ""}
                 </div>
               </div>
               ${b.sameAs ? `<div class="text-[11px] text-slate-500">ผลลัพธ์เหมือนชุด "${escapeHtml(b.sameAs)}"</div>` : `
               <div class="space-y-0.5 text-[11px]">
-                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 truncate">${escapeHtml(x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold ${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? "rec-diff" : "text-slate-800"} hover:text-emerald-700 hover:underline truncate" title="${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? `ต่างจากชุดคุณภาพสูงสุด (${escapeHtml(refPicks[x.key])})` : ""}">${escapeHtml(x.code)}</button><span class="text-slate-500 whitespace-nowrap"${x.fund.proxy_quality ? ` title="ยืมข้อมูลจาก ${escapeHtml(x.fund.proxy_quality.from)} (Proxy จากกองพี่)"` : ""}>${x.fund.proxy_quality ? `Q ${Math.round(x.fund.proxy_quality.quality)}ᵖ` : x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
+                ${b.picks.map(x => `<div class="flex items-center justify-between gap-2"><span class="text-slate-500 shrink-0">${escapeHtml(({ GLOBAL: "หุ้นโลก", US: "หุ้นสหรัฐ", BUFFER: "กันชน", ESG: "Thai ESG", GOLD: "ทองคำ" })[x.key] || x.key)}</span><button type="button" data-inspect="${escapeHtml(x.code)}" class="inspect-trigger font-semibold ${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? "rec-diff" : "text-slate-800"} hover:text-emerald-700 hover:underline truncate" title="${b.key !== "QUALITY" && refPicks[x.key] && refPicks[x.key] !== x.code ? `ต่างจากชุดคุณภาพสูงสุด (${escapeHtml(refPicks[x.key])})` : ""}">${escapeHtml(x.code)}</button><span class="text-slate-500 whitespace-nowrap"${x.fund.proxy_quality ? ` title="ยืมข้อมูลจาก ${escapeHtml(x.fund.proxy_quality.from)} (Proxy จากกองพี่)"` : ""}>${x.fund.proxy_quality ? `Q ${Math.round(x.fund.proxy_quality.quality)}ᵖ` : x.fund.quality_score != null ? `Q ${Math.round(x.fund.quality_score)}` : verdictText(x.fund)}</span></div>`).join("")}
               </div>`}
               <div class="text-[10px] text-slate-500">บลจ. ${s.amcs.length} (${escapeHtml(s.amcs.join(", "))}) · ไม่ hedge ${Math.round(s.unhedgedPct ?? 0)}% · ซ้อนสูงสุด ${fmtPct(s.maxOverlapPct, 1)}</div>
               <div class="text-[10px] text-slate-500">${xrTxt}</div>
@@ -4579,7 +4639,7 @@
       if (f.td_pct != null) bits.push(`TD ${f.td_pct > 0 ? "+" : ""}${f.td_pct.toFixed(2)}%/ปี`);
       if (f.max_dd_5y_pct != null) bits.push(`MDD5Y ${f.max_dd_5y_pct.toFixed(1)}%`);
       if (f.aum_thb_m != null) bits.push(`AUM ${Math.round(f.aum_thb_m).toLocaleString("th-TH")} ลบ.`);
-      if (fxClass(f)) bits.push(`FX ${FX_BADGE[fxClass(f)].label}${f.fx_hedging_pct != null ? ` (hedge ${f.fx_hedging_pct.toFixed(0)}%)` : ""}`);
+      if (fxClass(f)) bits.push(`${FX_BADGE[fxClass(f)].label}${f.fx_hedging_pct != null ? ` (${f.fx_hedging_pct.toFixed(0)}%)` : ""}`);
       else if (f.fx_hedging_pct != null) bits.push(`FX hedge ${f.fx_hedging_pct.toFixed(0)}%`);
       if (f.proxy_quality) bits.push(`Proxy Q ${f.proxy_quality.quality.toFixed(1)} (${f.proxy_quality.conf}%) จาก ${f.proxy_quality.from}`);
       bits.push(f.share_class || "-");
@@ -4614,7 +4674,7 @@
         if (s.belowPass) bits.push(`คะแนนรวมชุด ${s.qualityScore}/100 ต่ำกว่าเกณฑ์ PASS (${V401.passMin})`);
         if (s.incompleteCodes.length) bits.push(`ข้อมูลไม่พอ (INCOMPLETE): ${s.incompleteCodes.join(", ")}`);
         if (s.proxyCodes.length) bits.push(`คะแนนยืมจากกองพี่ (Proxy): ${s.proxyCodes.join(", ")}`);
-        out.push(`<div role="alert" class="p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-xs text-amber-900"><strong>⚠ ชุดนี้ไม่ใช่ชุด PASS ≥ ${V401.passMin} ทั้งชุด</strong> — ${bits.map(escapeHtml).join(" · ")} · ตรวจ 12-Gate ของกองเหล่านี้ก่อนลงเงินจริง</div>`);
+        out.push(`<div role="alert" class="p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-xs text-amber-900"><strong>ชุดนี้ไม่ใช่ชุด PASS ≥ ${V401.passMin} ทั้งชุด</strong> — ${bits.map(escapeHtml).join(" · ")} · ตรวจ 12-Gate ของกองเหล่านี้ก่อนลงเงินจริง</div>`);
       }
       if (s.actual) {
         const a = s.actual;
@@ -4628,24 +4688,24 @@
       const sumBar = document.getElementById("builderSummaryBar");
       if (sumBar) {
         const kpi = (label, val, sub, cls = "text-slate-900") => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="sum-cell">
             <div class="text-[10px] text-slate-500">${label}</div>
             <div class="text-sm font-bold ${cls} mt-0.5">${val}</div>
             <div class="text-[10px] text-slate-400 truncate mt-0.5">${sub}</div>
           </div>`;
-        const ovCls = summary.maxOverlapPct >= 80 ? "text-rose-700" : "text-emerald-700";
+        const ovCls = summary.maxOverlapPct >= 80 ? "text-rose-700" : "text-slate-900";
         sumBar.innerHTML = [
-          kpi("Weighted Quality", summary.qualityScore != null ? `${summary.qualityScore}/100` : "-",
-            summary.whatIfQualityScore != null ? `<span class="text-amber-700 font-semibold">What-if ${summary.whatIfQualityScore}/100</span> (ด้านต้นทุนใช้ Effective)` : sub0, "text-emerald-700"),
-          kpi("Weighted All-in Cost", summary.allInCostPct != null ? `${summary.allInCostPct.toFixed(2)}%/ปี` : "-",
+          kpi("คะแนนคุณภาพเฉลี่ย", summary.qualityScore != null ? `${summary.qualityScore}/100` : "-",
+            summary.whatIfQualityScore != null ? `<span class="text-amber-700 font-semibold">What-if ${summary.whatIfQualityScore}/100</span> (ด้านต้นทุนใช้ Effective)` : sub0, "text-slate-900"),
+          kpi("ต้นทุนรวมเฉลี่ย", summary.allInCostPct != null ? `${summary.allInCostPct.toFixed(2)}%/ปี` : "-",
             (summary.effCostPct != null
               ? `<span class="text-amber-700 font-semibold">Effective ${summary.effCostPct.toFixed(2)}%/ปี</span> (สมมติ hedge ${summary.hedgeCostPct}%/ปี)${summary.terPct != null ? ` · TER ${summary.terPct.toFixed(2)}%` : ""}`
               : (summary.terPct != null ? `TER เฉลี่ย ${summary.terPct.toFixed(2)}%${summary.terEstimatedPct ? ` (ประมาณ ${summary.terEstimatedPct}% ของน้ำหนัก)` : ""}` : "รวม WHT & ค่าซื้อ")
-            ) + (summary.costCoveragePct != null && summary.costCoveragePct < 99.5 ? ` · มีข้อมูลต้นทุน ${summary.costCoveragePct}% ของชุด` : ""), "text-sky-700"),
+            ) + (summary.costCoveragePct != null && summary.costCoveragePct < 99.5 ? ` · มีข้อมูลต้นทุน ${summary.costCoveragePct}% ของชุด` : ""), "text-slate-900"),
           kpi("สัดส่วนเป้าหมายของชุด", `${summary.eqPct}/${summary.bondPct}/${summary.goldPct}`,
             summary.actual ? `<span class="text-amber-700 font-semibold">หลังโควตาภาษี ${summary.actual.eqPct}/${summary.actual.bondPct}/${summary.actual.goldPct}</span>` : "หุ้น / หนี้ / ทอง (%)", "text-slate-900"),
-          kpi("FX Exposure", `${summary.unhedgedPct}% Unhedged`, `Dynamic ${summary.dynamicPct ?? 0}% · Hedged/THB ${summary.hedgedOrThbPct}%`, "text-indigo-700"),
-          kpi("Max Overlap ในชุด", `${summary.maxOverlapPct}%`, escapeHtml(summary.maxOverlapPair), ovCls),
+          kpi("ส่วนที่ไม่ hedge ค่าเงิน", `${summary.unhedgedPct}%`, `บางส่วน ${summary.dynamicPct ?? 0}% · hedge / บาท ${summary.hedgedOrThbPct}%`),
+          kpi("คู่ที่ซ้อนกันมากสุด", `${summary.maxOverlapPct}%`, escapeHtml(summary.maxOverlapPair), ovCls),
           kpi("บลจ. & ลดหย่อนภาษี", `${summary.amcs.length} บลจ.`, escapeHtml(summary.amcs.join(", ") || "-") + (summary.fallbackCount ? ` (ผ่อนปรน ${summary.fallbackCount})` : ""), "text-slate-900")
         ].join("");
       }
@@ -4724,7 +4784,7 @@
       const allocMap = Object.fromEntries(summary.allocations.map(a => [a.key, a]));
       const spillover = computeSpilloverPlan(res, p, state.dcaBudget);
 
-      renderSummaryBar(summary, `โหมด ${p.amcMode}`);
+      renderSummaryBar(summary, ({ ANY_BEST: "เลือกข้าม บลจ. ได้", MAX_2_AMC: "ไม่เกิน 2 บลจ.", SINGLE_AMC: "บลจ. เดียว" })[p.amcMode] || "");
 
       const chip = t => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(t)}</span>`;
       box.innerHTML = res.map(r => {
@@ -4754,7 +4814,7 @@
             ${qualityBadgeHtml(f)}${proxyChip(f)}
             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
             ${status}
-            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12-Gate</button>
+            <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12 ด่าน</button>
           </div>
           <div class="text-[11px] text-slate-500">${safeText(f.name_th)}</div>
           <div class="flex flex-wrap gap-1.5">${fundMetrics(f).map(chip).join("")}</div>
@@ -5143,7 +5203,7 @@
             warnBox.textContent = `ช่วงข้อมูล ${xr.startMonth} ถึง ${xr.endMonth} (${xr.overlapMonths} เดือน) · ` + notes.join(" · ");
           } else {
             warnBox.className = "p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600";
-            warnBox.textContent = `วิเคราะห์บนข้อมูลร่วม ${xr.overlapMonths} เดือน (${xr.startMonth} → ${xr.endMonth}) · Risk-Free Rate ${opts.riskFreeRate.toFixed(2)}%/ปี · Rebalance: ${state.xrayRebal}`;
+            warnBox.textContent = `วิเคราะห์บนข้อมูลร่วม ${xr.overlapMonths} เดือน (${xr.startMonth} → ${xr.endMonth}) · Risk-Free Rate ${opts.riskFreeRate.toFixed(2)}%/ปี · Rebalance: ${({ SEMI_ANNUAL: "ทุก 6 เดือน", MONTHLY: "คงสัดส่วนรายเดือน", DRIFT: "ไม่ปรับ" })[state.xrayRebal] || state.xrayRebal}`;
           }
         }
       }
@@ -5273,7 +5333,7 @@
           return { code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: old ? old.amount : 0, dca: r.slot.dca };
         });
         state.builderConfirm = false;
-        holdingsChanged("แทนที่พอร์ตด้วยผลจาก Combiner แล้ว — ไปกรอกยอดเงินที่แท็บ 2. Portfolio");
+        holdingsChanged("แทนที่พอร์ตด้วยผลจาก Combiner แล้ว — ไปกรอกยอดเงินที่แท็บ 2. พอร์ตของฉัน");
         return;
       }
       let added = 0, paused = 0;
@@ -5287,7 +5347,7 @@
         if (ex) { ex.dca = r.slot.dca; ex.bucket = r.slot.bucket; }
         else { state.holdings.push({ code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: 0, dca: r.slot.dca }); added++; }
       });
-      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. Portfolio`);
+      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองเดิม ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. พอร์ตของฉัน`);
     }
 
     // ---------------------------------------------------------------- v4.0.8 custom combination
@@ -5493,7 +5553,7 @@
           ${qualityBadgeHtml(f)}
           <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${verdictClass(f.verdict)}">${verdictText(f)}</span>
           ${status}
-          <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12-Gate</button>
+          <button type="button" data-inspect="${escapeHtml(f.code)}" class="inspect-trigger text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-700 text-white">ตรวจ 12 ด่าน</button>
         </div>
         <div class="text-[11px] text-slate-500">${safeText(f.name_th)}</div>
         <div class="flex flex-wrap gap-1.5">${fundMetrics(f).map(chip).join("")}</div>
@@ -5624,7 +5684,7 @@
           const old = byCode.get(normCode(r.pick.code));
           return { code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: old ? old.amount : 0, dca: r.slot.dca };
         });
-        holdingsChanged("แทนที่พอร์ตด้วยชุดของฉันแล้ว (DCA % ในแต่ละกลุ่มคิดจากน้ำหนักในชุด) — ไปกรอกยอดเงินที่แท็บ 2. Portfolio");
+        holdingsChanged("แทนที่พอร์ตด้วยชุดของฉันแล้ว (DCA % ในแต่ละกลุ่มคิดจากน้ำหนักในชุด) — ไปกรอกยอดเงินที่แท็บ 2. พอร์ตของฉัน");
         return;
       }
       const codes = new Set(res.map(r => normCode(r.pick.code)));
@@ -5638,7 +5698,7 @@
         if (ex) { ex.dca = r.slot.dca; ex.bucket = r.slot.bucket; }
         else { state.holdings.push({ code: r.pick.code, role: r.slot.label, bucket: r.slot.bucket, amount: 0, dca: r.slot.dca }); added++; }
       });
-      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองอื่นในกลุ่มเดียวกัน ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. Portfolio`);
+      holdingsChanged(`เพิ่ม ${added} กองใหม่ · พัก DCA กองอื่นในกลุ่มเดียวกัน ${paused} กอง (ไม่ต้องขาย) — ดูพอร์ตที่แท็บ 2. พอร์ตของฉัน`);
     }
 
     var customViewTimer = null;
@@ -6004,17 +6064,55 @@
       if (p === null) { if (isEasyMode()) { easyState.path = ""; renderEasy(true); } return; }
       document.body.classList.add("mode-easy");
       document.body.classList.remove("mode-start");
+      tiltStart();
       if (p !== easyState.path) easyState.shown = 5;
       easyState.path = p;
       renderEasy(true);
     }
+    // ---- v4.15.0 start page: one real result as the picture. The fund is picked by size, not by score, so it is an example and not a pick
+    function startExampleFund() {
+      return (state.universe?.funds || []).filter(f => f.overlap_profile === "SP500" && f.verdict !== "HARD_FAIL" && f.quality_score != null && !isUsdClass(f) && f.aum_thb_m != null && f.data_confidence_pct === 100)
+        .sort((a, b) => b.aum_thb_m - a.aum_thb_m || (a.all_in_cost_pct ?? 99) - (b.all_in_cost_pct ?? 99))[0] || null;
+    }
+    function renderStartExample() {
+      const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; return el; };
+      const f = startExampleFund();
+      if (!f) { set("exName", "ยังโหลดข้อมูลไม่ได้ ลองเปิดใหม่อีกครั้ง"); return null; }
+      const c = easyCost(f), [t, cls] = EASY_VERDICT[f.verdict] || EASY_VERDICT.INCOMPLETE;
+      set("exCode", f.code); set("exName", f.name_th || f.amc || "");
+      const v = set("exVerdict", t); if (v) v.className = `ez-badge ${cls}`;
+      set("exScore", f.verdict === "INCOMPLETE" ? "–" : `${Math.round(f.quality_score)} / 100`);
+      set("exCost", c ? `${c.prefix}${ezBaht(c.per10k)} บาท` : "–");
+      set("exDrop", f.max_dd_5y_pct == null ? "–" : ezPct(Number(f.max_dd_5y_pct)));
+      const a = set("exLink", "ดูผลตรวจเต็ม →"); if (a) a.href = `#easy/fund/${encodeURIComponent(f.code)}`;
+      set("exNote", `ตัวอย่างจากข้อมูลจริง: กอง S&P 500 ที่ใหญ่ที่สุดในระบบ ไม่ใช่กองแนะนำ`);
+      const g = document.getElementById("startGates");
+      if (g && Array.isArray(f.gates)) g.innerHTML = f.gates.map(x => `<i class="${({ PASS: "g-pass", CAUTION: "g-caution", HARD_FAIL: "g-fail" })[x.status] || ""}">${Number(x.gate)}</i>`).join("");
+      return f;
+    }
+    let startTilt = null;
+    function tiltStart() {                          // runs only while the start page is open; off with reduced motion
+      const el = document.getElementById("startTilt"), calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const want = !!(el && window.Atropos && !calm && document.body.classList.contains("mode-start"));
+      if (want && !startTilt) startTilt = window.Atropos({ el, activeOffset: 20, rotateXMax: 7, rotateYMax: 7, duration: 250, shadowScale: 0.96, highlight: false, rotateTouch: "scroll-y",
+        onLeave: () => el.classList.remove("atropos-rotate-touch") });   // Atropos 2.0.2 leaves this on and blocks the next scroll
+      if (!want && startTilt) {
+        startTilt.destroy(); startTilt = null; el.classList.remove("atropos-active");
+        el.querySelectorAll(".atropos-scale, .atropos-rotate, [data-atropos-offset]").forEach(n => { n.style.transform = ""; });
+      }
+    }
+    window.addEventListener("load", tiltStart);
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", tiltStart);
+
     function setViewMode(mode) {
       if (mode === "start") {                         // back to the start page; the saved choice changes only when they pick again
         document.body.classList.add("mode-start");
+        tiltStart();
         if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
         return;
       }
       document.body.classList.remove("mode-start");
+      tiltStart();
       safeSetStorage(VIEW_MODE_KEY, mode);
       document.body.classList.toggle("mode-easy", mode === "easy");
       if (mode === "easy") { easyState.path = ""; easyGo(""); return; }
@@ -6039,6 +6137,7 @@
     }
 
     function renderAll() {
+      renderStartExample();
       renderKPIs();
       renderEClassMonitor();
       renderHardFailSentinel();
@@ -6398,7 +6497,7 @@
         const isCustom = state.combinerMode === "custom";
         const res = isCustom ? customActiveRes() : (state.builderResult || runBuilder(p, state.builderPicks));
         if (isCustom && !res.length) { showToast("ยังไม่มีกองในชุดของฉัน"); return; }
-        const snap = snapshotBundle(isCustom ? `ชุดของฉัน (${slot})` : `ชุด ${slot} (${p.eq}/${Math.max(0, 100 - p.eq - p.gold)}/${p.gold} · ${p.amcMode})`, p, res, state.dcaBudget);
+        const snap = snapshotBundle(isCustom ? `ชุดของฉัน (${slot})` : `ชุด ${slot} (${p.eq}/${Math.max(0, 100 - p.eq - p.gold)}/${p.gold} · ${({ ANY_BEST: "ข้าม บลจ.", MAX_2_AMC: "≤ 2 บลจ.", SINGLE_AMC: "บลจ. เดียว" })[p.amcMode] || p.amcMode})`, p, res, state.dcaBudget);
         if (slot === "A") state.bundleA = snap; else state.bundleB = snap;
         safeSetStorage(BUNDLES_KEY, { A: state.bundleA, B: state.bundleB });
         renderBundleCompare();
@@ -6862,7 +6961,7 @@
       portTargetMix,
       rebalancePath,
       renderScoreMoves,
-      EASY_TOPICS, EASY_VERDICT, GLOSS, easyState, easyTopicFunds, easyTopicDrop, easyCost, easyReasons, easySplit, easySearch, easyAlternatives, easyPathFromHash, renderEasy, setViewMode,
+      startExampleFund, renderStartExample, EASY_TOPICS, EASY_VERDICT, GLOSS, easyState, easyTopicFunds, easyTopicDrop, easyCost, easyReasons, easySplit, easySearch, easyAlternatives, easyPathFromHash, renderEasy, setViewMode,
       roadmapModel, renderRoadmap, roadmapIcs, renderScoreEval, youngFundNote, v5Note,
       scoreMoves,
       moveDriverText,
