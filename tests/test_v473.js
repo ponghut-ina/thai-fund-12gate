@@ -62,7 +62,7 @@ for (const f of ["all", "down", "up", "mine"]) assert(html.includes(`data-move-f
   const list = els.scoreMoveList.innerHTML;
   assert(list.includes("MDD 5 ปี เริ่มนับ: -9.85% (ค่ากลางกลุ่ม -1.21%) (-6.8 คะแนน)"));
   assert(list.includes("AUM: 99 ลบ. → 1,409 ลบ. (+7.7 คะแนน)"));
-  assert(list.includes("HARD_FAIL → CAUTION"), "verdict change chip");
+  assert(list.includes("HARD FAIL → CAUTION"), "verdict change chip");
   assert(list.includes("−6.8") && list.includes("+7.8"));
   assert(!list.includes("<b>X</b>") && list.includes("&lt;b&gt;X&lt;/b&gt;"));
   assert.strictEqual(els.scoreMoveBadge.textContent, "4 กอง");
